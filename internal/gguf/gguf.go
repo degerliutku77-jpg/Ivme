@@ -1,0 +1,361 @@
+// Package gguf reads the metadata header of GGUF model files.
+package gguf
+
+import (
+	"bufio"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"strings"
+)
+
+// Info is the subset of metadata Ivme needs for memory planning.
+type Info struct {
+	Version         uint32 `json:"version"`
+	Arch            string `json:"arch"`
+	Name            string `json:"name,omitempty"`
+	SizeLabel       string `json:"sizeLabel,omitempty"`
+	Type            string `json:"type,omitempty"` // "model" or "mmproj"
+	FileType        int    `json:"fileType"`
+	Layers          int    `json:"layers"`
+	ContextLength   int    `json:"contextLength"`
+	Embedding       int    `json:"embedding"`
+	HeadCount       int    `json:"headCount"`
+	HeadCountKV     int    `json:"headCountKv"`
+	KeyLength       int    `json:"keyLength"`
+	ValueLength     int    `json:"valueLength"`
+	Experts         int    `json:"experts"`
+	ExpertsUsed     int    `json:"expertsUsed"`
+	SplitCount      int    `json:"splitCount"`
+	HasChatTemplate bool   `json:"hasChatTemplate"`
+	TensorCount     uint64 `json:"tensorCount"`
+}
+
+// IsMoE reports whether the model routes tokens through experts.
+func (i Info) IsMoE() bool { return i.Experts > 1 }
+
+// KVBytesPerToken estimates the f16 KV cache cost of one token of context.
+func (i Info) KVBytesPerToken() uint64 {
+	if i.Layers == 0 {
+		return 0
+	}
+	kv := i.HeadCountKV
+	if kv == 0 {
+		kv = i.HeadCount
+	}
+	kl, vl := i.KeyLength, i.ValueLength
+	if kl == 0 && i.HeadCount > 0 {
+		kl = i.Embedding / i.HeadCount
+	}
+	if vl == 0 {
+		vl = kl
+	}
+	if kv == 0 || kl == 0 {
+		// Unknown layout: assume a typical grouped-query model.
+		return uint64(i.Layers) * 2 * 8 * 128 * 2
+	}
+	return uint64(i.Layers) * uint64(kv) * uint64(kl+vl) * 2
+}
+
+const (
+	tUint8 = iota
+	tInt8
+	tUint16
+	tInt16
+	tUint32
+	tInt32
+	tFloat32
+	tBool
+	tString
+	tArray
+	tUint64
+	tInt64
+	tFloat64
+)
+
+var magic = [4]byte{'G', 'G', 'U', 'F'}
+
+// ErrNotGGUF is returned for files without the GGUF magic.
+var ErrNotGGUF = errors.New("not a GGUF file")
+
+// ReadFile parses the header of the GGUF file at path.
+func ReadFile(path string) (Info, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return Info{}, err
+	}
+	defer f.Close()
+	return Read(f)
+}
+
+// IsGGUF checks the magic bytes only.
+func IsGGUF(path string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	var m [4]byte
+	if _, err := io.ReadFull(f, m[:]); err != nil {
+		return false
+	}
+	return m == magic
+}
+
+type reader struct {
+	r *bufio.Reader
+}
+
+// Read parses a GGUF header from r.
+func Read(src io.Reader) (Info, error) {
+	rd := reader{r: bufio.NewReaderSize(src, 1<<16)}
+	var m [4]byte
+	if _, err := io.ReadFull(rd.r, m[:]); err != nil {
+		return Info{}, err
+	}
+	if m != magic {
+		return Info{}, ErrNotGGUF
+	}
+	var info Info
+	var err error
+	if info.Version, err = rd.u32(); err != nil {
+		return info, err
+	}
+	if info.Version < 2 || info.Version > 3 {
+		return info, fmt.Errorf("unsupported GGUF version %d", info.Version)
+	}
+	if info.TensorCount, err = rd.u64(); err != nil {
+		return info, err
+	}
+	kvCount, err := rd.u64()
+	if err != nil {
+		return info, err
+	}
+	if kvCount > 1<<20 {
+		return info, errors.New("corrupt GGUF header")
+	}
+	raw := map[string]any{}
+	for i := uint64(0); i < kvCount; i++ {
+		key, err := rd.str(1 << 16)
+		if err != nil {
+			return info, err
+		}
+		typ, err := rd.u32()
+		if err != nil {
+			return info, err
+		}
+		keep := wanted(key)
+		v, err := rd.value(typ, keep)
+		if err != nil {
+			return info, fmt.Errorf("reading %q: %w", key, err)
+		}
+		if keep {
+			raw[key] = v
+		}
+	}
+	info.Arch, _ = raw["general.architecture"].(string)
+	info.Name, _ = raw["general.name"].(string)
+	info.SizeLabel, _ = raw["general.size_label"].(string)
+	info.Type, _ = raw["general.type"].(string)
+	info.FileType = toInt(raw["general.file_type"])
+	info.SplitCount = toInt(raw["split.count"])
+	_, info.HasChatTemplate = raw["tokenizer.chat_template"]
+	a := info.Arch
+	info.Layers = toInt(raw[a+".block_count"])
+	info.ContextLength = toInt(raw[a+".context_length"])
+	info.Embedding = toInt(raw[a+".embedding_length"])
+	info.HeadCount = toInt(raw[a+".attention.head_count"])
+	info.HeadCountKV = toInt(raw[a+".attention.head_count_kv"])
+	info.KeyLength = toInt(raw[a+".attention.key_length"])
+	info.ValueLength = toInt(raw[a+".attention.value_length"])
+	info.Experts = toInt(raw[a+".expert_count"])
+	info.ExpertsUsed = toInt(raw[a+".expert_used_count"])
+	if a == "clip" || strings.HasSuffix(info.Type, "mmproj") {
+		info.Type = "mmproj"
+	}
+	return info, nil
+}
+
+func wanted(key string) bool {
+	if strings.HasPrefix(key, "general.") || strings.HasPrefix(key, "split.") || key == "tokenizer.chat_template" {
+		return true
+	}
+	for _, s := range []string{".block_count", ".context_length", ".embedding_length", ".attention.head_count", ".attention.head_count_kv", ".attention.key_length", ".attention.value_length", ".expert_count", ".expert_used_count"} {
+		if strings.HasSuffix(key, s) {
+			return true
+		}
+	}
+	return false
+}
+
+func (rd reader) u32() (uint32, error) {
+	var b [4]byte
+	if _, err := io.ReadFull(rd.r, b[:]); err != nil {
+		return 0, err
+	}
+	return binary.LittleEndian.Uint32(b[:]), nil
+}
+
+func (rd reader) u64() (uint64, error) {
+	var b [8]byte
+	if _, err := io.ReadFull(rd.r, b[:]); err != nil {
+		return 0, err
+	}
+	return binary.LittleEndian.Uint64(b[:]), nil
+}
+
+func (rd reader) str(limit uint64) (string, error) {
+	n, err := rd.u64()
+	if err != nil {
+		return "", err
+	}
+	if n > limit {
+		return "", errors.New("string too long")
+	}
+	b := make([]byte, n)
+	if _, err := io.ReadFull(rd.r, b); err != nil {
+		return "", err
+	}
+	return string(b), nil
+}
+
+func (rd reader) skipStr() error {
+	n, err := rd.u64()
+	if err != nil {
+		return err
+	}
+	if n > 1<<32 {
+		return errors.New("string too long")
+	}
+	_, err = rd.r.Discard(int(n))
+	return err
+}
+
+func scalarSize(t uint32) int {
+	switch t {
+	case tUint8, tInt8, tBool:
+		return 1
+	case tUint16, tInt16:
+		return 2
+	case tUint32, tInt32, tFloat32:
+		return 4
+	case tUint64, tInt64, tFloat64:
+		return 8
+	}
+	return 0
+}
+
+func (rd reader) value(t uint32, keep bool) (any, error) {
+	switch t {
+	case tString:
+		if !keep {
+			return nil, rd.skipStr()
+		}
+		return rd.str(1 << 26)
+	case tArray:
+		et, err := rd.u32()
+		if err != nil {
+			return nil, err
+		}
+		n, err := rd.u64()
+		if err != nil {
+			return nil, err
+		}
+		if et == tString {
+			for i := uint64(0); i < n; i++ {
+				if err := rd.skipStr(); err != nil {
+					return nil, err
+				}
+			}
+			return nil, nil
+		}
+		sz := scalarSize(et)
+		if sz == 0 {
+			// Nested arrays are not used by real models; walk them anyway.
+			for i := uint64(0); i < n; i++ {
+				if _, err := rd.value(et, false); err != nil {
+					return nil, err
+				}
+			}
+			return nil, nil
+		}
+		if keep && n <= 4096 {
+			// Per-layer values (e.g. head_count_kv on some models): keep the max.
+			var best float64
+			for i := uint64(0); i < n; i++ {
+				v, err := rd.value(et, true)
+				if err != nil {
+					return nil, err
+				}
+				if f := toFloat(v); f > best {
+					best = f
+				}
+			}
+			return best, nil
+		}
+		total := uint64(sz) * n
+		for total > 0 {
+			step := total
+			if step > 1<<30 {
+				step = 1 << 30
+			}
+			if _, err := rd.r.Discard(int(step)); err != nil {
+				return nil, err
+			}
+			total -= step
+		}
+		return nil, nil
+	}
+	sz := scalarSize(t)
+	if sz == 0 {
+		return nil, fmt.Errorf("unknown value type %d", t)
+	}
+	var b [8]byte
+	if _, err := io.ReadFull(rd.r, b[:sz]); err != nil {
+		return nil, err
+	}
+	switch t {
+	case tUint8:
+		return uint64(b[0]), nil
+	case tInt8:
+		return int64(int8(b[0])), nil
+	case tBool:
+		return b[0] != 0, nil
+	case tUint16:
+		return uint64(binary.LittleEndian.Uint16(b[:])), nil
+	case tInt16:
+		return int64(int16(binary.LittleEndian.Uint16(b[:]))), nil
+	case tUint32:
+		return uint64(binary.LittleEndian.Uint32(b[:])), nil
+	case tInt32:
+		return int64(int32(binary.LittleEndian.Uint32(b[:]))), nil
+	case tFloat32:
+		return float64(math.Float32frombits(binary.LittleEndian.Uint32(b[:]))), nil
+	case tUint64:
+		return binary.LittleEndian.Uint64(b[:]), nil
+	case tInt64:
+		return int64(binary.LittleEndian.Uint64(b[:])), nil
+	case tFloat64:
+		return math.Float64frombits(binary.LittleEndian.Uint64(b[:])), nil
+	}
+	return nil, nil
+}
+
+func toFloat(v any) float64 {
+	switch x := v.(type) {
+	case uint64:
+		return float64(x)
+	case int64:
+		return float64(x)
+	case float64:
+		return x
+	}
+	return 0
+}
+
+func toInt(v any) int {
+	return int(toFloat(v))
+}

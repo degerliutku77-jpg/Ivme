@@ -1,0 +1,601 @@
+// Package runner starts, watches and stops the inference server for one
+// model at a time.
+package runner
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"ivme/internal/engine"
+	"ivme/internal/library"
+	"ivme/internal/platform"
+)
+
+// State of the server.
+type State string
+
+const (
+	Stopped State = "stopped"
+	Loading State = "loading"
+	Ready   State = "ready"
+	Failed  State = "failed"
+)
+
+// Options are the global settings that affect how a model starts.
+type Options struct {
+	ContextSize int
+	SaveMemory  bool
+}
+
+// Status is reported to the UI.
+type Status struct {
+	State    State     `json:"state"`
+	ModelID  string    `json:"modelId,omitempty"`
+	Name     string    `json:"name,omitempty"`
+	Since    time.Time `json:"since"`
+	Error    string    `json:"error,omitempty"`
+	Attempt  int       `json:"attempt,omitempty"`
+	Profile  string    `json:"profile,omitempty"`
+	LastLine string    `json:"lastLine,omitempty"`
+	Args     []string  `json:"args,omitempty"`
+	Active   int32     `json:"active"`
+	LastUse  time.Time `json:"lastUse"`
+}
+
+// Runner owns the server process.
+type Runner struct {
+	eng  *engine.Engine
+	opts func() Options
+
+	mu      sync.Mutex
+	cmd     *exec.Cmd
+	exited  chan struct{}
+	model   library.Model
+	port    int
+	state   State
+	err     string
+	since   time.Time
+	attempt int
+	profile string
+	args    []string
+	ready   chan struct{} // closed when the current load finishes (ok or not)
+	gen     int
+
+	switchMu sync.Mutex
+	active   atomic.Int32
+	lastUse  atomic.Int64
+	logs     ring
+}
+
+// New creates a runner.
+func New(eng *engine.Engine, opts func() Options) *Runner {
+	r := &Runner{eng: eng, opts: opts, state: Stopped, since: time.Now()}
+	r.lastUse.Store(time.Now().UnixNano())
+	return r
+}
+
+// Status returns the current state.
+func (r *Runner) Status() Status {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	s := Status{State: r.state, Since: r.since, Error: r.err, Attempt: r.attempt, Profile: r.profile,
+		Active: r.active.Load(), LastUse: time.Unix(0, r.lastUse.Load())}
+	if r.state != Stopped {
+		s.ModelID, s.Name, s.Args = r.model.ID, r.model.Name, r.args
+		s.LastLine = r.logs.last()
+	}
+	return s
+}
+
+// Target is the base URL of the running server.
+func (r *Runner) Target() (*url.URL, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.state != Ready {
+		return nil, false
+	}
+	return &url.URL{Scheme: "http", Host: "127.0.0.1:" + strconv.Itoa(r.port)}, true
+}
+
+// Current returns the loaded (or loading) model.
+func (r *Runner) Current() (library.Model, State) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.model, r.state
+}
+
+// Acquire marks a request in flight; Release ends it.
+func (r *Runner) Acquire() { r.active.Add(1); r.touch() }
+
+// Release ends a request.
+func (r *Runner) Release() { r.active.Add(-1); r.touch() }
+
+func (r *Runner) touch() { r.lastUse.Store(time.Now().UnixNano()) }
+
+// SetLogFile keeps a copy of the engine output in a file, which helps when
+// something only fails on one computer.
+func (r *Runner) SetLogFile(path string) {
+	r.logs.mu.Lock()
+	r.logs.path = path
+	r.logs.mu.Unlock()
+}
+
+// Logs returns the last n lines of server output.
+func (r *Runner) Logs(n int) []string { return r.logs.tail(n) }
+
+// Ensure makes m the running model and waits until it can answer.
+func (r *Runner) Ensure(ctx context.Context, m library.Model) error {
+	for {
+		if done, err := r.waitIfSame(ctx, m); done {
+			return err
+		}
+		r.switchMu.Lock()
+		if r.isLoaded(m) {
+			r.switchMu.Unlock()
+			continue
+		}
+		// Let requests for the previous model finish before switching.
+		deadline := time.Now().Add(2 * time.Minute)
+		for r.active.Load() > 0 && time.Now().Before(deadline) && ctx.Err() == nil {
+			time.Sleep(200 * time.Millisecond)
+		}
+		if err := ctx.Err(); err != nil {
+			r.switchMu.Unlock()
+			return err
+		}
+		r.Stop()
+		err := r.start(ctx, m)
+		r.switchMu.Unlock()
+		return err
+	}
+}
+
+// waitIfSame returns done=true when m is ready (or finished loading with an error).
+func (r *Runner) waitIfSame(ctx context.Context, m library.Model) (bool, error) {
+	for {
+		r.mu.Lock()
+		same := r.model.ID == m.ID
+		state, ch, msg := r.state, r.ready, r.err
+		r.mu.Unlock()
+		switch {
+		case same && state == Ready:
+			r.touch()
+			return true, nil
+		case same && state == Loading:
+			select {
+			case <-ch:
+				r.mu.Lock()
+				same, state, msg = r.model.ID == m.ID, r.state, r.err
+				r.mu.Unlock()
+				if same && state == Failed {
+					return true, errors.New(msg)
+				}
+				continue
+			case <-ctx.Done():
+				return true, ctx.Err()
+			}
+		}
+		return false, nil
+	}
+}
+
+func (r *Runner) isLoaded(m library.Model) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.model.ID == m.ID && (r.state == Ready || r.state == Loading)
+}
+
+func (r *Runner) start(ctx context.Context, m library.Model) error {
+	exe, prefix, dir, ok := r.eng.Command()
+	if !ok {
+		return errors.New("the inference engine is not installed yet")
+	}
+	if missing := m.Missing(); len(missing) > 0 {
+		return fmt.Errorf("model file not found: %s (is the drive connected?)", missing[0])
+	}
+	r.mu.Lock()
+	r.gen++
+	gen := r.gen
+	r.model, r.state, r.err, r.since = m, Loading, "", time.Now()
+	r.ready = make(chan struct{})
+	ready := r.ready
+	r.mu.Unlock()
+	r.logs.reset()
+	r.logs.add(fmt.Sprintf("[ivme] %s starting %s", time.Now().Format("2006-01-02 15:04:05"), m.ID))
+
+	finish := func(st State, msg string) {
+		r.mu.Lock()
+		if r.gen == gen {
+			r.state, r.err = st, msg
+			r.since = time.Now()
+			close(ready)
+		}
+		r.mu.Unlock()
+	}
+
+	opts := r.opts()
+	var lastErr error
+	plans := Plans(m, opts)
+	for i, p := range plans {
+		r.mu.Lock()
+		r.attempt, r.profile = i+1, p.Name
+		r.mu.Unlock()
+		r.logs.add(fmt.Sprintf("[ivme] attempt %d (%s): %s", i+1, p.Name, strings.Join(p.Args, " ")))
+		err := r.launch(ctx, exe, prefix, dir, p.Args)
+		if err == nil {
+			r.logs.add(fmt.Sprintf("[ivme] %s is ready", m.ID))
+			finish(Ready, "")
+			r.touch()
+			return nil
+		}
+		lastErr = err
+		if ctx.Err() != nil || errors.Is(err, errStopped) {
+			break
+		}
+		r.logs.add(fmt.Sprintf("[ivme] start %d (%s) failed: %v", i+1, p.Name, err))
+	}
+	msg := "could not start the model"
+	if lastErr != nil {
+		msg = lastErr.Error()
+	}
+	finish(Failed, msg)
+	return errors.New(msg)
+}
+
+var errStopped = errors.New("stopped")
+
+// launch starts one attempt and waits for /health.
+func (r *Runner) launch(ctx context.Context, exe string, prefix []string, dir string, planArgs []string) error {
+	port, err := freePort()
+	if err != nil {
+		return err
+	}
+	args := append(append([]string{}, prefix...), planArgs...)
+	args = append(args, "--host", "127.0.0.1", "--port", strconv.Itoa(port))
+	cmd := exec.Command(exe, args...)
+	cmd.Dir = dir
+	cmd.Env = engine.LibraryEnv(dir)
+	platform.PrepareChild(cmd)
+	pr, pw := io.Pipe()
+	cmd.Stdout, cmd.Stderr = pw, pw
+	if err := cmd.Start(); err != nil {
+		pw.Close()
+		return err
+	}
+	platform.TieToParent(cmd.Process)
+	exited := make(chan struct{})
+	go func() {
+		sc := bufio.NewScanner(pr)
+		sc.Buffer(make([]byte, 64*1024), 1024*1024)
+		for sc.Scan() {
+			r.logs.add(sc.Text())
+		}
+		io.Copy(io.Discard, pr)
+	}()
+	go func() {
+		cmd.Wait()
+		pw.Close()
+		close(exited)
+	}()
+
+	r.mu.Lock()
+	r.cmd, r.exited, r.port, r.args = cmd, exited, port, args
+	r.mu.Unlock()
+
+	client := &http.Client{Timeout: 3 * time.Second}
+	health := "http://127.0.0.1:" + strconv.Itoa(port) + "/health"
+	timeout := time.NewTimer(20 * time.Minute) // large models on a spinning disk load slowly
+	defer timeout.Stop()
+	tick := time.NewTicker(400 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			r.kill()
+			return ctx.Err()
+		case <-exited:
+			r.mu.Lock()
+			stopped := r.cmd != cmd
+			r.mu.Unlock()
+			if stopped {
+				return errStopped
+			}
+			return fmt.Errorf("the engine exited while loading: %s", r.logs.reason())
+		case <-timeout.C:
+			r.kill()
+			return errors.New("timed out while loading the model")
+		case <-tick.C:
+			resp, err := client.Get(health)
+			if err != nil {
+				continue
+			}
+			resp.Body.Close()
+			if resp.StatusCode == 200 {
+				return nil
+			}
+		}
+	}
+}
+
+// Stop shuts the server down.
+func (r *Runner) Stop() {
+	r.mu.Lock()
+	if r.state == Loading && r.ready != nil {
+		r.gen++ // the pending start will see it was superseded
+		select {
+		case <-r.ready:
+		default:
+			close(r.ready)
+		}
+	}
+	r.state, r.err, r.since = Stopped, "", time.Now()
+	r.mu.Unlock()
+	r.kill()
+}
+
+func (r *Runner) kill() {
+	r.mu.Lock()
+	cmd, exited := r.cmd, r.exited
+	r.cmd, r.exited = nil, nil
+	r.mu.Unlock()
+	if cmd == nil || cmd.Process == nil {
+		return
+	}
+	if runtime.GOOS != "windows" {
+		cmd.Process.Signal(os.Interrupt)
+		select {
+		case <-exited:
+			return
+		case <-time.After(4 * time.Second):
+		}
+	}
+	cmd.Process.Kill()
+	if exited != nil {
+		select {
+		case <-exited:
+		case <-time.After(5 * time.Second):
+		}
+	}
+}
+
+// IdleLoop unloads the model after the configured idle time.
+func (r *Runner) IdleLoop(ctx context.Context, idle func() time.Duration) {
+	t := time.NewTicker(20 * time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			d := idle()
+			if d <= 0 {
+				continue
+			}
+			st := r.Status()
+			if st.State == Ready && st.Active == 0 && time.Since(st.LastUse) > d {
+				r.logs.add("[ivme] unloading after " + d.String() + " without use")
+				r.Stop()
+			}
+		}
+	}
+}
+
+// Plan is one way to start the engine; later plans trade speed for safety.
+type Plan struct {
+	Name string
+	Args []string
+}
+
+// Plans lists the start attempts for a model, from fastest to safest.
+func Plans(m library.Model, o Options) []Plan {
+	base := []string{"-m", m.Main(), "--alias", m.ID, "--no-webui"}
+	if p := m.MMProjPath(); p != "" {
+		base = append(base, "--mmproj", p)
+	}
+	ctxSize := o.ContextSize
+	if m.Settings.Context > 0 {
+		ctxSize = m.Settings.Context
+	}
+	if m.Settings.Threads > 0 {
+		base = append(base, "-t", strconv.Itoa(m.Settings.Threads))
+	}
+	manual := []string{}
+	if v := strings.TrimSpace(m.Settings.GPULayers); v != "" && v != "auto" {
+		manual = append(manual, "-ngl", v)
+	}
+	if m.Settings.CPUMoE > 0 {
+		manual = append(manual, "--n-cpu-moe", strconv.Itoa(m.Settings.CPUMoE))
+	}
+	extra := strings.Fields(m.Settings.Extra)
+	rec := m.Args // recommended for this model, kept in every plan
+	withCtx := func(args []string, n int) []string {
+		if n > 0 {
+			return append(args, "-c", strconv.Itoa(n))
+		}
+		return args
+	}
+	join := func(parts ...[]string) []string {
+		var out []string
+		for _, p := range parts {
+			out = append(out, p...)
+		}
+		return out
+	}
+	var plans []Plan
+	if o.SaveMemory || len(m.Spec) > 0 {
+		var kv []string
+		if o.SaveMemory {
+			kv = []string{"-ctk", "q8_0", "-ctv", "q8_0"}
+		}
+		plans = append(plans, Plan{"fast", withCtx(join(base, manual, kv, rec, m.Spec, extra), ctxSize)})
+	}
+	plans = append(plans, Plan{"standard", withCtx(join(base, manual, rec, extra), ctxSize)})
+	small := 4096
+	if ctxSize > 0 && ctxSize < small {
+		small = ctxSize
+	}
+	plans = append(plans, Plan{"safe", withCtx(join(base, rec, []string{"-fa", "off"}), small)})
+	plans = append(plans, Plan{"cpu", withCtx(join(base, rec, []string{"-ngl", "0", "-fa", "off"}), small)})
+	return plans
+}
+
+func freePort() (int, error) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return 0, err
+	}
+	defer l.Close()
+	return l.Addr().(*net.TCPAddr).Port, nil
+}
+
+// BenchResult is a measured speed.
+type BenchResult struct {
+	Generate float64 `json:"generate"`
+	Prompt   float64 `json:"prompt"`
+	Tokens   int     `json:"tokens"`
+}
+
+// Bench asks the running server for a short answer and reads its timings.
+func (r *Runner) Bench(ctx context.Context) (BenchResult, error) {
+	target, ok := r.Target()
+	if !ok {
+		return BenchResult{}, errors.New("no model is running")
+	}
+	r.Acquire()
+	defer r.Release()
+	body, _ := json.Marshal(map[string]any{
+		"messages":     []map[string]string{{"role": "user", "content": "Write a short paragraph about the history of the bicycle."}},
+		"max_tokens":   192,
+		"temperature":  0,
+		"stream":       false,
+		"cache_prompt": false,
+	})
+	req, _ := http.NewRequestWithContext(ctx, "POST", target.String()+"/v1/chat/completions", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	start := time.Now()
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return BenchResult{}, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))
+		return BenchResult{}, fmt.Errorf("engine: %s %s", resp.Status, strings.TrimSpace(string(b)))
+	}
+	var out struct {
+		Usage struct {
+			CompletionTokens int `json:"completion_tokens"`
+		} `json:"usage"`
+		Timings struct {
+			PromptPerSecond    float64 `json:"prompt_per_second"`
+			PredictedPerSecond float64 `json:"predicted_per_second"`
+			PredictedN         int     `json:"predicted_n"`
+		} `json:"timings"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return BenchResult{}, err
+	}
+	res := BenchResult{Generate: out.Timings.PredictedPerSecond, Prompt: out.Timings.PromptPerSecond, Tokens: out.Timings.PredictedN}
+	if res.Tokens == 0 {
+		res.Tokens = out.Usage.CompletionTokens
+	}
+	if res.Generate == 0 && res.Tokens > 0 {
+		res.Generate = float64(res.Tokens) / time.Since(start).Seconds()
+	}
+	return res, nil
+}
+
+// ring keeps the last lines of output.
+type ring struct {
+	mu    sync.Mutex
+	lines []string
+	path  string // optional copy on disk
+}
+
+func (b *ring) add(s string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.path != "" {
+		// Opened per line so the file is never held open (Windows locks open files).
+		if f, err := os.OpenFile(b.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644); err == nil {
+			f.WriteString(s + "\n")
+			f.Close()
+		}
+	}
+	b.lines = append(b.lines, s)
+	if len(b.lines) > 600 {
+		b.lines = append([]string(nil), b.lines[len(b.lines)-500:]...)
+	}
+}
+
+func (b *ring) reset() {
+	b.mu.Lock()
+	b.lines = nil
+	if b.path != "" {
+		os.MkdirAll(filepath.Dir(b.path), 0o755)
+		if fi, err := os.Stat(b.path); err == nil && fi.Size() > 5<<20 {
+			os.Truncate(b.path, 0)
+		}
+	}
+	b.mu.Unlock()
+}
+
+func (b *ring) tail(n int) []string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if n <= 0 || n > len(b.lines) {
+		n = len(b.lines)
+	}
+	return append([]string(nil), b.lines[len(b.lines)-n:]...)
+}
+
+func (b *ring) last() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for i := len(b.lines) - 1; i >= 0; i-- {
+		if s := strings.TrimSpace(b.lines[i]); s != "" {
+			if len(s) > 200 {
+				s = s[:200]
+			}
+			return s
+		}
+	}
+	return ""
+}
+
+// reason picks the most useful error line from the output.
+func (b *ring) reason() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	keys := []string{"out of memory", "unable to allocate", "failed to allocate", "error", "invalid argument", "unknown argument", "not supported", "failed"}
+	for _, k := range keys {
+		for i := len(b.lines) - 1; i >= 0 && i >= len(b.lines)-80; i-- {
+			if strings.Contains(strings.ToLower(b.lines[i]), k) {
+				return strings.TrimSpace(b.lines[i])
+			}
+		}
+	}
+	for i := len(b.lines) - 1; i >= 0; i-- {
+		if s := strings.TrimSpace(b.lines[i]); s != "" {
+			return s
+		}
+	}
+	return "no output"
+}

@@ -1,0 +1,58 @@
+# Ivme
+
+Local AI that runs on any PC. Ivme looks at your hardware, suggests models that will actually run on it, downloads them and serves them through an OpenAI compatible API. Once a model is downloaded it works offline.
+
+There is no GPU requirement. NVIDIA (including older cards like the GTX 10 series), AMD, Intel, Apple Silicon and CPU-only machines all work.
+
+Ivme is a single program. Put it anywhere, a USB drive included, and start it. Models and settings are kept in an `ivme-data` folder next to it, so the same drive works on another computer.
+
+## Download
+
+Get the file for your system from the Releases page:
+
+| System | File |
+| --- | --- |
+| Windows | `Ivme.exe` |
+| Linux | `ivme-linux-amd64` (run `chmod +x ivme-linux-amd64` once) |
+| macOS, Apple Silicon | `ivme-macos-arm64` |
+
+The first model download also fetches the llama.cpp engine: Vulkan on Windows and Linux, Metal on macOS. NVIDIA owners can switch to the CUDA build in Settings.
+
+## What it does
+
+- Detects graphics cards, memory and free disk space, and grades every model as fast, good, slow or too large for this computer.
+- Picks the quantization that fits and says why.
+- Downloads from Hugging Face with resume and checksum verification. Unfinished downloads come back after a restart.
+- Uses models you already have in Ollama, or any GGUF file, without copying them.
+- Starts the engine with settings that fit the machine and falls back to safer ones if loading fails.
+- Frees the graphics card when a model has been idle for a while.
+- Chat window, speed test and per-model engine settings.
+- OpenAI compatible API at `http://127.0.0.1:11500/v1` and Anthropic compatible API at `http://127.0.0.1:11500`. Editors and coding agents such as Continue, Cline, Open WebUI or Claude Code can use local models this way; a model loads on its first request.
+
+## Command line
+
+```
+ivme                 open the app
+ivme serve           run the API without a window
+ivme pull <model>    download a model, e.g. gemma-4-e4b
+ivme list            show installed models
+ivme profile         show detected hardware
+```
+
+Options: `--data DIR` to choose the data folder, `--port N` to change the port (default 11500).
+
+## Building
+
+Go 1.24 or newer, no other dependencies.
+
+```
+go build -o ivme ./cmd/ivme
+GOOS=windows go build -ldflags "-H=windowsgui" -o Ivme.exe ./cmd/ivme
+go test ./...
+```
+
+The tests use a small fake engine (`tools/fakellama`), so they need neither a GPU nor a model.
+
+## License
+
+MIT

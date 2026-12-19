@@ -1,0 +1,114 @@
+package catalog
+
+import (
+	"testing"
+
+	"ivme/internal/hw"
+)
+
+func profile(vram, ramTotal, ramAvail uint64, shared bool) hw.Profile {
+	p := hw.Profile{RAMTotal: ramTotal, RAMAvail: ramAvail, DiskFree: 2000 * hw.GiB}
+	if vram > 0 {
+		p.GPUs = []hw.GPU{{Name: "Test GPU", Vendor: "nvidia", VRAM: vram, Shared: shared}}
+	}
+	return p
+}
+
+func TestBuiltinParses(t *testing.T) {
+	c := Builtin()
+	if len(c.Models) < 10 {
+		t.Fatalf("only %d models", len(c.Models))
+	}
+	seen := map[string]bool{}
+	for _, m := range c.Models {
+		if m.ID == "" || m.Repo == "" || len(m.Quants) == 0 || m.Desc["en"] == "" || m.Desc["tr"] == "" {
+			t.Errorf("incomplete entry %+v", m.ID)
+		}
+		if seen[m.ID] {
+			t.Errorf("duplicate id %s", m.ID)
+		}
+		seen[m.ID] = true
+	}
+}
+
+func TestEstimateLevels(t *testing.T) {
+	gtx := profile(11*hw.GiB, 16*hw.GiB, 11*hw.GiB, false)
+	opt := Options{ContextSize: 8192, SaveMemory: true}
+
+	small := Estimate(gtx, 5*hw.GiB, 0, false, 9, 9, opt)
+	if small.Level != Fast {
+		t.Errorf("9B on 11 GB: %+v", small)
+	}
+	moe := Estimate(gtx, 17*hw.GiB, 0, true, 35, 3, opt)
+	if moe.Level != Good || moe.Where != "split" {
+		t.Errorf("35B MoE on 11 GB + 16 GB: %+v", moe)
+	}
+	dense := Estimate(gtx, 17*hw.GiB, 0, false, 27, 27, opt)
+	if dense.Level != Slow {
+		t.Errorf("27B dense on 11 GB: %+v", dense)
+	}
+	huge := Estimate(gtx, 134*hw.GiB, 0, true, 220, 12, opt)
+	if huge.Level != TooBig {
+		t.Errorf("220B on 11 GB: %+v", huge)
+	}
+
+	laptop := profile(1*hw.GiB, 7*hw.GiB, 1200*hw.MiB, true)
+	tiny := Estimate(laptop, 900*hw.MiB, 0, false, 0.8, 0.8, opt)
+	if tiny.Level == TooBig {
+		t.Errorf("0.8B on weak laptop should be possible: %+v", tiny)
+	}
+	mid := Estimate(laptop, 9*hw.GiB, 0, false, 9, 9, opt)
+	if mid.Level != TooBig {
+		t.Errorf("9 GB model on 7 GB laptop: %+v", mid)
+	}
+}
+
+func TestDiskSpill(t *testing.T) {
+	gtx := profile(11*hw.GiB, 16*hw.GiB, 9*hw.GiB, false)
+	f := Estimate(gtx, 31*hw.GiB, 11*hw.GiB+500*hw.MiB, true, 35, 3, Options{ContextSize: 8192, SaveMemory: true})
+	if f.Level != Slow || !f.DiskSpill {
+		t.Errorf("expected disk spill, got %+v", f)
+	}
+}
+
+func TestDiskTable(t *testing.T) {
+	// Qwen4 keeps its n-gram table memory-mapped: on an 11 GB card with 16 GB
+	// of RAM the rest fits, so it should be graded as running well.
+	gtx := profile(11*hw.GiB, 16*hw.GiB, 11*hw.GiB, false)
+	f := Estimate(gtx, 23_400_000_000, 11_500_000_000, true, 35, 3, Options{ContextSize: 8192, SaveMemory: true})
+	if f.Level != Good || !f.DiskTable || f.DiskSpill {
+		t.Errorf("expected a good fit with the table on disk, got %+v", f)
+	}
+}
+
+func TestRecommendForGamingPC(t *testing.T) {
+	gtx := profile(11*hw.GiB, 16*hw.GiB, 11*hw.GiB, false)
+	rated := Rate(Builtin(), gtx, Options{ContextSize: 8192, SaveMemory: true})
+	rec := Recommend(rated, 3)
+	if len(rec) != 3 {
+		t.Fatalf("recommendations: %v", rec)
+	}
+	for _, r := range rated {
+		if r.ID == "hy4-flash" && r.Fit.Level != TooBig {
+			t.Errorf("hy4-flash should not fit: %+v", r.Fit)
+		}
+	}
+	found := false
+	for _, id := range rec {
+		found = found || id == "qwen4-35b-a3b"
+	}
+	if !found {
+		t.Errorf("Qwen4 runs well with its table on disk and should be recommended: %v", rec)
+	}
+	t.Logf("recommended: %v", rec)
+}
+
+func TestRecommendForCPUOnly(t *testing.T) {
+	cpu := profile(0, 8*hw.GiB, 5*hw.GiB, false)
+	rated := Rate(Builtin(), cpu, Options{ContextSize: 4096, SaveMemory: true})
+	rec := Recommend(rated, 3)
+	if len(rec) == 0 {
+		t.Fatal("no recommendation for a CPU-only machine")
+	}
+	t.Logf("recommended: %v", rec)
+}

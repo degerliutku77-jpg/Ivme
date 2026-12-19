@@ -1,0 +1,615 @@
+package server
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
+	"net/http/httputil"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+
+	"ivme/internal/catalog"
+	"ivme/internal/config"
+	"ivme/internal/download"
+	"ivme/internal/engine"
+	"ivme/internal/hf"
+	"ivme/internal/hw"
+	"ivme/internal/library"
+	"ivme/internal/platform"
+	"ivme/internal/runner"
+)
+
+func (a *App) routes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /ivme/ping", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]string{"app": "ivme", "version": a.Version})
+	})
+	mux.HandleFunc("GET /ivme/state", func(w http.ResponseWriter, r *http.Request) {
+		a.lastSeen.Store(time.Now().UnixNano())
+		writeJSON(w, 200, a.State())
+	})
+	mux.HandleFunc("GET /ivme/events", a.handleEvents)
+	mux.HandleFunc("GET /ivme/catalog", a.handleCatalog)
+	mux.HandleFunc("GET /ivme/hf", a.handleHF)
+	mux.HandleFunc("POST /ivme/pull", a.handlePull)
+	mux.HandleFunc("POST /ivme/download", a.handleDownload)
+	mux.HandleFunc("POST /ivme/model/start", a.handleStart)
+	mux.HandleFunc("POST /ivme/model/stop", func(w http.ResponseWriter, r *http.Request) {
+		a.Run.Stop()
+		writeJSON(w, 200, map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("POST /ivme/model/bench", a.handleBench)
+	mux.HandleFunc("POST /ivme/model/remove", a.handleRemove)
+	mux.HandleFunc("POST /ivme/model/settings", a.handleModelSettings)
+	mux.HandleFunc("POST /ivme/model/add-file", a.handleAddFile)
+	mux.HandleFunc("GET /ivme/ollama", func(w http.ResponseWriter, r *http.Request) {
+		roots, found := a.ScanOllama()
+		writeJSON(w, 200, map[string]any{"roots": roots, "models": found})
+	})
+	mux.HandleFunc("POST /ivme/ollama/import", a.handleOllamaImport)
+	mux.HandleFunc("POST /ivme/engine/install", a.handleEngineInstall)
+	mux.HandleFunc("POST /ivme/profile/refresh", func(w http.ResponseWriter, r *http.Request) {
+		a.Eng.ResetDevices()
+		writeJSON(w, 200, a.Profile(true))
+	})
+	mux.HandleFunc("POST /ivme/settings", a.handleSettings)
+	mux.HandleFunc("POST /ivme/open", a.handleOpen)
+	mux.HandleFunc("GET /ivme/logs", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]any{"engine": a.Run.Logs(400), "app": tailFile(filepath.Join(a.DataDir, "logs", "ivme.log"), 200)})
+	})
+	mux.HandleFunc("POST /ivme/quit", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, map[string]bool{"ok": true})
+		go func() { time.Sleep(300 * time.Millisecond); a.Quit() }()
+	})
+
+	mux.HandleFunc("GET /v1/models", a.handleModels)
+	mux.HandleFunc("/v1/", a.handleProxy)
+
+	mux.Handle("/", a.static())
+}
+
+// static serves the embedded UI.
+func (a *App) static() http.Handler {
+	files := http.FileServer(http.FS(a.UI))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" && r.Method != "HEAD" {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+			b, err := fs.ReadFile(a.UI, "index.html")
+			if err != nil {
+				http.Error(w, "UI missing", 500)
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("X-Frame-Options", "DENY")
+			w.Write(b)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-cache")
+		files.ServeHTTP(w, r)
+	})
+}
+
+// ModelView is a library entry as the UI sees it.
+type ModelView struct {
+	library.Model
+	Path    string `json:"path"`
+	Missing bool   `json:"missing"`
+	Owned   bool   `json:"owned"`
+}
+
+// EngineView describes the inference engine.
+type EngineView struct {
+	Installed bool     `json:"installed"`
+	Tag       string   `json:"tag,omitempty"`
+	Backend   string   `json:"backend,omitempty"`
+	Backends  []string `json:"backends"`
+	Dir       string   `json:"dir"`
+}
+
+// SettingsView hides the token.
+type SettingsView struct {
+	config.Settings
+	HFToken    string `json:"hfToken"`
+	HFTokenSet bool   `json:"hfTokenSet"`
+}
+
+// StateView is everything the UI needs, refreshed once a second.
+type StateView struct {
+	Version   string              `json:"version"`
+	OS        string              `json:"os"`
+	DataDir   string              `json:"dataDir"`
+	Portable  bool                `json:"portable"`
+	Headless  bool                `json:"headless"`
+	Settings  SettingsView        `json:"settings"`
+	Profile   hw.Profile          `json:"profile"`
+	Engine    EngineView          `json:"engine"`
+	Runner    runner.Status       `json:"runner"`
+	Downloads []download.Snapshot `json:"downloads"`
+	Library   []ModelView         `json:"library"`
+	APIBase   string              `json:"apiBase"`
+	LAN       []string            `json:"lan,omitempty"`
+	Used      int64               `json:"used"`
+}
+
+// State builds the UI state.
+func (a *App) State() StateView {
+	s := a.Cfg.Get()
+	st := StateView{
+		Version: a.Version, OS: runtime.GOOS, DataDir: a.DataDir, Portable: a.Portable, Headless: a.Headless,
+		Settings:  SettingsView{Settings: s, HFTokenSet: s.HFToken != ""},
+		Profile:   a.Profile(false),
+		Runner:    a.Run.Status(),
+		Downloads: a.DL.List(),
+		Library:   []ModelView{},
+		APIBase:   fmt.Sprintf("http://127.0.0.1:%d/v1", s.Port),
+	}
+	st.Settings.Settings.HFToken = ""
+	in, ok := a.Eng.Current()
+	st.Engine = EngineView{Installed: ok, Tag: in.Tag, Backend: in.Backend, Backends: engine.Backends(runtime.GOOS, runtime.GOARCH), Dir: a.Eng.Dir()}
+	for _, m := range a.Lib.List() {
+		mv := ModelView{Model: m, Path: m.Main(), Missing: len(m.Missing()) > 0, Owned: m.Owned()}
+		if m.Owned() {
+			st.Used += m.Size
+		}
+		st.Library = append(st.Library, mv)
+	}
+	if s.AllowNetwork {
+		st.LAN = LANAddresses()
+	}
+	return st
+}
+
+func (a *App) handleEvents(w http.ResponseWriter, r *http.Request) {
+	fl, ok := w.(http.Flusher)
+	if !ok {
+		http.Error(w, "streaming unsupported", 500)
+		return
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Accel-Buffering", "no")
+	a.clients.Add(1)
+	defer func() {
+		a.clients.Add(-1)
+		a.lastSeen.Store(time.Now().UnixNano())
+	}()
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	var last []byte
+	for {
+		b, _ := json.Marshal(a.State())
+		if !bytes.Equal(b, last) {
+			fmt.Fprintf(w, "event: state\ndata: %s\n\n", b)
+			last = b
+		} else {
+			fmt.Fprint(w, ": ping\n\n")
+		}
+		fl.Flush()
+		select {
+		case <-r.Context().Done():
+			return
+		case <-a.quit:
+			return
+		case <-t.C:
+		}
+	}
+}
+
+func (a *App) handleCatalog(w http.ResponseWriter, r *http.Request) {
+	c := a.Catalog()
+	p := a.Profile(r.URL.Query().Get("refresh") == "1")
+	rated := catalog.Rate(c, p, a.fitOptions())
+	installed := map[string][]string{}
+	for _, m := range a.Lib.List() {
+		if m.CatalogID != "" {
+			installed[m.CatalogID] = append(installed[m.CatalogID], m.ID)
+		}
+	}
+	writeJSON(w, 200, map[string]any{
+		"updated":     c.Updated,
+		"models":      rated,
+		"recommended": catalog.Recommend(rated, 3),
+		"installed":   installed,
+	})
+}
+
+func (a *App) handleHF(w http.ResponseWriter, r *http.Request) {
+	repo, _, err := hf.NormalizeRepo(r.URL.Query().Get("repo"))
+	if err != nil {
+		fail(w, 400, err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	v, err := a.DescribeRepo(ctx, repo)
+	if err != nil {
+		code := 502
+		if errors.Is(err, hf.ErrNotFound) {
+			code = 404
+		} else if errors.Is(err, hf.ErrGated) {
+			code = 401
+		}
+		fail(w, code, err)
+		return
+	}
+	writeJSON(w, 200, v)
+}
+
+func (a *App) handlePull(w http.ResponseWriter, r *http.Request) {
+	var req PullRequest
+	if err := decode(r, &req); err != nil {
+		fail(w, 400, err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 45*time.Second)
+	defer cancel()
+	job, id, err := a.Pull(ctx, req)
+	if err != nil {
+		fail(w, 400, err)
+		return
+	}
+	writeJSON(w, 200, map[string]string{"jobId": job, "modelId": id})
+}
+
+func (a *App) handleDownload(w http.ResponseWriter, r *http.Request) {
+	var req struct{ ID, Action string }
+	if err := decode(r, &req); err != nil {
+		fail(w, 400, err)
+		return
+	}
+	ok := true
+	switch req.Action {
+	case "pause":
+		ok = a.DL.Pause(req.ID)
+	case "resume":
+		ok = a.DL.Resume(req.ID)
+	case "cancel":
+		ok = a.DL.Cancel(req.ID)
+	case "dismiss":
+		a.DL.Dismiss(req.ID)
+	default:
+		fail(w, 400, errors.New("unknown action"))
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": ok})
+}
+
+func (a *App) model(w http.ResponseWriter, r *http.Request) (library.Model, bool) {
+	var req struct{ ID string }
+	if err := decode(r, &req); err != nil {
+		fail(w, 400, err)
+		return library.Model{}, false
+	}
+	m, ok := a.Lib.Get(req.ID)
+	if !ok {
+		fail(w, 404, fmt.Errorf("model %q is not installed", req.ID))
+	}
+	return m, ok
+}
+
+func (a *App) handleStart(w http.ResponseWriter, r *http.Request) {
+	m, ok := a.model(w, r)
+	if !ok {
+		return
+	}
+	if _, ok := a.Eng.Current(); !ok {
+		a.ensureEngineQueued(r.Context())
+		fail(w, 409, errors.New("the engine is still being installed"))
+		return
+	}
+	go func() {
+		if err := a.Run.Ensure(context.Background(), a.prepare(m)); err != nil {
+			a.Log.Printf("start %s: %v", m.ID, err)
+		}
+	}()
+	writeJSON(w, 202, map[string]string{"modelId": m.ID})
+}
+
+func (a *App) handleBench(w http.ResponseWriter, r *http.Request) {
+	m, ok := a.model(w, r)
+	if !ok {
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Minute)
+	defer cancel()
+	if err := a.Run.Ensure(ctx, a.prepare(m)); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	res, err := a.Run.Bench(ctx)
+	if err != nil {
+		fail(w, 500, err)
+		return
+	}
+	st := a.Run.Status()
+	m, err = a.Lib.Update(m.ID, func(x *library.Model) {
+		x.Bench = &library.Bench{Generate: res.Generate, Prompt: res.Prompt, At: time.Now(), Config: st.Profile}
+	})
+	if err != nil {
+		fail(w, 500, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"result": res, "model": m})
+}
+
+func (a *App) handleRemove(w http.ResponseWriter, r *http.Request) {
+	m, ok := a.model(w, r)
+	if !ok {
+		return
+	}
+	if cur, st := a.Run.Current(); cur.ID == m.ID && st != runner.Stopped {
+		a.Run.Stop()
+	}
+	if err := a.Lib.Remove(m.ID); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func (a *App) handleModelSettings(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ID       string              `json:"id"`
+		Settings library.RunSettings `json:"settings"`
+	}
+	if err := decode(r, &req); err != nil {
+		fail(w, 400, err)
+		return
+	}
+	m, err := a.Lib.Update(req.ID, func(x *library.Model) { x.Settings = req.Settings })
+	if err != nil {
+		fail(w, 404, err)
+		return
+	}
+	cur, st := a.Run.Current()
+	writeJSON(w, 200, map[string]any{"model": m, "restart": cur.ID == m.ID && st == runner.Ready})
+}
+
+func (a *App) handleAddFile(w http.ResponseWriter, r *http.Request) {
+	var req struct{ Path string }
+	if err := decode(r, &req); err != nil {
+		fail(w, 400, err)
+		return
+	}
+	ids, err := a.ImportLocal(req.Path)
+	if err != nil {
+		fail(w, 400, err)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ids": ids})
+}
+
+func (a *App) handleOllamaImport(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		IDs []string `json:"ids"`
+	}
+	if err := decode(r, &req); err != nil {
+		fail(w, 400, err)
+		return
+	}
+	n, err := a.ImportOllama(req.IDs)
+	if err != nil {
+		fail(w, 500, err)
+		return
+	}
+	writeJSON(w, 200, map[string]int{"imported": n})
+}
+
+func (a *App) handleEngineInstall(w http.ResponseWriter, r *http.Request) {
+	var req struct{ Backend string }
+	decode(r, &req)
+	if req.Backend == "" {
+		req.Backend = a.Cfg.Get().EngineBackend
+	}
+	if req.Backend != "auto" {
+		a.Cfg.Update(func(s *config.Settings) { s.EngineBackend = req.Backend })
+	}
+	if st := a.Run.Status(); st.State != runner.Stopped {
+		a.Run.Stop() // the old binaries are about to be replaced
+	}
+	id, err := a.InstallEngine(r.Context(), req.Backend)
+	if err != nil {
+		fail(w, 502, err)
+		return
+	}
+	writeJSON(w, 200, map[string]string{"jobId": id})
+}
+
+func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
+	var patch map[string]json.RawMessage
+	if err := decode(r, &patch); err != nil {
+		fail(w, 400, err)
+		return
+	}
+	var firstErr error
+	s, err := a.Cfg.Update(func(s *config.Settings) {
+		set := func(key string, dst any) {
+			if raw, ok := patch[key]; ok {
+				if err := json.Unmarshal(raw, dst); err != nil && firstErr == nil {
+					firstErr = fmt.Errorf("%s: %w", key, err)
+				}
+			}
+		}
+		set("language", &s.Language)
+		set("theme", &s.Theme)
+		set("port", &s.Port)
+		set("allowNetwork", &s.AllowNetwork)
+		set("apiKey", &s.APIKey)
+		set("contextSize", &s.ContextSize)
+		set("idleMinutes", &s.IdleMinutes)
+		set("saveMemory", &s.SaveMemory)
+		set("keepRunning", &s.KeepRunning)
+		set("hfEndpoint", &s.HFEndpoint)
+		set("hfToken", &s.HFToken)
+		set("catalogUrl", &s.CatalogURL)
+		set("engineBackend", &s.EngineBackend)
+		set("extraModelDirs", &s.ExtraModelDirs)
+	})
+	if firstErr != nil {
+		fail(w, 400, firstErr)
+		return
+	}
+	if err != nil {
+		fail(w, 500, err)
+		return
+	}
+	s.HFToken = ""
+	writeJSON(w, 200, s)
+}
+
+func (a *App) handleOpen(w http.ResponseWriter, r *http.Request) {
+	var req struct{ What string }
+	decode(r, &req)
+	p := a.DataDir
+	switch req.What {
+	case "models":
+		p = a.Lib.Root()
+	case "logs":
+		p = filepath.Join(a.DataDir, "logs")
+	case "engine":
+		p = a.Eng.Dir()
+	}
+	if err := platform.OpenPath(p); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	writeJSON(w, 200, map[string]string{"path": p})
+}
+
+func (a *App) handleModels(w http.ResponseWriter, r *http.Request) {
+	type entry struct {
+		ID      string `json:"id"`
+		Object  string `json:"object"`
+		Created int64  `json:"created"`
+		OwnedBy string `json:"owned_by"`
+	}
+	data := []entry{}
+	for _, m := range a.Lib.List() {
+		data = append(data, entry{ID: m.ID, Object: "model", Created: m.Added.Unix(), OwnedBy: "ivme"})
+	}
+	writeJSON(w, 200, map[string]any{"object": "list", "data": data})
+}
+
+// resolve picks the model for an API request.
+func (a *App) resolve(name string) (library.Model, error) {
+	if name != "" {
+		if m, ok := a.Lib.Get(name); ok {
+			return m, nil
+		}
+	}
+	if cur, st := a.Run.Current(); st == runner.Ready || st == runner.Loading {
+		if name == "" || strings.Contains(strings.ToLower(name), "gpt") || strings.Contains(strings.ToLower(name), "claude") {
+			// Agents often send their own default model name; serve the loaded one.
+			return cur, nil
+		}
+	}
+	all := a.Lib.List()
+	if name == "" && len(all) > 0 {
+		best := all[0]
+		for _, m := range all {
+			if m.Bench != nil && (best.Bench == nil || m.Bench.At.After(best.Bench.At)) {
+				best = m
+			}
+		}
+		return best, nil
+	}
+	if name == "" {
+		return library.Model{}, errors.New("no models installed yet, open Ivme and download one")
+	}
+	return library.Model{}, fmt.Errorf("model %q is not installed (see GET /v1/models)", name)
+}
+
+func (a *App) handleProxy(w http.ResponseWriter, r *http.Request) {
+	a.lastAPI.Store(time.Now().UnixNano())
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 256<<20))
+	if err != nil {
+		apiError(w, 413, "request too large")
+		return
+	}
+	var peek struct {
+		Model string `json:"model"`
+	}
+	json.Unmarshal(body, &peek)
+	m, err := a.resolve(peek.Model)
+	if err != nil {
+		apiError(w, 404, err.Error())
+		return
+	}
+	if _, ok := a.Eng.Current(); !ok {
+		apiError(w, 503, "the inference engine is not installed yet, open Ivme to finish setup")
+		return
+	}
+	for i := 0; ; i++ {
+		if err := a.Run.Ensure(r.Context(), a.prepare(m)); err != nil {
+			apiError(w, 503, "could not load "+m.ID+": "+err.Error())
+			return
+		}
+		a.Run.Acquire()
+		if cur, st := a.Run.Current(); cur.ID == m.ID && st == runner.Ready {
+			break
+		}
+		a.Run.Release()
+		if i == 3 {
+			apiError(w, 503, "the model was replaced by another request, try again")
+			return
+		}
+	}
+	defer a.Run.Release()
+	target, ok := a.Run.Target()
+	if !ok {
+		apiError(w, 503, "model stopped")
+		return
+	}
+	proxy := &httputil.ReverseProxy{
+		Rewrite: func(pr *httputil.ProxyRequest) {
+			pr.SetURL(target)
+			pr.Out.Host = target.Host
+			pr.Out.Header.Del("Authorization")
+			pr.Out.Header.Del("X-Api-Key")
+		},
+		FlushInterval: -1,
+		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+			if !errors.Is(err, context.Canceled) {
+				apiError(w, 502, "engine error: "+err.Error())
+			}
+		},
+	}
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	r.ContentLength = int64(len(body))
+	proxy.ServeHTTP(w, r)
+}
+
+func tailFile(p string, n int) []string {
+	f, err := os.Open(p)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	if st, err := f.Stat(); err == nil && st.Size() > 512<<10 {
+		f.Seek(st.Size()-512<<10, io.SeekStart)
+	}
+	var lines []string
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		lines = append(lines, sc.Text())
+		if len(lines) > n*2 {
+			lines = lines[len(lines)-n:]
+		}
+	}
+	if len(lines) > n {
+		lines = lines[len(lines)-n:]
+	}
+	return lines
+}

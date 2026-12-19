@@ -1,0 +1,157 @@
+package runner
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+
+	"ivme/internal/engine"
+	"ivme/internal/gguf"
+	"ivme/internal/library"
+)
+
+// setup builds the fake server into a temporary engine folder.
+func setup(t *testing.T) (*engine.Engine, string) {
+	t.Helper()
+	data := t.TempDir()
+	dir := filepath.Join(data, "engine", "fake")
+	os.MkdirAll(dir, 0o755)
+	name := "llama-server"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	out := filepath.Join(dir, name)
+	cmd := exec.Command("go", "build", "-o", out, "ivme/tools/fakellama")
+	cmd.Stderr = os.Stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("building fake server: %v", err)
+	}
+	b, _ := json.Marshal(engine.Installed{Tag: "fake", Backend: "vulkan", Server: "fake/" + name})
+	os.WriteFile(filepath.Join(data, "engine", "current.json"), b, 0o644)
+	return engine.New(data), data
+}
+
+func model(t *testing.T, dir, id string) library.Model {
+	p := filepath.Join(dir, id+".gguf")
+	os.WriteFile(p, (&gguf.Builder{}).Str("general.architecture", "llama").Bytes(), 0o644)
+	return library.Model{ID: id, Name: id, Files: []string{p}}
+}
+
+func TestEnsureFallbackSwitchAndBench(t *testing.T) {
+	eng, data := setup(t)
+	devs, err := eng.Devices(context.Background())
+	if err != nil || len(devs) != 1 || devs[0].Name != "Fake GPU" {
+		t.Fatalf("devices: %v %v", devs, err)
+	}
+	// The first plan uses a quantized KV cache; make the engine reject it.
+	t.Setenv("FAKE_FAIL_ON", "-ctk")
+	r := New(eng, func() Options { return Options{ContextSize: 8192, SaveMemory: true} })
+	a := model(t, data, "alpha")
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := r.Ensure(ctx, a); err != nil {
+		t.Fatalf("ensure: %v\n%s", err, strings.Join(r.Logs(50), "\n"))
+	}
+	st := r.Status()
+	if st.State != Ready || st.Attempt != 2 || st.Profile != "standard" {
+		t.Fatalf("status: %+v", st)
+	}
+	res, err := r.Bench(ctx)
+	if err != nil || res.Generate != 42.5 {
+		t.Fatalf("bench: %+v %v", res, err)
+	}
+
+	b := model(t, data, "beta")
+	if err := r.Ensure(ctx, b); err != nil {
+		t.Fatal(err)
+	}
+	if m, st := r.Current(); m.ID != "beta" || st != Ready {
+		t.Fatalf("switch failed: %s %s", m.ID, st)
+	}
+	r.Stop()
+	if r.Status().State != Stopped {
+		t.Fatal("not stopped")
+	}
+}
+
+func TestEnsureReportsMissingFile(t *testing.T) {
+	eng, _ := setup(t)
+	r := New(eng, func() Options { return Options{} })
+	err := r.Ensure(context.Background(), library.Model{ID: "x", Files: []string{"/nonexistent/x.gguf"}})
+	if err == nil || !strings.Contains(err.Error(), "not found") {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestConcurrentEnsureSameModel(t *testing.T) {
+	eng, data := setup(t)
+	t.Setenv("FAKE_LOAD_MS", "600")
+	r := New(eng, func() Options { return Options{} })
+	m := model(t, data, "gamma")
+	errs := make(chan error, 3)
+	for i := 0; i < 3; i++ {
+		go func() { errs <- r.Ensure(context.Background(), m) }()
+	}
+	for i := 0; i < 3; i++ {
+		if err := <-errs; err != nil {
+			t.Fatal(err)
+		}
+	}
+	if st := r.Status(); st.Attempt != 1 {
+		t.Fatalf("model loaded more than once: %+v", st)
+	}
+	r.Stop()
+}
+
+func TestPlans(t *testing.T) {
+	m := library.Model{ID: "m", Files: []string{"/x.gguf"}, MMProj: "/p.gguf", Settings: library.RunSettings{CPUMoE: 12, Context: 16384}}
+	p := Plans(m, Options{ContextSize: 8192, SaveMemory: true})
+	if len(p) != 4 {
+		t.Fatalf("plans: %d", len(p))
+	}
+	first := strings.Join(p[0].Args, " ")
+	for _, want := range []string{"--mmproj /p.gguf", "--n-cpu-moe 12", "-ctk q8_0", "-c 16384"} {
+		if !strings.Contains(first, want) {
+			t.Errorf("first plan %q lacks %q", first, want)
+		}
+	}
+	if last := strings.Join(p[3].Args, " "); !strings.Contains(last, "-ngl 0") || !strings.Contains(last, "-c 4096") {
+		t.Errorf("cpu plan: %q", last)
+	}
+}
+
+func TestPlansUseCatalogFlags(t *testing.T) {
+	m := library.Model{ID: "q", Files: []string{"/m.gguf"},
+		Args: []string{"--load-mode", "mmap"}, Spec: []string{"--spec-type", "draft-mtp"}}
+	plans := Plans(m, Options{ContextSize: 8192, SaveMemory: true})
+	has := func(args []string, flag string) bool {
+		for _, a := range args {
+			if a == flag {
+				return true
+			}
+		}
+		return false
+	}
+	if !has(plans[0].Args, "--spec-type") {
+		t.Fatal("first plan should try the speed-up")
+	}
+	for _, p := range plans {
+		if !has(p.Args, "--load-mode") {
+			t.Fatalf("plan %s lost the recommended flags", p.Name)
+		}
+		if p.Name != "fast" && has(p.Args, "--spec-type") {
+			t.Fatalf("plan %s should drop the speed-up", p.Name)
+		}
+	}
+	// Without memory saving the speed-up still gets its own first attempt.
+	plans = Plans(m, Options{ContextSize: 8192})
+	if plans[0].Name != "fast" || has(plans[0].Args, "-ctk") || !has(plans[0].Args, "--spec-type") {
+		t.Fatalf("plans: %+v", plans)
+	}
+}

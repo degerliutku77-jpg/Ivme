@@ -1,0 +1,198 @@
+// Package config resolves the data directory and stores user settings.
+package config
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sync"
+)
+
+// Settings are persisted as config.json inside the data directory.
+type Settings struct {
+	Language       string   `json:"language"`       // "tr", "en" or "" (follow the browser)
+	Theme          string   `json:"theme"`          // "system", "light", "dark"
+	Port           int      `json:"port"`           // UI and API port
+	AllowNetwork   bool     `json:"allowNetwork"`   // listen on all interfaces
+	APIKey         string   `json:"apiKey"`         // required for non-local clients when set
+	ContextSize    int      `json:"contextSize"`    // 0 = let the engine decide
+	IdleMinutes    int      `json:"idleMinutes"`    // unload a model after this many idle minutes, 0 = never
+	SaveMemory     bool     `json:"saveMemory"`     // quantized KV cache
+	KeepRunning    bool     `json:"keepRunning"`    // stay alive after the window closes
+	HFEndpoint     string   `json:"hfEndpoint"`     // Hugging Face mirror
+	HFToken        string   `json:"hfToken"`        // for gated repositories
+	CatalogURL     string   `json:"catalogUrl"`     // optional remote catalog
+	EngineBackend  string   `json:"engineBackend"`  // "auto", "vulkan", "cpu", "cuda"
+	ExtraModelDirs []string `json:"extraModelDirs"` // Ollama folders found or added by the user
+}
+
+// Defaults returns the settings used on first start.
+func Defaults() Settings {
+	return Settings{
+		Theme:         "system",
+		Port:          11500,
+		ContextSize:   8192,
+		IdleMinutes:   15,
+		SaveMemory:    true,
+		HFEndpoint:    "https://huggingface.co",
+		EngineBackend: "auto",
+	}
+}
+
+// Store guards the settings file.
+type Store struct {
+	mu   sync.RWMutex
+	path string
+	s    Settings
+}
+
+// Open loads config.json from dir, creating defaults when missing.
+func Open(dir string) (*Store, error) {
+	st := &Store{path: filepath.Join(dir, "config.json"), s: Defaults()}
+	b, err := os.ReadFile(st.path)
+	if err == nil {
+		if err := json.Unmarshal(b, &st.s); err != nil {
+			return nil, err
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return nil, err
+	}
+	st.normalize()
+	return st, st.save()
+}
+
+func (st *Store) normalize() {
+	d := Defaults()
+	if st.s.Port <= 0 || st.s.Port > 65535 {
+		st.s.Port = d.Port
+	}
+	if st.s.HFEndpoint == "" {
+		st.s.HFEndpoint = d.HFEndpoint
+	}
+	if st.s.Theme == "" {
+		st.s.Theme = d.Theme
+	}
+	if st.s.EngineBackend == "" {
+		st.s.EngineBackend = d.EngineBackend
+	}
+	if st.s.ContextSize < 0 {
+		st.s.ContextSize = 0
+	}
+	if st.s.IdleMinutes < 0 {
+		st.s.IdleMinutes = 0
+	}
+}
+
+// Get returns a copy of the current settings.
+func (st *Store) Get() Settings {
+	st.mu.RLock()
+	defer st.mu.RUnlock()
+	return st.s
+}
+
+// Update applies fn to the settings and writes them to disk.
+func (st *Store) Update(fn func(*Settings)) (Settings, error) {
+	st.mu.Lock()
+	fn(&st.s)
+	st.normalize()
+	s := st.s
+	st.mu.Unlock()
+	return s, st.save()
+}
+
+func (st *Store) save() error {
+	st.mu.RLock()
+	b, err := json.MarshalIndent(st.s, "", "  ")
+	st.mu.RUnlock()
+	if err != nil {
+		return err
+	}
+	tmp := st.path + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, st.path)
+}
+
+// DataDir picks where models, the engine and settings live.
+//
+// Order: explicit flag, IVME_DATA, a writable "ivme-data" folder next to the
+// executable (portable mode, the default), then the per-user data folder.
+func DataDir(flag string) (string, bool, error) {
+	if flag != "" {
+		return ensure(flag, false)
+	}
+	if env := os.Getenv("IVME_DATA"); env != "" {
+		return ensure(env, false)
+	}
+	if exe, err := os.Executable(); err == nil {
+		if real, err := filepath.EvalSymlinks(exe); err == nil {
+			exe = real
+		}
+		dir := filepath.Join(filepath.Dir(exe), "ivme-data")
+		if !isSystemDir(filepath.Dir(exe)) {
+			if p, _, err := ensure(dir, true); err == nil && writable(p) {
+				return p, true, nil
+			}
+		}
+	}
+	return ensure(userDataDir(), false)
+}
+
+func ensure(dir string, portable bool) (string, bool, error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", false, err
+	}
+	if err := os.MkdirAll(abs, 0o755); err != nil {
+		return "", false, err
+	}
+	return abs, portable, nil
+}
+
+func writable(dir string) bool {
+	f, err := os.CreateTemp(dir, ".write-test-*")
+	if err != nil {
+		return false
+	}
+	name := f.Name()
+	f.Close()
+	os.Remove(name)
+	return true
+}
+
+// isSystemDir avoids writing next to binaries installed by a package manager.
+func isSystemDir(dir string) bool {
+	switch runtime.GOOS {
+	case "linux", "darwin", "freebsd":
+		for _, p := range []string{"/usr/bin", "/usr/local/bin", "/bin", "/opt/homebrew/bin", "/usr/sbin"} {
+			if dir == p {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func userDataDir() string {
+	switch runtime.GOOS {
+	case "windows":
+		if d := os.Getenv("LOCALAPPDATA"); d != "" {
+			return filepath.Join(d, "Ivme")
+		}
+	case "darwin":
+		if h, err := os.UserHomeDir(); err == nil {
+			return filepath.Join(h, "Library", "Application Support", "Ivme")
+		}
+	default:
+		if d := os.Getenv("XDG_DATA_HOME"); d != "" {
+			return filepath.Join(d, "ivme")
+		}
+		if h, err := os.UserHomeDir(); err == nil {
+			return filepath.Join(h, ".local", "share", "ivme")
+		}
+	}
+	return "ivme-data"
+}

@@ -1,0 +1,34 @@
+// Windows resources for Ivme.exe: icon, version information and manifest.
+// Rebuild the .syso files with build/windows/resources.sh after editing.
+
+1 ICON "ivme.ico"
+1 24 "ivme.manifest"
+
+1 VERSIONINFO
+FILEVERSION 0,1,1,0
+PRODUCTVERSION 0,1,1,0
+FILEFLAGSMASK 0x3F
+FILEFLAGS 0x0
+FILEOS 0x40004
+FILETYPE 0x1
+FILESUBTYPE 0x0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Ivme"
+      VALUE "FileDescription", "Ivme - local AI"
+      VALUE "FileVersion", "0.1.1"
+      VALUE "InternalName", "ivme"
+      VALUE "LegalCopyright", "Copyright (c) 2026 Utku Değerli. MIT License."
+      VALUE "OriginalFilename", "Ivme.exe"
+      VALUE "ProductName", "Ivme"
+      VALUE "ProductVersion", "0.1.1"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

@@ -1,0 +1,370 @@
+// Package catalog holds the curated model list and decides how well each
+// model will run on a given machine.
+package catalog
+
+import (
+	_ "embed"
+	"encoding/json"
+	"sort"
+	"strings"
+
+	"ivme/internal/hw"
+)
+
+//go:embed catalog.json
+var builtin []byte
+
+// Quant is one downloadable variant of a model.
+type Quant struct {
+	Q        string  `json:"q"`
+	SizeGB   float64 `json:"size"`
+	DiskOnly float64 `json:"diskOnly,omitempty"` // GB that may stay on disk (memory-mapped tables)
+}
+
+// Bytes returns the approximate download size.
+func (q Quant) Bytes() uint64 { return uint64(q.SizeGB * 1e9) }
+
+// Model is one catalog entry.
+type Model struct {
+	ID        string            `json:"id"`
+	Name      string            `json:"name"`
+	Publisher string            `json:"publisher"`
+	Released  string            `json:"released"`
+	License   string            `json:"license"`
+	Params    float64           `json:"params"` // billions
+	Active    float64           `json:"active"` // billions active per token
+	MoE       bool              `json:"moe"`
+	Context   int               `json:"context"`
+	Tags      []string          `json:"tags"`
+	Repo      string            `json:"repo"`
+	Quants    []Quant           `json:"quants"`
+	MMProj    bool              `json:"mmproj,omitempty"`
+	Desc      map[string]string `json:"desc"`
+	Args      []string          `json:"args,omitempty"` // engine flags the model's authors recommend
+	Spec      []string          `json:"spec,omitempty"` // optional speed-up flags, dropped if the engine refuses them
+}
+
+// Catalog is the full list.
+type Catalog struct {
+	Version int     `json:"version"`
+	Updated string  `json:"updated"`
+	Models  []Model `json:"models"`
+}
+
+// Builtin returns the catalog compiled into the binary.
+func Builtin() Catalog {
+	var c Catalog
+	if err := json.Unmarshal(builtin, &c); err != nil {
+		panic("catalog.json: " + err.Error())
+	}
+	return c
+}
+
+// Parse decodes a catalog (used for remote updates).
+func Parse(b []byte) (Catalog, error) {
+	var c Catalog
+	err := json.Unmarshal(b, &c)
+	return c, err
+}
+
+// Merge adds or replaces entries from newer into c by ID.
+func (c Catalog) Merge(newer Catalog) Catalog {
+	idx := map[string]int{}
+	out := Catalog{Version: c.Version, Updated: c.Updated, Models: append([]Model(nil), c.Models...)}
+	for i, m := range out.Models {
+		idx[m.ID] = i
+	}
+	for _, m := range newer.Models {
+		if i, ok := idx[m.ID]; ok {
+			out.Models[i] = m
+		} else {
+			out.Models = append(out.Models, m)
+		}
+	}
+	if newer.Updated > out.Updated {
+		out.Updated = newer.Updated
+	}
+	return out
+}
+
+// Find returns the model with the given id.
+func (c Catalog) Find(id string) (Model, bool) {
+	for _, m := range c.Models {
+		if strings.EqualFold(m.ID, id) {
+			return m, true
+		}
+	}
+	return Model{}, false
+}
+
+// FindRepo returns the model that downloads from repo.
+func (c Catalog) FindRepo(repo string) (Model, bool) {
+	for _, m := range c.Models {
+		if strings.EqualFold(m.Repo, repo) {
+			return m, true
+		}
+	}
+	return Model{}, false
+}
+
+// Level grades how a model will run.
+type Level string
+
+const (
+	Fast    Level = "fast"    // fits entirely in GPU memory
+	Good    Level = "good"    // mixture-of-experts split between GPU and RAM, or small on CPU
+	Slow    Level = "slow"    // runs, but layers spill into system memory
+	TooBig  Level = "toobig"  // will not fit
+	NoSpace Level = "nospace" // not enough disk space to download
+)
+
+// Fit is the verdict for one model variant on one machine.
+type Fit struct {
+	Level     Level  `json:"level"`
+	Where     string `json:"where"` // gpu, split, cpu
+	Need      uint64 `json:"need"`  // estimated memory in bytes
+	Tight     bool   `json:"tight,omitempty"`
+	DiskSpill bool   `json:"diskSpill,omitempty"` // relies on reading part of the model from disk
+	DiskTable bool   `json:"diskTable,omitempty"` // a lookup table (Qwen4's n-gram table) is read from disk as needed
+}
+
+// Options tunes the estimate.
+type Options struct {
+	ContextSize int
+	SaveMemory  bool
+}
+
+// Estimate grades a model of the given size on profile p.
+// paramsB and activeB are in billions; diskOnly is the part that can stay memory-mapped.
+func Estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB float64, opt Options) Fit {
+	ctx := opt.ContextSize
+	if ctx <= 0 {
+		ctx = 8192
+	}
+	kvPerTok := paramsB * 4096 // bytes per token, rough for grouped-query attention
+	if kvPerTok < 24*1024 {
+		kvPerTok = 24 * 1024
+	}
+	if kvPerTok > 160*1024 {
+		kvPerTok = 160 * 1024
+	}
+	if opt.SaveMemory {
+		kvPerTok /= 2
+	}
+	overhead := uint64(400*hw.MiB) + size/40
+	need := size + uint64(kvPerTok*float64(ctx)) + overhead
+
+	gpu := p.GPUMemory()
+	if gpu > 768*hw.MiB {
+		gpu -= 512 * hw.MiB // leave room for the desktop
+	} else {
+		gpu = 0
+	}
+	ram := uint64(0)
+	if p.RAMAvail > 1536*hw.MiB {
+		ram = p.RAMAvail - 1536*hw.MiB
+	}
+	ramTotal := uint64(0)
+	if p.RAMTotal > 3*hw.GiB {
+		ramTotal = p.RAMTotal - 3*hw.GiB
+	}
+	if g, ok := p.MainGPU(); ok && g.Shared && g.Vendor == "apple" {
+		// Unified memory: the GPU figure already is the RAM budget.
+		ram, ramTotal = 0, 0
+	}
+
+	f := Fit{Need: need}
+	if size > p.DiskFree && p.DiskFree > 0 {
+		f.Level, f.Where = NoSpace, "disk"
+		return f
+	}
+	switch {
+	case gpu > 0 && need <= gpu:
+		f.Level, f.Where = Fast, "gpu"
+	case gpu > 0 && need <= gpu+ram:
+		f.Where = "split"
+		if moe {
+			f.Level = Good
+		} else {
+			f.Level = Slow
+		}
+	case gpu == 0 && need <= ram:
+		f.Where = "cpu"
+		switch {
+		case moe && activeB <= 5:
+			f.Level = Good
+		case !moe && size <= 3*hw.GiB:
+			f.Level = Good
+		default:
+			f.Level = Slow
+		}
+	case diskOnly > 0 && diskOnly < need && need-diskOnly <= gpu+ram:
+		// Some models keep a large lookup table memory-mapped (Qwen4's n-gram
+		// table); only the rest has to sit in memory. That is how they are
+		// meant to run, not a spill.
+		hot := need - diskOnly
+		f.DiskTable = true
+		switch {
+		case gpu > 0 && hot <= gpu:
+			f.Level, f.Where = Good, "gpu"
+		case gpu > 0:
+			f.Where = "split"
+			f.Level = pick2(moe, Good, Slow)
+		default:
+			f.Where = "cpu"
+			f.Level = pick2(moe && activeB <= 5, Good, Slow)
+		}
+	case need <= gpu+ramTotal:
+		// Fits only if other programs give memory back.
+		f.Level, f.Where, f.Tight = Slow, pick(gpu > 0, "split", "cpu"), true
+	case diskOnly > 0 && need-diskOnly <= gpu+ramTotal:
+		f.Level, f.Where, f.DiskSpill = Slow, pick(gpu > 0, "split", "cpu"), true
+	default:
+		f.Level, f.Where = TooBig, pick(gpu > 0, "split", "cpu")
+	}
+	return f
+}
+
+func pick2(c bool, a, b Level) Level {
+	if c {
+		return a
+	}
+	return b
+}
+
+func pick(c bool, a, b string) string {
+	if c {
+		return a
+	}
+	return b
+}
+
+// Rank orders levels from best to worst.
+func Rank(l Level) int {
+	switch l {
+	case Fast:
+		return 0
+	case Good:
+		return 1
+	case Slow:
+		return 2
+	case NoSpace:
+		return 3
+	}
+	return 4
+}
+
+// QuantFit is one variant with its verdict.
+type QuantFit struct {
+	Quant
+	Fit Fit `json:"fit"`
+}
+
+// Rated is a catalog model graded for a machine.
+type Rated struct {
+	Model
+	Variants []QuantFit `json:"variants"`
+	Best     string     `json:"best"` // recommended quant for this machine
+	Fit      Fit        `json:"fit"`  // verdict for Best
+	Score    float64    `json:"score"`
+}
+
+// Rate grades every model and picks the best variant for the machine.
+func Rate(c Catalog, p hw.Profile, opt Options) []Rated {
+	out := make([]Rated, 0, len(c.Models))
+	for _, m := range c.Models {
+		r := Rated{Model: m}
+		for _, q := range m.Quants {
+			fit := Estimate(p, q.Bytes(), uint64(q.DiskOnly*1e9), m.MoE, m.Params, m.Active, opt)
+			r.Variants = append(r.Variants, QuantFit{Quant: q, Fit: fit})
+		}
+		r.Best, r.Fit = bestVariant(r.Variants)
+		r.Score = score(m, r.Fit)
+		out = append(out, r)
+	}
+	return out
+}
+
+// bestVariant prefers the largest quant that still gets the best level.
+func bestVariant(v []QuantFit) (string, Fit) {
+	if len(v) == 0 {
+		return "", Fit{Level: TooBig}
+	}
+	best := -1
+	for i, q := range v {
+		if best < 0 {
+			best = i
+			continue
+		}
+		bq := v[best]
+		ri, rb := Rank(q.Fit.Level), Rank(bq.Fit.Level)
+		switch {
+		case ri < rb:
+			best = i
+		case ri == rb && ri <= 1 && q.SizeGB > bq.SizeGB:
+			best = i // same speed class: take the higher quality variant
+		case ri == rb && ri > 1 && q.SizeGB < bq.SizeGB:
+			best = i // struggling: take the lighter variant
+		}
+	}
+	return v[best].Q, v[best].Fit
+}
+
+// score is used to pick recommendations: capability first, then how well it runs.
+func score(m Model, f Fit) float64 {
+	capability := m.Params
+	if m.MoE {
+		capability = m.Params*0.55 + m.Active*2
+	}
+	if capability > 60 {
+		capability = 60
+	}
+	switch f.Level {
+	case Fast:
+		return capability + 30
+	case Good:
+		return capability + 22
+	case Slow:
+		if f.Tight || f.DiskSpill {
+			return capability * 0.2
+		}
+		return capability * 0.5
+	}
+	return -1
+}
+
+// Recommend returns up to n model IDs worth suggesting first.
+func Recommend(rated []Rated, n int) []string {
+	cand := make([]Rated, 0, len(rated))
+	for _, r := range rated {
+		if r.Fit.Level == Fast || r.Fit.Level == Good {
+			cand = append(cand, r)
+		}
+	}
+	if len(cand) == 0 {
+		for _, r := range rated {
+			if r.Fit.Level == Slow && !r.Fit.Tight && !r.Fit.DiskSpill {
+				cand = append(cand, r)
+			}
+		}
+	}
+	sort.SliceStable(cand, func(i, j int) bool {
+		if cand[i].Score != cand[j].Score {
+			return cand[i].Score > cand[j].Score
+		}
+		return cand[i].Released > cand[j].Released
+	})
+	ids := []string{}
+	seenPublisher := map[string]int{}
+	for _, r := range cand {
+		if len(ids) == n {
+			break
+		}
+		if seenPublisher[r.Publisher] >= 2 {
+			continue // keep the shortlist varied
+		}
+		seenPublisher[r.Publisher]++
+		ids = append(ids, r.ID)
+	}
+	return ids
+}

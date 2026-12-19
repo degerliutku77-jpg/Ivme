@@ -1,0 +1,1390 @@
+(() => {
+'use strict';
+
+/* ---------- Text ---------- */
+
+const I18N = {
+  en: {
+    'nav.discover': 'Discover', 'nav.library': 'Library', 'nav.chat': 'Chat', 'nav.connect': 'Connections', 'nav.settings': 'Settings',
+    'app.offline': 'Ivme is not running. Start it again to continue.',
+    'common.cancel': 'Cancel', 'common.close': 'Close', 'common.save': 'Save', 'common.saved': 'Saved', 'common.copy': 'Copy', 'common.copied': 'Copied',
+    'common.download': 'Download', 'common.retry': 'Try again', 'common.remove': 'Remove', 'common.loading': 'Loading…', 'common.default': 'Default',
+    'common.auto': 'Automatic', 'common.never': 'Never', 'common.on': 'On', 'common.off': 'Off', 'common.minutes': '{n} min',
+    'fit.fast': 'Fast', 'fit.good': 'Good', 'fit.slow': 'Slow', 'fit.toobig': 'Too large', 'fit.nospace': 'No space',
+    'fitwhy.fast': 'Runs entirely on the graphics card.',
+    'fitwhy.good.split': 'Part of the experts sit in system memory; still smooth.',
+    'fitwhy.good.cpu': 'Runs comfortably on the processor.',
+    'fitwhy.slow.split': 'Some layers spill into system memory, so answers come slowly.',
+    'fitwhy.slow.cpu': 'Runs on the processor only; expect slow answers.',
+    'fitwhy.tight': 'Only fits if you close other programs.',
+    'fitwhy.disk': 'Part of the model would be read from disk; very slow.',
+    'fitwhy.table': 'Its lookup table stays on disk and is read as needed. Fastest from an SSD.',
+    'fitwhy.toobig': 'Too large for this computer.',
+    'fitwhy.nospace': 'Not enough free disk space.',
+    'tag.new': 'New', 'tag.vision': 'Vision', 'tag.reasoning': 'Reasoning', 'tag.coding': 'Coding', 'tag.agents': 'Agents', 'tag.small': 'Small', 'tag.large': 'Large', 'tag.multilingual': 'Multilingual',
+    'disc.title': 'Discover', 'disc.sub': 'Models picked for this computer. Everything runs locally.',
+    'disc.gpu': 'Graphics', 'disc.ram': 'Memory', 'disc.cpu': 'Processor', 'disc.disk': 'Free space',
+    'disc.nogpu': 'No graphics card', 'disc.nogpu.detail': 'Models will run on the processor',
+    'disc.shared': 'shared with system memory', 'disc.vram': '{v} video memory', 'disc.available': '{v} available', 'disc.cores': '{n} threads',
+    'disc.rescan': 'Rescan', 'disc.portable': 'Portable', 'disc.at': 'at {p}',
+    'disc.rec': 'Recommended for this computer', 'disc.all': 'All models', 'disc.hf': 'Add from Hugging Face',
+    'disc.search': 'Search models', 'disc.f.all': 'All', 'disc.f.fits': 'Runs well here', 'disc.f.coding': 'Coding', 'disc.f.vision': 'Vision', 'disc.f.small': 'Small',
+    'disc.norec': 'Nothing in the catalog runs well on this computer. Small models below still work, just slowly.',
+    'disc.nomatch': 'No models match.', 'disc.installed': 'Installed', 'disc.open': 'Open', 'disc.queued': 'Queued', 'disc.paused': 'Paused',
+    'disc.params': '{p}B parameters', 'disc.paramsMoe': '{p}B · {a}B active',
+    'dl.title': 'Download {name}', 'dl.pick': 'Choose a variant. Smaller ones run faster and use less memory; larger ones answer better.',
+    'dl.parts': '{n} files', 'dl.vision': 'Also download image support ({s})', 'dl.free': '{s} free on this drive',
+    'dl.start': 'Download', 'dl.started': 'Download started', 'dl.gated': 'This model needs a Hugging Face token. Add one in Settings.',
+    'dl.notfound': 'Repository not found on Hugging Face.', 'dl.toobig.confirm': 'This variant is too large for this computer and probably will not start. Download anyway?',
+    'dl.suggested': 'Suggested', 'dl.nogguf': 'This repository has no GGUF files. Look for a repository whose name ends in -GGUF.',
+    'hf.title': 'Add from Hugging Face', 'hf.sub': 'Paste a repository that contains GGUF files.', 'hf.placeholder': 'owner/model-GGUF or a huggingface.co link', 'hf.next': 'Show variants',
+    'lib.title': 'Library', 'lib.sub': '{n} models · {s} in total', 'lib.sub0': 'Models you download or add appear here.',
+    'lib.ollama': 'Find Ollama models', 'lib.addfile': 'Add file', 'lib.downloads': 'Downloads', 'lib.installed': 'Installed models',
+    'lib.empty': 'No models yet', 'lib.empty.sub': 'Pick one in Discover, add a GGUF file, or import from Ollama.',
+    'lib.engine.missing': 'The engine is not installed', 'lib.engine.missing.sub': 'Ivme uses llama.cpp to run models. It is downloaded once (about 30–200 MB).',
+    'lib.engine.install': 'Install engine', 'lib.engine.dl': 'Installing the engine', 'lib.engine.dl.sub': 'llama.cpp is being downloaded. Models can start as soon as it is done.',
+    'lib.start': 'Start', 'lib.stop': 'Stop', 'lib.chat': 'Chat', 'lib.bench': 'Test speed', 'lib.benching': 'Measuring…', 'lib.more': 'Details',
+    'lib.running': 'Running', 'lib.loading': 'Loading {s}s', 'lib.failed': 'Failed to start', 'lib.missing': 'File missing',
+    'lib.speed': '{v} tokens/s', 'lib.nospeed': 'Speed not measured',
+    'lib.src.catalog': 'Catalog', 'lib.src.hf': 'Hugging Face', 'lib.src.ollama': 'Ollama', 'lib.src.local': 'Local file',
+    'lib.pause': 'Pause', 'lib.resume': 'Resume', 'lib.dismiss': 'Dismiss', 'lib.eta': '{t} left',
+    'lib.st.queued': 'Waiting', 'lib.st.paused': 'Paused', 'lib.st.failed': 'Failed', 'lib.st.done': 'Done', 'lib.st.canceled': 'Canceled', 'lib.st.verify': 'Checking the part already downloaded', 'lib.st.finish': 'Finishing',
+    'lib.removeq': 'Remove {name}?', 'lib.removeq.owned': 'The downloaded files ({s}) will be deleted.', 'lib.removeq.ref': 'Only the entry is removed; the file stays where it is.',
+    'lib.removed': 'Removed',
+    'lib.benched': '{name}: {v} tokens/s',
+    'lib.ollama.found': '{n} Ollama models found on this computer', 'lib.ollama.found.sub': 'Use them in Ivme without downloading them again.',
+    'lib.ollama.import': 'Import all', 'lib.ollama.done': '{n} models imported', 'lib.ollama.none': 'No new Ollama models found.',
+    'lib.file.title': 'Add a GGUF file', 'lib.file.sub': 'Enter the full path of a .gguf file or a folder. The file stays where it is.', 'lib.file.placeholder': 'D:\\models\\model.gguf', 'lib.file.add': 'Add',
+    'lib.file.done': '{n} models added',
+    'set.title': 'Model settings', 'set.path': 'File', 'set.arch': 'Architecture', 'set.layers': 'Layers', 'set.experts': 'Experts',
+    'set.ctx': 'Context length', 'set.ctx.help': 'How much text the model keeps in mind. Leave empty to use the global setting.',
+    'set.ngl': 'Layers on the graphics card', 'set.ngl.help': '"auto" lets the engine decide. A number keeps that many layers on the GPU.',
+    'set.moe': 'MoE layers in system memory', 'set.moe.help': 'For mixture-of-experts models: keep the experts of this many layers in RAM.',
+    'set.threads': 'Processor threads', 'set.extra': 'Extra engine flags', 'set.extra.help': 'Passed to llama-server as is. For experienced users.',
+    'set.restart': 'Saved. Restart the model to apply.', 'set.folder': 'Show folder',
+    'chat.model': 'Model', 'chat.new': 'New chat', 'chat.empty': 'Ask anything', 'chat.empty.sub': 'Answers are generated on this computer.',
+    'chat.nomodels': 'Download a model first', 'chat.nomodels.sub': 'Open Discover to pick one that runs well here.', 'chat.goDiscover': 'Go to Discover',
+    'chat.placeholder': 'Message {name}', 'chat.send': 'Send', 'chat.stop': 'Stop', 'chat.hint': 'Enter to send, Shift+Enter for a new line',
+    'chat.thinking': 'Thinking', 'chat.thought': 'Reasoning', 'chat.loadingModel': 'Loading the model, this can take a while the first time…',
+    'chat.stats': '{tps} tokens/s · {n} tokens', 'chat.system': 'System prompt', 'chat.system.placeholder': 'Optional instructions for every answer',
+    'chat.st.ready': 'Ready', 'chat.st.loading': 'Loading', 'chat.st.stopped': 'Not loaded', 'chat.st.failed': 'Failed',
+    'conn.title': 'Connections', 'conn.sub': 'Use your local models from other apps and coding agents.',
+    'conn.api': 'API', 'conn.base': 'OpenAI compatible base URL', 'conn.anthropic': 'Anthropic compatible base URL', 'conn.key': 'API key',
+    'conn.key.local': 'Not needed on this computer. Any value works.', 'conn.models': 'Model names', 'conn.test': 'Test', 'conn.test.ok': 'Connected. {n} models available.',
+    'conn.bg': 'Keep running in the background', 'conn.bg.help': 'Leave Ivme running after the window is closed so other apps can use it. Models still unload when idle.',
+    'conn.howto': 'Setup', 'conn.openai.t': 'Apps with an "OpenAI compatible" option', 'conn.openai.p': 'Continue, Cline, Open WebUI, Jan and most chat apps: choose OpenAI compatible, paste the base URL, enter any API key and pick a model name.',
+    'conn.claude.t': 'Claude Code and other Anthropic clients', 'conn.claude.p': 'Point the client at Ivme with these environment variables.',
+    'conn.curl.t': 'Try it from a terminal', 'conn.python.t': 'Python (openai package)',
+    'conn.net': 'Network access', 'conn.net.help': 'Let other devices on your network use this computer\'s models. They will need the API key.',
+    'conn.net.restart': 'Restart Ivme to apply.', 'conn.net.key': 'API key for other devices', 'conn.net.gen': 'Generate', 'conn.net.urls': 'Addresses on your network',
+    'st.title': 'Settings', 'st.general': 'General', 'st.lang': 'Language', 'st.theme': 'Theme', 'st.theme.system': 'System', 'st.theme.light': 'Light', 'st.theme.dark': 'Dark',
+    'st.models': 'Running models', 'st.ctx': 'Context length', 'st.ctx.help': 'Longer context uses more memory. The engine lowers it automatically when memory is short.',
+    'st.mem': 'Save memory', 'st.mem.help': 'Stores the context cache at 8-bit. Roughly halves its size with almost no quality loss.',
+    'st.idle': 'Unload when idle', 'st.idle.help': 'Free the graphics card after this long without requests.',
+    'st.engine': 'Engine', 'st.engine.ver': 'Installed version', 'st.engine.none': 'Not installed', 'st.engine.backend': 'Backend',
+    'st.engine.backend.help': 'Vulkan works with NVIDIA, AMD and Intel. CUDA can be faster on NVIDIA cards. CPU never uses the graphics card.',
+    'st.engine.update': 'Update engine', 'st.engine.install': 'Install engine', 'st.engine.queued': 'Engine download started',
+    'st.devices': 'Detected devices', 'st.devices.none': 'No graphics devices detected', 'st.rescan': 'Rescan hardware',
+    'st.hf': 'Hugging Face', 'st.hf.endpoint': 'Download server', 'st.hf.endpoint.help': 'Change only if you use a mirror.',
+    'st.hf.token': 'Access token', 'st.hf.token.help': 'Needed for gated models only. Stored on this computer.', 'st.hf.token.set': 'A token is saved', 'st.hf.token.clear': 'Remove',
+    'st.storage': 'Storage', 'st.data': 'Data folder', 'st.data.portable': 'Portable mode: everything is stored next to the program, so you can carry it on a drive.',
+    'st.data.user': 'Stored in your user folder.', 'st.open': 'Open folder', 'st.used': 'Downloaded models use {s}',
+    'st.app': 'Application', 'st.version': 'Version', 'st.logs': 'Show logs', 'st.quit': 'Quit Ivme', 'st.quit.done': 'Ivme has been closed. You can close this window.',
+    'logs.title': 'Logs', 'logs.engine': 'Engine', 'logs.app': 'Ivme',
+    'side.engine': 'Engine {v}', 'side.engine.none': 'Engine not installed', 'side.engine.dl': 'Installing engine {p}%',
+    'side.model': '{name}', 'side.model.none': 'No model loaded', 'side.model.loading': 'Loading {name}',
+    'err.engine': 'The engine is still being installed.',
+    'why.oom': 'Not enough memory. Try a smaller variant, a shorter context in Settings, or close other programs.',
+    'why.arch': 'This engine version does not know this model yet. Update the engine in Settings.',
+    'why.gpu': 'The graphics driver could not start the engine. Update the driver or choose CPU in Settings.',
+    'why.file': 'A model file is missing or was moved.',
+  },
+  tr: {
+    'nav.discover': 'Keşfet', 'nav.library': 'Modellerim', 'nav.chat': 'Sohbet', 'nav.connect': 'Bağlantılar', 'nav.settings': 'Ayarlar',
+    'app.offline': 'Ivme çalışmıyor. Devam etmek için tekrar başlat.',
+    'common.cancel': 'Vazgeç', 'common.close': 'Kapat', 'common.save': 'Kaydet', 'common.saved': 'Kaydedildi', 'common.copy': 'Kopyala', 'common.copied': 'Kopyalandı',
+    'common.download': 'İndir', 'common.retry': 'Tekrar dene', 'common.remove': 'Kaldır', 'common.loading': 'Yükleniyor…', 'common.default': 'Varsayılan',
+    'common.auto': 'Otomatik', 'common.never': 'Asla', 'common.on': 'Açık', 'common.off': 'Kapalı', 'common.minutes': '{n} dk',
+    'fit.fast': 'Hızlı', 'fit.good': 'İyi', 'fit.slow': 'Yavaş', 'fit.toobig': 'Sığmaz', 'fit.nospace': 'Yer yok',
+    'fitwhy.fast': 'Tamamen ekran kartında çalışır.',
+    'fitwhy.good.split': 'Uzmanların bir kısmı RAM\'de durur, yine de akıcı çalışır.',
+    'fitwhy.good.cpu': 'İşlemcide rahat çalışır.',
+    'fitwhy.slow.split': 'Bazı katmanlar RAM\'e taşar, cevaplar yavaş gelir.',
+    'fitwhy.slow.cpu': 'Sadece işlemcide çalışır, cevaplar yavaş gelir.',
+    'fitwhy.tight': 'Ancak diğer programları kapatırsan sığar.',
+    'fitwhy.disk': 'Modelin bir kısmı diskten okunur, çok yavaş olur.',
+    'fitwhy.table': 'Arama tablosu diskte kalır, gerektikçe okunur. SSD\'de en hızlısı.',
+    'fitwhy.toobig': 'Bu bilgisayar için fazla büyük.',
+    'fitwhy.nospace': 'Diskte yeterli boş yer yok.',
+    'tag.new': 'Yeni', 'tag.vision': 'Görsel', 'tag.reasoning': 'Akıl yürütme', 'tag.coding': 'Kodlama', 'tag.agents': 'Ajan', 'tag.small': 'Küçük', 'tag.large': 'Büyük', 'tag.multilingual': 'Çok dilli',
+    'disc.title': 'Keşfet', 'disc.sub': 'Bu bilgisayar için seçilmiş modeller. Hepsi bilgisayarında çalışır.',
+    'disc.gpu': 'Ekran kartı', 'disc.ram': 'Bellek', 'disc.cpu': 'İşlemci', 'disc.disk': 'Boş alan',
+    'disc.nogpu': 'Ekran kartı yok', 'disc.nogpu.detail': 'Modeller işlemcide çalışır',
+    'disc.shared': 'sistem belleğiyle ortak', 'disc.vram': '{v} ekran belleği', 'disc.available': '{v} boşta', 'disc.cores': '{n} iş parçacığı',
+    'disc.rescan': 'Yeniden tara', 'disc.portable': 'Taşınabilir', 'disc.at': '{p} içinde',
+    'disc.rec': 'Bu bilgisayar için önerilenler', 'disc.all': 'Tüm modeller', 'disc.hf': 'Hugging Face\'ten ekle',
+    'disc.search': 'Model ara', 'disc.f.all': 'Tümü', 'disc.f.fits': 'Burada iyi çalışanlar', 'disc.f.coding': 'Kodlama', 'disc.f.vision': 'Görsel', 'disc.f.small': 'Küçük',
+    'disc.norec': 'Katalogdaki modellerin hiçbiri bu bilgisayarda iyi çalışmıyor. Aşağıdaki küçük modeller yine de çalışır, sadece yavaş.',
+    'disc.nomatch': 'Eşleşen model yok.', 'disc.installed': 'Yüklü', 'disc.open': 'Aç', 'disc.queued': 'Sırada', 'disc.paused': 'Durdu',
+    'disc.params': '{p}B parametre', 'disc.paramsMoe': '{p}B · {a}B aktif',
+    'dl.title': '{name} indir', 'dl.pick': 'Bir sürüm seç. Küçük olanlar daha hızlı çalışır ve az bellek kullanır; büyük olanlar daha iyi cevap verir.',
+    'dl.parts': '{n} dosya', 'dl.vision': 'Görsel anlama dosyasını da indir ({s})', 'dl.free': 'Bu sürücüde {s} boş',
+    'dl.start': 'İndir', 'dl.started': 'İndirme başladı', 'dl.gated': 'Bu model için Hugging Face erişim anahtarı gerekiyor. Ayarlar\'dan ekleyebilirsin.',
+    'dl.notfound': 'Bu depo Hugging Face\'te bulunamadı.', 'dl.toobig.confirm': 'Bu sürüm bu bilgisayar için fazla büyük, büyük ihtimalle açılmaz. Yine de indirilsin mi?',
+    'dl.suggested': 'Önerilen', 'dl.nogguf': 'Bu depoda GGUF dosyası yok. Adı -GGUF ile biten bir depo ara.',
+    'hf.title': 'Hugging Face\'ten ekle', 'hf.sub': 'GGUF dosyaları olan bir deponun adını yapıştır.', 'hf.placeholder': 'sahip/model-GGUF ya da huggingface.co bağlantısı', 'hf.next': 'Sürümleri göster',
+    'lib.title': 'Modellerim', 'lib.sub': '{n} model · toplam {s}', 'lib.sub0': 'İndirdiğin ya da eklediğin modeller burada görünür.',
+    'lib.ollama': 'Ollama modellerini bul', 'lib.addfile': 'Dosya ekle', 'lib.downloads': 'İndirmeler', 'lib.installed': 'Yüklü modeller',
+    'lib.empty': 'Henüz model yok', 'lib.empty.sub': 'Keşfet\'ten bir model seç, bir GGUF dosyası ekle ya da Ollama\'dan içe aktar.',
+    'lib.engine.missing': 'Çalıştırma motoru kurulu değil', 'lib.engine.missing.sub': 'Ivme modelleri llama.cpp ile çalıştırır. Bir kere indirilir (yaklaşık 30–200 MB).',
+    'lib.engine.install': 'Motoru kur', 'lib.engine.dl': 'Motor kuruluyor', 'lib.engine.dl.sub': 'llama.cpp indiriliyor. Biter bitmez modeller çalışabilir.',
+    'lib.start': 'Başlat', 'lib.stop': 'Durdur', 'lib.chat': 'Sohbet', 'lib.bench': 'Hız testi', 'lib.benching': 'Ölçülüyor…', 'lib.more': 'Ayrıntılar',
+    'lib.running': 'Çalışıyor', 'lib.loading': 'Yükleniyor {s} sn', 'lib.failed': 'Başlatılamadı', 'lib.missing': 'Dosya bulunamadı',
+    'lib.speed': 'saniyede {v} token', 'lib.nospeed': 'Hız ölçülmedi',
+    'lib.src.catalog': 'Katalog', 'lib.src.hf': 'Hugging Face', 'lib.src.ollama': 'Ollama', 'lib.src.local': 'Yerel dosya',
+    'lib.pause': 'Duraklat', 'lib.resume': 'Devam et', 'lib.dismiss': 'Gizle', 'lib.eta': '{t} kaldı',
+    'lib.st.queued': 'Sırada', 'lib.st.paused': 'Duraklatıldı', 'lib.st.failed': 'Başarısız', 'lib.st.done': 'Tamamlandı', 'lib.st.canceled': 'İptal edildi', 'lib.st.verify': 'Daha önce inen kısım kontrol ediliyor', 'lib.st.finish': 'Bitiriliyor',
+    'lib.removeq': '{name} kaldırılsın mı?', 'lib.removeq.owned': 'İndirilen dosyalar ({s}) silinecek.', 'lib.removeq.ref': 'Sadece listeden çıkar, dosya yerinde kalır.',
+    'lib.removed': 'Kaldırıldı',
+    'lib.benched': '{name}: saniyede {v} token',
+    'lib.ollama.found': 'Bu bilgisayarda {n} Ollama modeli bulundu', 'lib.ollama.found.sub': 'Yeniden indirmeden Ivme\'de kullanabilirsin.',
+    'lib.ollama.import': 'Hepsini içe aktar', 'lib.ollama.done': '{n} model içe aktarıldı', 'lib.ollama.none': 'Yeni Ollama modeli bulunamadı.',
+    'lib.file.title': 'GGUF dosyası ekle', 'lib.file.sub': 'Bir .gguf dosyasının ya da klasörün tam yolunu yaz. Dosya yerinde kalır.', 'lib.file.placeholder': 'D:\\modeller\\model.gguf', 'lib.file.add': 'Ekle',
+    'lib.file.done': '{n} model eklendi',
+    'set.title': 'Model ayarları', 'set.path': 'Dosya', 'set.arch': 'Mimari', 'set.layers': 'Katman', 'set.experts': 'Uzman',
+    'set.ctx': 'Bağlam uzunluğu', 'set.ctx.help': 'Modelin aklında tuttuğu metin miktarı. Boş bırakırsan genel ayar kullanılır.',
+    'set.ngl': 'Ekran kartındaki katmanlar', 'set.ngl.help': '"auto" seçimi motora bırakır. Sayı yazarsan o kadar katman ekran kartında kalır.',
+    'set.moe': 'RAM\'de tutulacak MoE katmanları', 'set.moe.help': 'Uzman karışımı modeller için: bu kadar katmanın uzmanları RAM\'de durur.',
+    'set.threads': 'İşlemci iş parçacığı', 'set.extra': 'Ek motor parametreleri', 'set.extra.help': 'llama-server\'a olduğu gibi verilir. Deneyimli kullanıcılar için.',
+    'set.restart': 'Kaydedildi. Uygulamak için modeli yeniden başlat.', 'set.folder': 'Klasörü göster',
+    'chat.model': 'Model', 'chat.new': 'Yeni sohbet', 'chat.empty': 'Bir şey sor', 'chat.empty.sub': 'Cevaplar bu bilgisayarda üretilir.',
+    'chat.nomodels': 'Önce bir model indir', 'chat.nomodels.sub': 'Bu bilgisayarda iyi çalışan bir model seçmek için Keşfet\'i aç.', 'chat.goDiscover': 'Keşfet\'e git',
+    'chat.placeholder': '{name} modeline yaz', 'chat.send': 'Gönder', 'chat.stop': 'Durdur', 'chat.hint': 'Göndermek için Enter, yeni satır için Shift+Enter',
+    'chat.thinking': 'Düşünüyor', 'chat.thought': 'Düşünce', 'chat.loadingModel': 'Model yükleniyor, ilk seferde biraz sürebilir…',
+    'chat.stats': 'saniyede {tps} token · {n} token', 'chat.system': 'Sistem talimatı', 'chat.system.placeholder': 'Her cevap için isteğe bağlı talimat',
+    'chat.st.ready': 'Hazır', 'chat.st.loading': 'Yükleniyor', 'chat.st.stopped': 'Yüklü değil', 'chat.st.failed': 'Başlatılamadı',
+    'conn.title': 'Bağlantılar', 'conn.sub': 'Yerel modellerini başka uygulamalardan ve kodlama ajanlarından kullan.',
+    'conn.api': 'API', 'conn.base': 'OpenAI uyumlu adres', 'conn.anthropic': 'Anthropic uyumlu adres', 'conn.key': 'API anahtarı',
+    'conn.key.local': 'Bu bilgisayarda gerekmez. Herhangi bir değer olur.', 'conn.models': 'Model adları', 'conn.test': 'Dene', 'conn.test.ok': 'Bağlandı. {n} model kullanılabilir.',
+    'conn.bg': 'Arka planda çalışmaya devam et', 'conn.bg.help': 'Pencere kapansa da Ivme çalışsın, başka uygulamalar kullanabilsin. Kullanılmayan modeller yine kapatılır.',
+    'conn.howto': 'Kurulum', 'conn.openai.t': '"OpenAI uyumlu" seçeneği olan uygulamalar', 'conn.openai.p': 'Continue, Cline, Open WebUI, Jan ve çoğu sohbet uygulaması: OpenAI uyumlu seçeneğini seç, adresi yapıştır, anahtar olarak herhangi bir şey yaz ve model adını seç.',
+    'conn.claude.t': 'Claude Code ve diğer Anthropic uygulamaları', 'conn.claude.p': 'Bu ortam değişkenleriyle uygulamayı Ivme\'ye yönlendir.',
+    'conn.curl.t': 'Terminalden dene', 'conn.python.t': 'Python (openai paketi)',
+    'conn.net': 'Ağdan erişim', 'conn.net.help': 'Ağındaki diğer cihazlar bu bilgisayarın modellerini kullanabilsin. API anahtarı gerekecek.',
+    'conn.net.restart': 'Uygulamak için Ivme\'yi yeniden başlat.', 'conn.net.key': 'Diğer cihazlar için API anahtarı', 'conn.net.gen': 'Oluştur', 'conn.net.urls': 'Ağdaki adresler',
+    'st.title': 'Ayarlar', 'st.general': 'Genel', 'st.lang': 'Dil', 'st.theme': 'Tema', 'st.theme.system': 'Sistem', 'st.theme.light': 'Açık', 'st.theme.dark': 'Koyu',
+    'st.models': 'Model çalıştırma', 'st.ctx': 'Bağlam uzunluğu', 'st.ctx.help': 'Uzun bağlam daha çok bellek kullanır. Bellek yetmezse motor kendiliğinden düşürür.',
+    'st.mem': 'Bellek tasarrufu', 'st.mem.help': 'Bağlam önbelleğini 8 bit tutar. Boyutu yaklaşık yarıya iner, kalite neredeyse hiç düşmez.',
+    'st.idle': 'Boştayken kapat', 'st.idle.help': 'Bu kadar süre istek gelmezse ekran kartı boşaltılır.',
+    'st.engine': 'Motor', 'st.engine.ver': 'Kurulu sürüm', 'st.engine.none': 'Kurulu değil', 'st.engine.backend': 'Hızlandırma',
+    'st.engine.backend.help': 'Vulkan NVIDIA, AMD ve Intel kartlarda çalışır. NVIDIA kartlarda CUDA daha hızlı olabilir. CPU ekran kartını hiç kullanmaz.',
+    'st.engine.update': 'Motoru güncelle', 'st.engine.install': 'Motoru kur', 'st.engine.queued': 'Motor indirilmeye başladı',
+    'st.devices': 'Bulunan cihazlar', 'st.devices.none': 'Ekran kartı bulunamadı', 'st.rescan': 'Donanımı yeniden tara',
+    'st.hf': 'Hugging Face', 'st.hf.endpoint': 'İndirme sunucusu', 'st.hf.endpoint.help': 'Sadece bir ayna sunucu kullanıyorsan değiştir.',
+    'st.hf.token': 'Erişim anahtarı', 'st.hf.token.help': 'Sadece izin gerektiren modeller için. Bu bilgisayarda saklanır.', 'st.hf.token.set': 'Bir anahtar kayıtlı', 'st.hf.token.clear': 'Kaldır',
+    'st.storage': 'Depolama', 'st.data': 'Veri klasörü', 'st.data.portable': 'Taşınabilir mod: her şey programın yanında durur, harici diskte taşıyabilirsin.',
+    'st.data.user': 'Kullanıcı klasöründe saklanıyor.', 'st.open': 'Klasörü aç', 'st.used': 'İndirilen modeller {s} yer kaplıyor',
+    'st.app': 'Uygulama', 'st.version': 'Sürüm', 'st.logs': 'Günlükleri göster', 'st.quit': 'Ivme\'yi kapat', 'st.quit.done': 'Ivme kapatıldı. Bu pencereyi kapatabilirsin.',
+    'logs.title': 'Günlükler', 'logs.engine': 'Motor', 'logs.app': 'Ivme',
+    'side.engine': 'Motor {v}', 'side.engine.none': 'Motor kurulu değil', 'side.engine.dl': 'Motor kuruluyor %{p}',
+    'side.model': '{name}', 'side.model.none': 'Yüklü model yok', 'side.model.loading': '{name} yükleniyor',
+    'err.engine': 'Motor hâlâ kuruluyor.',
+    'why.oom': 'Bellek yetmedi. Daha küçük bir sürüm dene, Ayarlar\'dan bağlam uzunluğunu düşür ya da diğer programları kapat.',
+    'why.arch': 'Motorun bu sürümü bu modeli henüz tanımıyor. Ayarlar\'dan motoru güncelle.',
+    'why.gpu': 'Ekran kartı sürücüsü motoru başlatamadı. Sürücüyü güncelle ya da Ayarlar\'dan CPU\'yu seç.',
+    'why.file': 'Model dosyalarından biri eksik ya da yeri değişmiş.',
+  },
+};
+
+let lang = 'en';
+function t(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+
+/* ---------- Helpers ---------- */
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    }
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid === undefined || kid === null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+const ICONS = {
+  play: 'M8 5v14l11-7z',
+  stop: 'M7 7h10v10H7z',
+  chat: 'M5 5h14v10H9l-4 4z',
+  bolt: 'M13 3 5 14h6l-1 7 8-11h-6z',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  pause: 'M8 5v14M16 5v14',
+  x: 'M6 6l12 12M18 6 6 18',
+  refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  copy: 'M9 9h10v10H9zM5 15V5h10',
+  folder: 'M3 7h6l2 2h10v10H3z',
+  plus: 'M12 5v14M5 12h14',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', ICONS[name]);
+  svg.append(p);
+  return svg;
+}
+
+async function api(path, body, method) {
+  const opts = { headers: {} };
+  if (body !== undefined) {
+    opts.method = method || 'POST';
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  } else if (method) {
+    opts.method = method;
+  }
+  if (opts.method && opts.method !== 'GET') opts.headers['X-Ivme'] = '1';
+  const res = await fetch(path, opts);
+  let data = null;
+  try { data = await res.json(); } catch (_) { /* empty body */ }
+  if (!res.ok) {
+    const msg = data && (typeof data.error === 'string' ? data.error : data.error && data.error.message);
+    const err = new Error(msg || res.statusText);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function fmtSize(n) {
+  if (!n) return '0 MB';
+  if (n >= 1e12) return (n / 1e12).toFixed(1) + ' TB';
+  if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e11 ? 0 : 1) + ' GB';
+  if (n >= 1e6) return Math.round(n / 1e6) + ' MB';
+  return Math.max(1, Math.round(n / 1e3)) + ' KB';
+}
+function fmtMem(n) {
+  const g = n / 1073741824;
+  if (g >= 10) return Math.round(g) + ' GB';
+  if (g >= 1) return g.toFixed(1).replace('.0', '') + ' GB';
+  return Math.round(n / 1048576) + ' MB';
+}
+function fmtNum(v, d) { return Number(v).toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US', { maximumFractionDigits: d, minimumFractionDigits: d }); }
+function fmtEta(sec) {
+  if (!sec || sec < 1) return '';
+  const m = Math.round(sec / 60);
+  if (sec < 60) return lang === 'tr' ? Math.ceil(sec) + ' sn' : Math.ceil(sec) + ' s';
+  if (m < 60) return lang === 'tr' ? m + ' dk' : m + ' min';
+  const hr = Math.floor(m / 60), mm = m % 60;
+  return lang === 'tr' ? hr + ' sa ' + mm + ' dk' : hr + ' h ' + mm + ' min';
+}
+
+let toastTimer = 0;
+function toast(msg, isErr) {
+  const box = document.getElementById('toasts');
+  const el = h('div', { class: 'toast' + (isErr ? ' err' : ''), text: msg });
+  box.append(el);
+  setTimeout(() => el.remove(), isErr ? 6000 : 3200);
+  clearTimeout(toastTimer);
+}
+function fail(e) { toast(e && e.message ? e.message : String(e), true); }
+
+function cleanName(s) {
+  return (s || '').replace(/\((R|TM|tm|r)\)|\bCPU\b|@.*$| with Radeon.*$|\d+-Core Processor/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// explain turns common engine errors into a sentence people can act on.
+function explain(msg) {
+  if (!msg) return '';
+  if (/unable to allocate|failed to allocate|out of memory|ErrorOutOfDeviceMemory|cudaMalloc|\bOOM\b/i.test(msg)) return t('why.oom');
+  if (/unknown (model )?architecture|unsupported model|invalid model|failed to load model.*(version|type)/i.test(msg)) return t('why.arch');
+  if (/vulkan|vk_|no (usable )?devices|ggml_cuda_init|CUDA driver/i.test(msg)) return t('why.gpu');
+  if (/no such file|cannot find|not found/i.test(msg)) return t('why.file');
+  return '';
+}
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const ta = h('textarea', { style: { position: 'fixed', opacity: '0' } });
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  if (btn) {
+    const old = btn.textContent;
+    btn.textContent = t('common.copied');
+    setTimeout(() => { btn.textContent = old; }, 1200);
+  } else {
+    toast(t('common.copied'));
+  }
+}
+
+function copyField(text) {
+  const b = h('button', { class: 'btn sm', onclick: () => copyText(text, b) }, t('common.copy'));
+  return h('div', { class: 'copy' }, h('code', { text }), b);
+}
+
+function snippet(text) {
+  const b = h('button', { class: 'btn sm', onclick: () => copyText(text, b) }, t('common.copy'));
+  return h('div', { class: 'snip-wrap' }, h('pre', { class: 'snippet' }, h('code', { text })), b);
+}
+
+function badgeFit(fit) {
+  const lvl = fit ? fit.level : 'toobig';
+  return h('span', { class: 'badge ' + lvl, title: fitWhy(fit) }, t('fit.' + lvl));
+}
+function fitWhy(fit) {
+  if (!fit) return '';
+  if (fit.level === 'nospace') return t('fitwhy.nospace');
+  if (fit.diskSpill) return t('fitwhy.disk');
+  if (fit.tight) return t('fitwhy.tight');
+  if (fit.diskTable) return t('fitwhy.table');
+  if (fit.level === 'fast') return t('fitwhy.fast');
+  if (fit.level === 'good') return t(fit.where === 'cpu' ? 'fitwhy.good.cpu' : 'fitwhy.good.split');
+  if (fit.level === 'slow') return t(fit.where === 'cpu' ? 'fitwhy.slow.cpu' : 'fitwhy.slow.split');
+  return t('fitwhy.toobig');
+}
+
+function field(label, help, control) {
+  return h('div', { class: 'field' },
+    h('div', null, h('div', { class: 'label', text: label }), help ? h('div', { class: 'help', text: help }) : null),
+    h('div', { class: 'control' }, control));
+}
+function toggle(checked, onchange) {
+  const input = h('input', { type: 'checkbox' });
+  input.checked = !!checked;
+  input.addEventListener('change', () => onchange(input.checked));
+  return h('label', { class: 'switch' }, input, h('span'));
+}
+function select(options, value, onchange, cls) {
+  const s = h('select', { class: 'input ' + (cls || '') });
+  for (const [v, label] of options) {
+    const o = h('option', { value: v, text: label });
+    if (String(v) === String(value)) o.selected = true;
+    s.append(o);
+  }
+  if (onchange) s.addEventListener('change', () => onchange(s.value));
+  return s;
+}
+
+/* ---------- Dialog ---------- */
+
+const dialog = document.getElementById('dialog');
+function openDialog(build) {
+  dialog.replaceChildren();
+  build(dialog);
+  if (!dialog.open) dialog.showModal();
+}
+function closeDialog() { if (dialog.open) dialog.close(); }
+dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(); });
+
+function confirmDialog(title, text, okLabel, danger) {
+  return new Promise((resolve) => {
+    openDialog((d) => {
+      const done = (v) => { closeDialog(); resolve(v); };
+      d.append(
+        h('div', { class: 'dlg-head' }, h('h3', { text: title }), text ? h('p', { text }) : null),
+        h('div', { class: 'dlg-foot' },
+          h('button', { class: 'btn', onclick: () => done(false) }, t('common.cancel')),
+          h('button', { class: 'btn ' + (danger ? 'danger' : 'primary'), onclick: () => done(true) }, okLabel)));
+      d.addEventListener('close', () => resolve(false), { once: true });
+    });
+  });
+}
+
+/* ---------- State ---------- */
+
+const S = {
+  state: null,
+  catalog: null,
+  catalogKey: '',
+  page: null,
+  pageName: '',
+  ollama: null,
+  benching: {},
+  chat: { model: '', messages: [], system: '', ctrl: null, busy: false },
+};
+
+function libSig(st) {
+  return JSON.stringify([
+    (st.library || []).map((m) => [m.id, m.missing, m.bench && m.bench.generate, m.settings]),
+    (st.downloads || []).map((d) => [d.id, d.state, d.phase]),
+    st.runner.state, st.runner.modelId, st.runner.error, st.engine.installed, st.engine.tag,
+  ]);
+}
+
+function activeDownloads(st) {
+  return (st.downloads || []).filter((d) => d.state === 'running' || d.state === 'queued' || d.state === 'paused');
+}
+function jobFor(st, modelPrefix) {
+  return (st.downloads || []).find((d) => d.meta && d.meta.modelId && d.meta.modelId.startsWith(modelPrefix + ':') &&
+    (d.state === 'running' || d.state === 'queued' || d.state === 'paused' || d.state === 'failed'));
+}
+
+/* ---------- Discover ---------- */
+
+const Discover = {
+  filter: 'all',
+  query: '',
+  render(root) {
+    root.append(
+      h('div', { class: 'page-head' },
+        h('div', null, h('h1', { text: t('disc.title') }), h('p', { text: t('disc.sub') })),
+        h('div', { class: 'head-actions' }, h('button', { class: 'btn', onclick: openHFDialog }, icon('plus'), t('disc.hf')))),
+      this.machine(),
+      h('div', { id: 'disc-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' }))));
+    this.load();
+  },
+  async load(refresh) {
+    try {
+      S.catalog = await api('/ivme/catalog' + (refresh ? '?refresh=1' : ''));
+      S.catalogKey = JSON.stringify(S.state.settings.contextSize) + S.state.settings.saveMemory;
+      this.renderBody();
+    } catch (e) { fail(e); }
+  },
+  machine() {
+    const p = S.state.profile;
+    const gpu = (p.gpus || [])[0];
+    const box = h('div', { class: 'panel machine', id: 'machine' });
+    const cell = (label, value, detail, extra) => h('div', null,
+      h('div', { class: 'label' }, h('span', { text: label }), extra || null),
+      h('div', { class: 'value', title: value, text: value }),
+      h('div', { class: 'detail', title: detail, text: detail }));
+    if (gpu) {
+      const vram = gpu.shared ? t('disc.shared') : t('disc.vram', { v: fmtMem(gpu.vram) });
+      box.append(cell(t('disc.gpu'), cleanName(gpu.name), vram));
+    } else {
+      box.append(cell(t('disc.gpu'), t('disc.nogpu'), t('disc.nogpu.detail')));
+    }
+    box.append(cell(t('disc.ram'), fmtMem(p.ramTotal), t('disc.available', { v: fmtMem(p.ramAvail) })));
+    box.append(cell(t('disc.cpu'), cleanName(p.cpu) || '—', t('disc.cores', { n: p.cores })));
+    const rescan = h('button', { class: 'btn ghost sm', style: { height: '20px', padding: '0 6px' }, title: t('disc.rescan'),
+      onclick: async () => { await api('/ivme/profile/refresh', {}); this.load(true); } }, icon('refresh'));
+    box.append(cell(t('disc.disk'), fmtSize(p.diskFree), S.state.portable ? t('disc.portable') + ' · ' + S.state.dataDir : S.state.dataDir, rescan));
+    return box;
+  },
+  renderBody() {
+    const body = document.getElementById('disc-body');
+    if (!body || !S.catalog) return;
+    body.replaceChildren();
+    const models = S.catalog.models || [];
+    const rec = (S.catalog.recommended || []).map((id) => models.find((m) => m.id === id)).filter(Boolean);
+    body.append(h('h2', { text: t('disc.rec') }));
+    if (rec.length) {
+      body.append(h('div', { class: 'cards' }, rec.map((m) => this.card(m))));
+    } else {
+      body.append(h('div', { class: 'banner' }, h('div', { class: 'text', text: t('disc.norec') })));
+    }
+    const chips = h('div', { class: 'chips' }, ['all', 'fits', 'coding', 'vision', 'small'].map((f) =>
+      h('button', { class: 'chip' + (this.filter === f ? ' on' : ''), onclick: () => { this.filter = f; this.renderBody(); } }, t('disc.f.' + f))));
+    const search = h('input', { class: 'input search', type: 'search', placeholder: t('disc.search'), value: this.query });
+    search.addEventListener('input', () => { this.query = search.value; this.renderList(); });
+    body.append(h('h2', null, t('disc.all'), h('span', { class: 'sub', text: S.catalog.updated })),
+      h('div', { class: 'toolbar' }, search, chips), h('div', { class: 'list', id: 'disc-list' }));
+    this.renderList();
+  },
+  renderList() {
+    const list = document.getElementById('disc-list');
+    if (!list) return;
+    const q = this.query.trim().toLowerCase();
+    let items = (S.catalog.models || []).filter((m) => {
+      if (q && !(m.name + ' ' + m.publisher + ' ' + (m.tags || []).join(' ')).toLowerCase().includes(q)) return false;
+      switch (this.filter) {
+        case 'fits': return m.fit.level === 'fast' || m.fit.level === 'good';
+        case 'coding': return (m.tags || []).includes('coding');
+        case 'vision': return (m.tags || []).includes('vision');
+        case 'small': return (m.tags || []).includes('small');
+      }
+      return true;
+    });
+    const out = (m) => (m.fit.level === 'toobig' || m.fit.level === 'nospace' ? 1 : 0);
+    items = items.slice().sort((a, b) => (out(a) - out(b)) || (b.score - a.score) || (b.released > a.released ? 1 : -1));
+    list.replaceChildren();
+    if (!items.length) { list.append(h('div', { class: 'empty', text: t('disc.nomatch') })); return; }
+    for (const m of items) list.append(this.row(m));
+  },
+  params(m) {
+    return m.moe ? t('disc.paramsMoe', { p: fmtNum(m.params, m.params < 10 ? 1 : 0), a: fmtNum(m.active, m.active < 10 ? 1 : 0) }) : t('disc.params', { p: fmtNum(m.params, m.params < 10 ? 1 : 0) });
+  },
+  variant(m) { return (m.variants || []).find((v) => v.q === m.best) || (m.variants || [])[0]; },
+  tags(m) { return (m.tags || []).filter((x) => x !== 'large').map((x) => h('span', { class: 'tag', text: t('tag.' + x) })); },
+  card(m) {
+    const v = this.variant(m);
+    return h('div', { class: 'panel card' },
+      h('div', { class: 'title', text: m.name }),
+      h('div', { class: 'meta', text: m.publisher + ' · ' + this.params(m) }),
+      h('div', { class: 'desc', text: (m.desc && (m.desc[lang] || m.desc.en)) || '' }),
+      h('div', { class: 'foot' },
+        h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, badgeFit(m.fit), h('span', { class: 'small muted', text: v ? fmtSize(v.size * 1e9) : '' })),
+        h('div', { 'data-cat': m.id }, this.action(m, true))));
+  },
+  row(m) {
+    const v = this.variant(m);
+    return h('div', { class: 'row' },
+      h('div', { class: 'main-col' },
+        h('div', { class: 'name' }, m.name, this.tags(m)),
+        h('div', { class: 'sub', text: m.publisher + ' · ' + this.params(m) + ' · ' + m.license })),
+      h('div', { class: 'col', title: fitWhy(m.fit) }, v ? (v.q + ' · ' + fmtSize(v.size * 1e9)) : ''),
+      badgeFit(m.fit),
+      h('div', { class: 'actions', 'data-cat': m.id, style: { minWidth: '104px', justifyContent: 'flex-end' } }, this.action(m, false)));
+  },
+  action(m, primary) {
+    const st = S.state;
+    const job = jobFor(st, m.id);
+    if (job && job.state === 'failed') {
+      return h('button', { class: 'btn sm', title: job.error, onclick: () => api('/ivme/download', { id: job.id, action: 'resume' }).catch(fail) }, t('common.retry'));
+    }
+    if (job) {
+      const pct = job.total ? Math.floor(job.done * 100 / job.total) : 0;
+      const label = job.state === 'queued' ? t('disc.queued') : job.state === 'paused' ? t('disc.paused') : pct + '%';
+      return h('button', { class: 'btn sm', onclick: () => go('library') }, job.state === 'running' ? h('span', { class: 'spin' }) : null, label);
+    }
+    const inst = (st.library || []).find((x) => x.catalogId === m.id && !x.missing);
+    if (inst) return h('button', { class: 'btn sm ghost', title: t('disc.installed'), onclick: () => { S.chat.model = inst.id; go('chat'); } }, icon('chat'), t('lib.chat'));
+    return h('button', { class: 'btn sm' + (primary ? ' primary' : ''), onclick: () => openDownload(m.repo, m) }, t('common.download'));
+  },
+  update(prev) {
+    const st = S.state;
+    if (!S.catalog) return;
+    const key = JSON.stringify(st.settings.contextSize) + st.settings.saveMemory;
+    if (key !== S.catalogKey) { this.load(); return; }
+    if (prev && JSON.stringify(prev.profile.gpus) !== JSON.stringify(st.profile.gpus)) {
+      const old = document.getElementById('machine');
+      if (old) old.replaceWith(this.machine());
+      this.load();
+      return;
+    }
+    document.querySelectorAll('[data-cat]').forEach((el) => {
+      const m = (S.catalog.models || []).find((x) => x.id === el.dataset.cat);
+      if (m) el.replaceChildren(this.action(m, el.parentElement.classList.contains('foot')));
+    });
+  },
+};
+
+function openHFDialog() {
+  openDialog((d) => {
+    const input = h('input', { class: 'input', style: { width: '100%' }, placeholder: t('hf.placeholder') });
+    const next = () => { const v = input.value.trim(); if (v) openDownload(v, null); };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') next(); });
+    d.append(
+      h('div', { class: 'dlg-head' }, h('h3', { text: t('hf.title') }), h('p', { text: t('hf.sub') })),
+      h('div', { class: 'dlg-body' }, input),
+      h('div', { class: 'dlg-foot' },
+        h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')),
+        h('button', { class: 'btn primary', onclick: next }, t('hf.next'))));
+    setTimeout(() => input.focus(), 30);
+  });
+}
+
+function openDownload(repo, model) {
+  openDialog(async (d) => {
+    const name = model ? model.name : repo;
+    const body = h('div', { class: 'dlg-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
+    const ok = h('button', { class: 'btn primary', disabled: true }, t('dl.start'));
+    const foot = h('div', { class: 'dlg-foot' }, h('span', { class: 'small muted spacer', text: t('dl.free', { s: fmtSize(S.state.profile.diskFree) }) }),
+      h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')), ok);
+    d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('dl.title', { name }) }),
+      h('p', null, h('a', { href: 'https://huggingface.co/' + repo.replace(/^https?:\/\/(www\.)?(huggingface\.co|hf\.co)\//, '').split(':')[0], target: '_blank', rel: 'noopener', text: repo }))), body, foot);
+    let info;
+    try {
+      info = await api('/ivme/hf?repo=' + encodeURIComponent(repo));
+    } catch (e) {
+      body.replaceChildren(h('div', { class: 'banner err' }, h('div', { class: 'text', text: e.status === 401 ? t('dl.gated') : e.status === 404 ? t('dl.notfound') : e.message })));
+      return;
+    }
+    if (!model) d.querySelector('h3').textContent = t('dl.title', { name: info.name });
+    if (!info.quants || !info.quants.length) {
+      body.replaceChildren(h('div', { class: 'banner err' }, h('div', { class: 'text', text: t('dl.nogguf') })));
+      return;
+    }
+    let chosen = info.suggested;
+    const opts = h('div');
+    const draw = () => {
+      opts.replaceChildren();
+      for (const q of info.quants) {
+        const radio = h('input', { type: 'radio', name: 'quant', value: q.tag });
+        radio.checked = q.tag === chosen;
+        const el = h('label', { class: 'opt' + (q.tag === chosen ? ' sel' : ''), title: fitWhy(q.fit) }, radio,
+          h('div', { class: 'grow' },
+            h('div', { class: 'mono', text: q.tag }),
+            h('div', { class: 'small muted', text: fmtSize(q.size) + (q.files > 1 ? ' · ' + t('dl.parts', { n: q.files }) : '') + (q.tag === info.suggested ? ' · ' + t('dl.suggested') : '') })),
+          badgeFit(q.fit));
+        radio.addEventListener('change', () => { chosen = q.tag; draw(); });
+        opts.append(el);
+      }
+    };
+    draw();
+    body.replaceChildren(h('p', { class: 'small muted', style: { marginTop: '0' }, text: t('dl.pick') }), opts);
+    let vision = null;
+    if (info.mmproj && info.mmproj.length) {
+      vision = h('input', { type: 'checkbox' });
+      vision.checked = !model || (model.tags || []).includes('vision');
+      body.append(h('label', { class: 'note', style: { marginTop: '12px' } }, vision, t('dl.vision', { s: fmtSize(info.mmproj[0].size) })));
+    }
+    setTimeout(() => { const sel = opts.querySelector('.sel'); if (sel) sel.scrollIntoView({ block: 'nearest' }); }, 20);
+    ok.disabled = false;
+    ok.addEventListener('click', async () => {
+      const q = info.quants.find((x) => x.tag === chosen);
+      if (q && (q.fit.level === 'toobig' || q.fit.level === 'nospace')) {
+        if (!window.confirm(t('dl.toobig.confirm'))) return;
+      }
+      ok.disabled = true;
+      try {
+        await api('/ivme/pull', { repo: info.repo, quant: chosen, catalogId: info.catalogId || '', vision: !!(vision && vision.checked) });
+        closeDialog();
+        toast(t('dl.started'));
+      } catch (e) { ok.disabled = false; fail(e); }
+    });
+  });
+}
+
+/* ---------- Library ---------- */
+
+const Library = {
+  sig: '',
+  render(root) {
+    this.root = root;
+    this.sig = '';
+    this.draw();
+    if (S.ollama === null) this.scanOllama(true);
+  },
+  async scanOllama(quiet) {
+    try {
+      const res = await api('/ivme/ollama');
+      S.ollama = res.models || [];
+      const fresh = S.ollama.filter((m) => !m.imported);
+      if (!quiet && !fresh.length) toast(t('lib.ollama.none'));
+      this.draw(true);
+    } catch (e) { if (!quiet) fail(e); }
+  },
+  draw(force) {
+    const st = S.state;
+    const sig = libSig(st) + JSON.stringify((S.ollama || []).filter((m) => !m.imported).length) + JSON.stringify(S.benching);
+    if (!force && sig === this.sig) { this.progress(); return; }
+    this.sig = sig;
+    const root = this.root;
+    root.replaceChildren();
+    const lib = st.library || [];
+    root.append(h('div', { class: 'page-head' },
+      h('div', null, h('h1', { text: t('lib.title') }), h('p', { text: lib.length ? t('lib.sub', { n: lib.length, s: fmtSize(lib.reduce((a, m) => a + (m.size || 0), 0)) }) : t('lib.sub0') })),
+      h('div', { class: 'head-actions' },
+        h('button', { class: 'btn', onclick: () => this.scanOllama(false) }, t('lib.ollama')),
+        h('button', { class: 'btn', onclick: openFileDialog }, icon('plus'), t('lib.addfile')))));
+
+    const engineJob = (st.downloads || []).find((d) => d.kind === 'engine' && (d.state === 'running' || d.state === 'queued'));
+    if (!st.engine.installed) {
+      if (engineJob) {
+        root.append(h('div', { class: 'banner info' }, h('span', { class: 'spin' }),
+          h('div', { class: 'text' }, h('strong', { text: t('lib.engine.dl') }), h('span', { class: 'small', text: t('lib.engine.dl.sub') }))));
+      } else {
+        root.append(h('div', { class: 'banner warn' },
+          h('div', { class: 'text' }, h('strong', { text: t('lib.engine.missing') }), h('span', { class: 'small', text: t('lib.engine.missing.sub') })),
+          h('button', { class: 'btn primary', onclick: installEngine }, t('lib.engine.install'))));
+      }
+    }
+    const fresh = (S.ollama || []).filter((m) => !m.imported);
+    if (fresh.length) {
+      root.append(h('div', { class: 'banner info' },
+        h('div', { class: 'text' }, h('strong', { text: t('lib.ollama.found', { n: fresh.length }) }), h('span', { class: 'small', text: t('lib.ollama.found.sub') + ' ' + fresh.map((m) => m.name).slice(0, 5).join(', ') + (fresh.length > 5 ? '…' : '') })),
+        h('button', { class: 'btn primary', onclick: () => this.importOllama(fresh.map((m) => m.id)) }, t('lib.ollama.import'))));
+    }
+
+    // Queue order: the one downloading now first.
+    const jobs = (st.downloads || []).filter((d) => d.state !== 'done' || Date.now() - new Date(d.created).getTime() < 60000).reverse();
+    if (jobs.length) {
+      root.append(h('h2', { text: t('lib.downloads') }), h('div', { class: 'list' }, jobs.map((j) => this.jobRow(j))));
+    }
+    root.append(h('h2', { text: t('lib.installed') }));
+    if (!lib.length) {
+      root.append(h('div', { class: 'list' }, h('div', { class: 'empty' }, h('strong', { text: t('lib.empty') }), t('lib.empty.sub'),
+        h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn primary', onclick: () => go('discover') }, t('nav.discover'))))));
+    } else {
+      root.append(h('div', { class: 'list' }, lib.map((m) => this.modelRow(m))));
+    }
+  },
+  jobText(j) {
+    if (j.state === 'running') {
+      if (j.phase === 'verify') return t('lib.st.verify');
+      if (j.phase === 'finish') return t('lib.st.finish');
+      const parts = [fmtSize(j.done) + ' / ' + fmtSize(j.total)];
+      if (j.speed > 0) parts.push(fmtNum(j.speed / 1e6, 1) + ' MB/s');
+      if (j.eta > 0) parts.push(t('lib.eta', { t: fmtEta(j.eta) }));
+      return parts.join(' · ');
+    }
+    if (j.state === 'failed') return t('lib.st.failed') + ': ' + (j.error || '');
+    return t('lib.st.' + j.state) + ' · ' + fmtSize(j.done) + ' / ' + fmtSize(j.total);
+  },
+  jobRow(j) {
+    const pct = j.total ? (j.done * 100 / j.total) : 0;
+    const act = (a) => async () => { try { await api('/ivme/download', { id: j.id, action: a }); } catch (e) { fail(e); } };
+    const buttons = [];
+    if (j.state === 'running' || j.state === 'queued') buttons.push(h('button', { class: 'btn sm', onclick: act('pause') }, t('lib.pause')));
+    if (j.state === 'paused' || j.state === 'failed') buttons.push(h('button', { class: 'btn sm', onclick: act('resume') }, j.state === 'failed' ? t('common.retry') : t('lib.resume')));
+    if (j.state !== 'done' && j.state !== 'canceled') buttons.push(h('button', { class: 'btn sm ghost icon', title: t('common.cancel'), onclick: act('cancel') }, icon('x')));
+    else buttons.push(h('button', { class: 'btn sm ghost', onclick: act('dismiss') }, t('lib.dismiss')));
+    return h('div', { class: 'row', 'data-job': j.id },
+      h('div', { class: 'main-col' },
+        h('div', { class: 'name', text: j.title }),
+        h('div', { class: 'sub job-text', text: this.jobText(j) }),
+        h('div', { class: 'progress' + (j.state === 'paused' ? ' paused' : j.state === 'failed' ? ' failed' : '') }, h('div', { style: { width: pct.toFixed(1) + '%' } }))),
+      h('div', { class: 'actions' }, buttons));
+  },
+  progress() {
+    for (const j of S.state.downloads || []) {
+      const row = this.root.querySelector('[data-job="' + j.id + '"]');
+      if (!row) continue;
+      const bar = row.querySelector('.progress > div');
+      if (bar) bar.style.width = (j.total ? j.done * 100 / j.total : 0).toFixed(1) + '%';
+      const txt = row.querySelector('.job-text');
+      if (txt) txt.textContent = this.jobText(j);
+    }
+    const r = S.state.runner;
+    if (r.state === 'loading') {
+      const el = this.root.querySelector('[data-loading]');
+      if (el) el.textContent = t('lib.loading', { s: Math.max(0, Math.round((Date.now() - new Date(r.since).getTime()) / 1000)) });
+    }
+  },
+  modelRow(m) {
+    const st = S.state;
+    const r = st.runner;
+    const mine = r.modelId === m.id;
+    const status = [];
+    const actions = [];
+    if (m.missing) {
+      status.push(h('span', { class: 'badge err', title: m.path, text: t('lib.missing') }));
+    } else if (mine && r.state === 'ready') {
+      status.push(h('span', { class: 'badge run', text: t('lib.running') }));
+      actions.push(h('button', { class: 'btn sm', onclick: stopModel }, icon('stop'), t('lib.stop')));
+    } else if (mine && r.state === 'loading') {
+      const secs = Math.max(0, Math.round((Date.now() - new Date(r.since).getTime()) / 1000));
+      status.push(h('span', { class: 'badge run' }, h('span', { 'data-loading': '1', text: t('lib.loading', { s: secs }) })));
+      actions.push(h('button', { class: 'btn sm', onclick: stopModel }, t('common.cancel')));
+    } else if (mine && r.state === 'failed') {
+      status.push(h('span', { class: 'badge err', title: r.error, text: t('lib.failed') }));
+      actions.push(h('button', { class: 'btn sm', onclick: () => startModel(m.id) }, t('common.retry')));
+      actions.push(h('button', { class: 'btn sm ghost', onclick: () => showLogs('engine') }, t('logs.title')));
+    } else {
+      actions.push(h('button', { class: 'btn sm', disabled: !st.engine.installed, onclick: () => startModel(m.id) }, icon('play'), t('lib.start')));
+    }
+    if (!m.missing) {
+      actions.push(h('button', { class: 'btn sm ghost', onclick: () => { S.chat.model = m.id; go('chat'); } }, t('lib.chat')));
+      const benching = S.benching[m.id];
+      actions.push(h('button', { class: 'btn sm ghost', disabled: !!benching || !st.engine.installed, onclick: () => benchModel(m) },
+        benching ? h('span', { class: 'spin' }) : icon('bolt'), benching ? t('lib.benching') : t('lib.bench')));
+    }
+    actions.push(h('button', { class: 'btn sm ghost icon', title: t('lib.more'), onclick: () => openModelSettings(m) }, icon('more')));
+    const speed = m.bench && m.bench.generate ? t('lib.speed', { v: fmtNum(m.bench.generate, 1) }) : t('lib.nospeed');
+    const sub = [m.quant, fmtSize(m.size), t('lib.src.' + m.source), speed].filter(Boolean).join(' · ');
+    return h('div', { class: 'row' },
+      h('div', { class: 'main-col' },
+        h('div', { class: 'name' }, m.name, status),
+        h('div', { class: 'sub', title: m.path, text: sub }),
+        mine && r.state === 'failed' && r.error ? h('div', { class: 'sub', style: { color: 'var(--bad)' }, title: r.error, text: explain(r.error) || r.error }) : null),
+      h('div', { class: 'actions' }, actions));
+  },
+  async importOllama(ids) {
+    try {
+      const res = await api('/ivme/ollama/import', { ids });
+      toast(t('lib.ollama.done', { n: res.imported }));
+      S.ollama = null;
+      this.scanOllama(true);
+    } catch (e) { fail(e); }
+  },
+  update() { this.draw(); },
+};
+
+async function installEngine(backend) {
+  try {
+    await api('/ivme/engine/install', { backend: typeof backend === 'string' ? backend : '' });
+    toast(t('st.engine.queued'));
+  } catch (e) { fail(e); }
+}
+async function startModel(id) {
+  try { await api('/ivme/model/start', { id }); } catch (e) { fail(e.status === 409 ? new Error(t('err.engine')) : e); }
+}
+async function stopModel() {
+  try { await api('/ivme/model/stop', {}); } catch (e) { fail(e); }
+}
+async function benchModel(m) {
+  S.benching[m.id] = true;
+  if (S.page && S.page.update) S.page.update();
+  try {
+    const res = await api('/ivme/model/bench', { id: m.id });
+    toast(t('lib.benched', { name: m.name, v: fmtNum(res.result.generate, 1) }));
+  } catch (e) { fail(e); }
+  delete S.benching[m.id];
+  if (S.page && S.page.update) S.page.update();
+}
+
+function openFileDialog() {
+  openDialog((d) => {
+    const input = h('input', { class: 'input', style: { width: '100%' }, placeholder: t('lib.file.placeholder') });
+    const add = async () => {
+      try {
+        const res = await api('/ivme/model/add-file', { path: input.value });
+        closeDialog();
+        toast(t('lib.file.done', { n: res.ids.length }));
+      } catch (e) { fail(e); }
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+    d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('lib.file.title') }), h('p', { text: t('lib.file.sub') })),
+      h('div', { class: 'dlg-body' }, input),
+      h('div', { class: 'dlg-foot' }, h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')), h('button', { class: 'btn primary', onclick: add }, t('lib.file.add'))));
+    setTimeout(() => input.focus(), 30);
+  });
+}
+
+function openModelSettings(m) {
+  openDialog((d) => {
+    const s = Object.assign({}, m.settings || {});
+    const info = m.info || {};
+    const num = (v, ph) => { const i = h('input', { class: 'input', type: 'number', min: '0', style: { width: '140px' }, placeholder: ph || '' }); if (v) i.value = v; return i; };
+    const ctx = num(s.context, String(S.state.settings.contextSize || ''));
+    const ngl = h('input', { class: 'input', style: { width: '140px' }, placeholder: 'auto', value: s.gpuLayers || '' });
+    const moe = num(s.cpuMoe, '0');
+    const thr = num(s.threads, String(S.state.profile.cores || ''));
+    const extra = h('input', { class: 'input', style: { width: '100%' }, placeholder: '--top-k 20', value: s.extra || '' });
+    const facts = [
+      [t('set.path'), m.path],
+      [t('set.arch'), info.arch || '—'],
+      [t('set.layers'), info.layers || '—'],
+    ];
+    if (info.experts > 1) facts.push([t('set.experts'), info.experts + ' (' + info.expertsUsed + ')']);
+    d.append(
+      h('div', { class: 'dlg-head' }, h('h3', { text: m.name }), h('p', { text: [m.quant, fmtSize(m.size), t('lib.src.' + m.source)].filter(Boolean).join(' · ') })),
+      h('div', { class: 'dlg-body' },
+        h('div', { class: 'small muted', style: { display: 'grid', gridTemplateColumns: '110px 1fr', gap: '4px 12px', marginBottom: '14px' } },
+          facts.map(([k, v]) => [h('span', { text: k }), h('span', { class: k === t('set.path') ? 'mono' : '', style: { overflowWrap: 'anywhere' }, text: String(v) })])),
+        h('div', { class: 'list' },
+          field(t('set.ctx'), t('set.ctx.help'), ctx),
+          field(t('set.ngl'), t('set.ngl.help'), ngl),
+          info.experts > 1 ? field(t('set.moe'), t('set.moe.help'), moe) : null,
+          field(t('set.threads'), '', thr),
+          field(t('set.extra'), t('set.extra.help'), extra))),
+      h('div', { class: 'dlg-foot' },
+        h('button', { class: 'btn danger', onclick: () => removeModel(m) }, t('common.remove')),
+        m.owned ? h('button', { class: 'btn ghost', onclick: () => api('/ivme/open', { what: 'models' }).catch(fail) }, icon('folder'), t('set.folder')) : null,
+        h('span', { class: 'spacer' }),
+        h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')),
+        h('button', { class: 'btn primary', onclick: async () => {
+          const settings = { context: +ctx.value || 0, gpuLayers: ngl.value.trim(), cpuMoe: +moe.value || 0, threads: +thr.value || 0, extra: extra.value.trim() };
+          try {
+            const res = await api('/ivme/model/settings', { id: m.id, settings });
+            closeDialog();
+            toast(res.restart ? t('set.restart') : t('common.saved'));
+          } catch (e) { fail(e); }
+        } }, t('common.save'))));
+  });
+}
+
+async function removeModel(m) {
+  const ok = await confirmDialog(t('lib.removeq', { name: m.name }), m.owned ? t('lib.removeq.owned', { s: fmtSize(m.size) }) : t('lib.removeq.ref'), t('common.remove'), true);
+  if (!ok) return;
+  try { await api('/ivme/model/remove', { id: m.id }); toast(t('lib.removed')); } catch (e) { fail(e); }
+}
+
+/* ---------- Chat ---------- */
+
+function escapeHTML(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// A small, safe markdown renderer: everything is escaped before formatting.
+function markdown(src) {
+  const blocks = [];
+  src = src.replace(/```([\w+-]*)\n?([\s\S]*?)(```|$)/g, (_, lang, code) => {
+    blocks.push('<pre><code>' + escapeHTML(code.replace(/\n$/, '')) + '</code></pre>');
+    return '\u0000' + (blocks.length - 1) + '\u0000';
+  });
+  const inline = (s) => escapeHTML(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out = [];
+  let list = null;
+  const flushList = () => { if (list) { out.push('<' + list.type + '>' + list.items.map((i) => '<li>' + i + '</li>').join('') + '</' + list.type + '>'); list = null; } };
+  let para = [];
+  const flushPara = () => { if (para.length) { out.push('<p>' + para.join('<br>') + '</p>'); para = []; } };
+  for (const line of src.split('\n')) {
+    const block = line.match(/^\u0000(\d+)\u0000$/);
+    const ul = line.match(/^\s*[-*+]\s+(.*)$/);
+    const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    const hd = line.match(/^(#{1,4})\s+(.*)$/);
+    if (block) { flushPara(); flushList(); out.push(blocks[+block[1]]); }
+    else if (ul || ol) {
+      flushPara();
+      const type = ul ? 'ul' : 'ol';
+      if (!list || list.type !== type) { flushList(); list = { type, items: [] }; }
+      list.items.push(inline((ul || ol)[1]));
+    } else if (hd) { flushPara(); flushList(); out.push('<h4>' + inline(hd[2]) + '</h4>'); }
+    else if (!line.trim()) { flushPara(); flushList(); }
+    else { flushList(); para.push(inline(line)); }
+  }
+  flushPara(); flushList();
+  return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[+i]);
+}
+
+const Chat = {
+  render(root) {
+    this.root = root;
+    const st = S.state;
+    const lib = (st.library || []).filter((m) => !m.missing);
+    try { S.chat.system = localStorage.getItem('ivme.system') || S.chat.system; } catch (_) { /* storage unavailable */ }
+    if (!S.chat.model || !lib.find((m) => m.id === S.chat.model)) {
+      S.chat.model = (lib.find((m) => m.id === st.runner.modelId) || lib[0] || {}).id || '';
+    }
+    root.replaceChildren();
+    if (!lib.length) {
+      root.append(h('div', { class: 'chat-empty' }, h('div', { class: 'big', text: t('chat.nomodels') }), h('div', { text: t('chat.nomodels.sub') }),
+        h('div', { style: { marginTop: '16px' } }, h('button', { class: 'btn primary', onclick: () => go('discover') }, t('chat.goDiscover')))));
+      this.sig = 'empty';
+      return;
+    }
+    this.sig = JSON.stringify(lib.map((m) => m.id));
+    this.select = select(lib.map((m) => [m.id, m.name + (m.quant ? ' · ' + m.quant : '')]), S.chat.model, (v) => {
+      S.chat.model = v;
+      this.updateStatus();
+      if (st.engine.installed) startModel(v);
+    });
+    this.status = h('span', { class: 'badge' });
+    const sys = h('button', { class: 'btn ghost sm', onclick: () => this.editSystem() }, t('chat.system'));
+    root.append(h('div', { class: 'chat-top' }, this.select, this.status, h('span', { class: 'spacer' }), sys,
+      h('button', { class: 'btn sm', onclick: () => { if (S.chat.ctrl) S.chat.ctrl.abort(); S.chat.messages = []; this.drawMessages(); } }, t('chat.new'))));
+    this.msgs = h('div', { class: 'chat-msgs' });
+    this.scroll = h('div', { class: 'chat-scroll' }, this.msgs);
+    this.input = h('textarea', { class: 'input', rows: '1' });
+    this.input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); }
+    });
+    this.input.addEventListener('input', () => this.grow());
+    this.btn = h('button', { class: 'btn primary', style: { height: '42px' }, onclick: () => (S.chat.busy ? S.chat.ctrl && S.chat.ctrl.abort() : this.send()) }, t('chat.send'));
+    root.append(this.scroll, h('div', { class: 'chat-input' }, h('div', { class: 'composer' }, this.input, this.btn), h('div', { class: 'chat-hint', text: t('chat.hint') })));
+    this.drawMessages();
+    this.updateStatus();
+    setTimeout(() => this.input.focus(), 30);
+    if (st.engine.installed && st.runner.modelId !== S.chat.model && st.runner.state !== 'loading') startModel(S.chat.model);
+  },
+  grow() { this.input.style.height = 'auto'; this.input.style.height = Math.min(220, this.input.scrollHeight + 2) + 'px'; },
+  editSystem() {
+    openDialog((d) => {
+      const ta = h('textarea', { class: 'input', rows: '6', style: { width: '100%' }, placeholder: t('chat.system.placeholder') });
+      ta.value = S.chat.system || '';
+      d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('chat.system') })), h('div', { class: 'dlg-body' }, ta),
+        h('div', { class: 'dlg-foot' }, h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')),
+          h('button', { class: 'btn primary', onclick: () => {
+            S.chat.system = ta.value.trim();
+            try { localStorage.setItem('ivme.system', S.chat.system); } catch (_) { /* ignore */ }
+            closeDialog();
+          } }, t('common.save'))));
+    });
+  },
+  modelName() {
+    const m = (S.state.library || []).find((x) => x.id === S.chat.model);
+    return m ? m.name : '';
+  },
+  updateStatus() {
+    if (!this.status) return;
+    const r = S.state.runner;
+    let cls = '', txt = t('chat.st.stopped');
+    if (r.modelId === S.chat.model) {
+      if (r.state === 'ready') { cls = 'fast'; txt = t('chat.st.ready'); }
+      else if (r.state === 'loading') { cls = 'run'; txt = t('chat.st.loading'); }
+      else if (r.state === 'failed') { cls = 'err'; txt = t('chat.st.failed'); }
+    }
+    this.status.className = 'badge ' + cls;
+    this.status.title = r.modelId === S.chat.model && r.error ? r.error : '';
+    this.status.textContent = txt;
+    if (this.input) this.input.placeholder = t('chat.placeholder', { name: this.modelName() });
+  },
+  drawMessages() {
+    this.msgs.replaceChildren();
+    if (!S.chat.messages.length) {
+      this.msgs.append(h('div', { class: 'chat-empty' }, h('div', { class: 'big', text: t('chat.empty') }), h('div', { text: t('chat.empty.sub') })));
+      return;
+    }
+    for (const m of S.chat.messages) this.msgs.append(this.msgEl(m));
+    this.toBottom();
+  },
+  msgEl(m) {
+    if (m.role === 'user') return h('div', { class: 'msg user', text: m.content });
+    const el = h('div', { class: 'msg assistant' + (m.error ? ' err' : '') });
+    this.fill(el, m);
+    return el;
+  },
+  fill(el, m) {
+    el.replaceChildren();
+    if (m.reasoning) {
+      const det = h('details', { class: 'think' }, h('summary', { text: m.content ? t('chat.thought') : t('chat.thinking') + '…' }), h('div', { text: m.reasoning }));
+      if (!m.content && m.streaming) det.open = true;
+      el.append(det);
+    }
+    if (m.error) {
+      const why = explain(m.error);
+      el.append(h('div', { text: why || m.error }));
+      if (why) el.append(h('div', { class: 'stats', text: m.error }));
+      return;
+    }
+    const body = h('div');
+    if (m.content) body.innerHTML = markdown(m.content);
+    else if (m.streaming && !m.reasoning) body.append(h('span', { class: 'faint', text: m.waitText || t('chat.thinking') + '…' }));
+    if (m.streaming && m.content) body.classList.add('cursor');
+    el.append(body);
+    if (m.stats) el.append(h('div', { class: 'stats', text: m.stats }));
+  },
+  toBottom() { this.scroll.scrollTop = this.scroll.scrollHeight; },
+  async send() {
+    const text = this.input.value.trim();
+    if (!text || S.chat.busy || !S.chat.model) return;
+    this.input.value = '';
+    this.grow();
+    if (!S.chat.messages.length) this.msgs.replaceChildren();
+    const user = { role: 'user', content: text };
+    S.chat.messages.push(user);
+    this.msgs.append(this.msgEl(user));
+    const reply = { role: 'assistant', content: '', reasoning: '', streaming: true };
+    S.chat.messages.push(reply);
+    const el = this.msgEl(reply);
+    this.msgs.append(el);
+    this.toBottom();
+    const history = S.chat.messages.filter((m) => m !== reply && !m.error).map((m) => ({ role: m.role, content: m.content }));
+    if (S.chat.system) history.unshift({ role: 'system', content: S.chat.system });
+    S.chat.busy = true;
+    S.chat.ctrl = new AbortController();
+    this.btn.textContent = t('chat.stop');
+    const r = S.state.runner;
+    if (r.modelId !== S.chat.model || r.state !== 'ready') { reply.waitText = t('chat.loadingModel'); this.fill(el, reply); }
+    let first = 0, tokens = 0, timings = null;
+    try {
+      const res = await fetch('/v1/chat/completions', {
+        method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: S.chat.model, messages: history, stream: true }),
+      });
+      if (!res.ok) {
+        let msg = res.statusText;
+        try { const j = await res.json(); msg = (j.error && j.error.message) || msg; } catch (_) { /* not json */ }
+        throw new Error(msg);
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let last = 0;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (!line.startsWith('data:')) continue;
+          const data = line.slice(5).trim();
+          if (data === '[DONE]') continue;
+          let j;
+          try { j = JSON.parse(data); } catch (_) { continue; }
+          if (j.timings) timings = j.timings;
+          const delta = j.choices && j.choices[0] && j.choices[0].delta;
+          if (!delta) continue;
+          if (delta.reasoning_content) { reply.reasoning += delta.reasoning_content; tokens++; }
+          if (delta.content) { reply.content += delta.content; tokens++; if (!first) first = performance.now(); }
+          const now = performance.now();
+          if (now - last > 50) { last = now; this.fill(el, reply); this.toBottom(); }
+        }
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') { reply.error = e.message; el.classList.add('err'); }
+    }
+    reply.streaming = false;
+    const tps = timings && timings.predicted_per_second ? timings.predicted_per_second : (first ? tokens / ((performance.now() - first) / 1000) : 0);
+    const n = timings && timings.predicted_n ? timings.predicted_n : tokens;
+    if (tps && !reply.error) reply.stats = t('chat.stats', { tps: fmtNum(tps, 1), n });
+    this.fill(el, reply);
+    this.toBottom();
+    S.chat.busy = false;
+    S.chat.ctrl = null;
+    this.btn.textContent = t('chat.send');
+  },
+  update() {
+    const lib = (S.state.library || []).filter((m) => !m.missing);
+    const sig = lib.length ? JSON.stringify(lib.map((m) => m.id)) : 'empty';
+    if (sig !== this.sig) { if (!S.chat.busy) this.render(this.root); return; }
+    this.updateStatus();
+  },
+};
+
+/* ---------- Connections ---------- */
+
+const Connect = {
+  render(root) {
+    const st = S.state;
+    const base = st.apiBase;
+    const anth = base.replace(/\/v1$/, '');
+    const lib = st.library || [];
+    const model = (lib.find((m) => m.id === st.runner.modelId) || lib[0] || { id: 'MODEL' }).id;
+    root.replaceChildren(
+      h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('conn.title') }), h('p', { text: t('conn.sub') }))),
+      h('h2', { text: t('conn.api') }),
+      h('div', { class: 'list' },
+        field(t('conn.base'), '', h('div', { class: 'control' }, copyField(base), h('button', { class: 'btn', onclick: async () => {
+          try { const r = await fetch('/v1/models').then((x) => x.json()); toast(t('conn.test.ok', { n: r.data.length })); } catch (e) { fail(e); }
+        } }, t('conn.test')))),
+        field(t('conn.anthropic'), '', copyField(anth)),
+        field(t('conn.key'), t('conn.key.local'), copyField('ivme')),
+        field(t('conn.models'), '', lib.length ? select(lib.map((m) => [m.id, m.id]), model, null, 'mono') : h('span', { class: 'muted', text: t('lib.sub0') })),
+        field(t('conn.bg'), t('conn.bg.help'), toggle(st.settings.keepRunning, (v) => saveSettings({ keepRunning: v })))),
+      h('h2', { text: t('conn.howto') }),
+      h('div', { class: 'stack' },
+        h('div', { class: 'panel howto' }, h('h3', { text: t('conn.openai.t') }), h('p', { text: t('conn.openai.p') }),
+          snippet('Base URL: ' + base + '\nAPI key:  ivme\nModel:    ' + model)),
+        h('div', { class: 'panel howto' }, h('h3', { text: t('conn.claude.t') }), h('p', { text: t('conn.claude.p') }),
+          snippet((st.os === 'windows'
+            ? '$env:ANTHROPIC_BASE_URL="' + anth + '"\n$env:ANTHROPIC_AUTH_TOKEN="ivme"\n$env:ANTHROPIC_MODEL="' + model + '"\nclaude'
+            : 'export ANTHROPIC_BASE_URL=' + anth + '\nexport ANTHROPIC_AUTH_TOKEN=ivme\nexport ANTHROPIC_MODEL=' + model + '\nclaude'))),
+        h('div', { class: 'panel howto' }, h('h3', { text: t('conn.curl.t') }),
+          snippet(st.os === 'windows'
+            ? 'curl.exe ' + base + '/chat/completions -H "Content-Type: application/json" -d \'{\\"model\\":\\"' + model + '\\",\\"messages\\":[{\\"role\\":\\"user\\",\\"content\\":\\"Hello\\"}]}\''
+            : 'curl ' + base + '/chat/completions \\\n  -H "Content-Type: application/json" \\\n  -d \'{"model":"' + model + '","messages":[{"role":"user","content":"Hello"}]}\'')),
+        h('div', { class: 'panel howto' }, h('h3', { text: t('conn.python.t') }),
+          snippet('from openai import OpenAI\n\nclient = OpenAI(base_url="' + base + '", api_key="ivme")\nreply = client.chat.completions.create(\n    model="' + model + '",\n    messages=[{"role": "user", "content": "Hello"}],\n)\nprint(reply.choices[0].message.content)'))),
+      h('h2', { text: t('conn.net') }),
+      this.network());
+  },
+  network() {
+    const st = S.state;
+    const key = h('input', { class: 'input mono', style: { width: '280px' }, value: st.settings.apiKey || '', placeholder: '—' });
+    key.addEventListener('change', () => saveSettings({ apiKey: key.value.trim() }));
+    const gen = h('button', { class: 'btn', onclick: () => {
+      const a = new Uint8Array(18);
+      crypto.getRandomValues(a);
+      key.value = 'ivme-' + Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+      saveSettings({ apiKey: key.value });
+    } }, t('conn.net.gen'));
+    const box = h('div', { class: 'list' },
+      field(t('conn.net'), t('conn.net.help') + ' ' + t('conn.net.restart'), toggle(st.settings.allowNetwork, (v) => saveSettings({ allowNetwork: v }))),
+      field(t('conn.net.key'), '', h('div', { class: 'control' }, key, gen)));
+    if (st.settings.allowNetwork && st.lan && st.lan.length) {
+      box.append(field(t('conn.net.urls'), '', h('div', { style: { display: 'grid', gap: '6px', width: '100%' } }, st.lan.map((ip) => copyField('http://' + ip + ':' + st.settings.port + '/v1')))));
+    }
+    return box;
+  },
+  update(prev) {
+    const a = prev && prev.settings, b = S.state.settings;
+    if (!prev || a.allowNetwork !== b.allowNetwork || JSON.stringify((prev.library || []).map((m) => m.id)) !== JSON.stringify((S.state.library || []).map((m) => m.id))) {
+      const y = document.querySelector('.main').scrollTop;
+      this.render(document.getElementById('view'));
+      document.querySelector('.main').scrollTop = y;
+    }
+  },
+};
+
+/* ---------- Settings ---------- */
+
+async function saveSettings(patch, quiet) {
+  try {
+    await api('/ivme/settings', patch);
+    if (!quiet) toast(t('common.saved'));
+  } catch (e) { fail(e); }
+}
+
+function showLogs(which) {
+  openDialog(async (d) => {
+    const pre = h('div', { class: 'logs', text: t('common.loading') });
+    let cur = which || 'engine';
+    let data = null;
+    const tabs = h('div', { class: 'chips' });
+    const draw = () => {
+      tabs.replaceChildren(...['engine', 'app'].map((k) => h('button', { class: 'chip' + (cur === k ? ' on' : ''), onclick: () => { cur = k; draw(); } }, t('logs.' + k))));
+      if (data) { pre.textContent = (data[cur] || []).join('\n') || '—'; pre.scrollTop = pre.scrollHeight; }
+    };
+    d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('logs.title') })), h('div', { class: 'dlg-body' }, tabs, h('div', { style: { height: '10px' } }), pre),
+      h('div', { class: 'dlg-foot' }, h('button', { class: 'btn', onclick: () => copyText(pre.textContent) }, t('common.copy')), h('button', { class: 'btn primary', onclick: closeDialog }, t('common.close'))));
+    d.style.width = 'min(860px, calc(100vw - 40px))';
+    d.addEventListener('close', () => { d.style.width = ''; }, { once: true });
+    draw();
+    try { data = await api('/ivme/logs'); draw(); } catch (e) { pre.textContent = e.message; }
+  });
+}
+
+const Settings = {
+  render(root) {
+    const st = S.state;
+    const s = st.settings;
+    const ctxOpts = [[0, t('common.auto')], [4096, '4K'], [8192, '8K'], [16384, '16K'], [32768, '32K'], [65536, '64K'], [131072, '128K']];
+    if (!ctxOpts.find((o) => o[0] === s.contextSize)) ctxOpts.push([s.contextSize, String(s.contextSize)]);
+    const idleOpts = [[5, t('common.minutes', { n: 5 })], [15, t('common.minutes', { n: 15 })], [30, t('common.minutes', { n: 30 })], [60, t('common.minutes', { n: 60 })], [0, t('common.never')]];
+    const endpoint = h('input', { class: 'input', style: { width: '320px' }, value: s.hfEndpoint });
+    endpoint.addEventListener('change', () => saveSettings({ hfEndpoint: endpoint.value.trim() }));
+    const token = h('input', { class: 'input', type: 'password', style: { width: '320px' }, placeholder: s.hfTokenSet ? t('st.hf.token.set') : 'hf_…', autocomplete: 'off' });
+    token.addEventListener('change', () => { if (token.value.trim()) { saveSettings({ hfToken: token.value.trim() }); token.value = ''; } });
+    root.replaceChildren(
+      h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('st.title') }))),
+      h('h2', { text: t('st.general') }),
+      h('div', { class: 'list' },
+        field(t('st.lang'), '', select([['', t('common.auto')], ['tr', 'Türkçe'], ['en', 'English']], s.language, (v) => saveSettings({ language: v }, true))),
+        field(t('st.theme'), '', select([['system', t('st.theme.system')], ['light', t('st.theme.light')], ['dark', t('st.theme.dark')]], s.theme, (v) => saveSettings({ theme: v }, true)))),
+      h('h2', { text: t('st.models') }),
+      h('div', { class: 'list' },
+        field(t('st.ctx'), t('st.ctx.help'), select(ctxOpts, s.contextSize, (v) => saveSettings({ contextSize: +v }))),
+        field(t('st.mem'), t('st.mem.help'), toggle(s.saveMemory, (v) => saveSettings({ saveMemory: v }))),
+        field(t('st.idle'), t('st.idle.help'), select(idleOpts, s.idleMinutes, (v) => saveSettings({ idleMinutes: +v })))),
+      h('h2', { text: t('st.engine') }),
+      h('div', { class: 'list', id: 'engine-box' }, this.engine()),
+      h('h2', { text: t('st.hf') }),
+      h('div', { class: 'list' },
+        field(t('st.hf.endpoint'), t('st.hf.endpoint.help'), endpoint),
+        field(t('st.hf.token'), t('st.hf.token.help'), h('div', { class: 'control' }, token,
+          s.hfTokenSet ? h('button', { class: 'btn sm ghost', onclick: () => saveSettings({ hfToken: '' }) }, t('st.hf.token.clear')) : null))),
+      h('h2', { text: t('st.storage') }),
+      h('div', { class: 'list' },
+        field(t('st.data'), (st.portable ? t('st.data.portable') : t('st.data.user')) + ' ' + t('st.used', { s: fmtSize(st.used) }) + '.',
+          h('div', { class: 'control' }, h('code', { style: { overflowWrap: 'anywhere' }, text: st.dataDir }),
+            h('button', { class: 'btn sm', onclick: () => api('/ivme/open', { what: 'data' }).catch(fail) }, icon('folder'), t('st.open'))))),
+      h('h2', { text: t('st.app') }),
+      h('div', { class: 'list' },
+        field(t('st.version'), '', h('div', { class: 'control' }, h('span', { class: 'mono', text: 'Ivme ' + st.version }), h('span', { class: 'spacer' }),
+          h('button', { class: 'btn', onclick: () => showLogs() }, t('st.logs')),
+          h('button', { class: 'btn danger', onclick: async () => {
+            try { await api('/ivme/quit', {}); } catch (_) { /* closing */ }
+            document.getElementById('view').replaceChildren(h('div', { class: 'empty', text: t('st.quit.done') }));
+          } }, t('st.quit'))))));
+  },
+  engine() {
+    const st = S.state;
+    const e = st.engine;
+    const backend = st.settings.engineBackend;
+    const names = { auto: t('common.auto'), vulkan: 'Vulkan', cuda: 'CUDA (NVIDIA)', cpu: 'CPU', metal: 'Metal' };
+    const opts = [['auto', names.auto]].concat((e.backends || []).map((b) => [b, names[b] || b]));
+    let choice = backend;
+    const sel = select(opts, backend, (v) => { choice = v; });
+    const gpus = st.profile.gpus || [];
+    const job = (st.downloads || []).find((d) => d.kind === 'engine' && (d.state === 'running' || d.state === 'queued'));
+    return [
+      field(t('st.engine.ver'), e.installed ? e.dir : '', h('span', { class: 'mono', text: e.installed ? e.tag + ' · ' + (names[e.backend] || e.backend) : t('st.engine.none') })),
+      field(t('st.engine.backend'), t('st.engine.backend.help'), h('div', { class: 'control' }, sel,
+        h('button', { class: 'btn', disabled: !!job, onclick: () => installEngine(choice) }, job ? h('span', { class: 'spin' }) : null, e.installed ? t('st.engine.update') : t('st.engine.install')))),
+      field(t('st.devices'), '', h('div', { style: { display: 'grid', gap: '4px' } },
+        gpus.length ? gpus.map((g) => h('div', null, h('strong', { text: g.name }), h('span', { class: 'muted', text: ' · ' + (g.shared ? t('disc.shared') : fmtMem(g.vram)) + (g.device ? ' · ' + g.device : '') }))) : h('span', { class: 'muted', text: t('st.devices.none') }),
+        h('div', null, h('button', { class: 'btn sm ghost', style: { paddingLeft: '0' }, onclick: async () => { try { await api('/ivme/profile/refresh', {}); toast(t('common.saved')); } catch (err) { fail(err); } } }, icon('refresh'), t('st.rescan'))))),
+    ];
+  },
+  update(prev) {
+    const a = prev, b = S.state;
+    if (!a || a.engine.tag !== b.engine.tag || a.engine.installed !== b.engine.installed || JSON.stringify(a.profile.gpus) !== JSON.stringify(b.profile.gpus) ||
+        JSON.stringify(activeDownloads(a).filter((d) => d.kind === 'engine').map((d) => d.state)) !== JSON.stringify(activeDownloads(b).filter((d) => d.kind === 'engine').map((d) => d.state))) {
+      const box = document.getElementById('engine-box');
+      if (box) box.replaceChildren(...this.engine());
+    }
+  },
+};
+
+/* ---------- Shell ---------- */
+
+const PAGES = { discover: Discover, library: Library, chat: Chat, connect: Connect, settings: Settings };
+
+function go(name) { location.hash = '#/' + name; }
+
+function route() {
+  if (!S.state) return;
+  const name = (location.hash.match(/^#\/(\w+)/) || [])[1];
+  const pageName = PAGES[name] ? name : 'discover';
+  S.pageName = pageName;
+  S.page = PAGES[pageName];
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === pageName));
+  const view = document.getElementById('view');
+  view.className = 'view' + (pageName === 'chat' ? ' chat' : '');
+  view.replaceChildren();
+  document.querySelector('.main').scrollTop = 0;
+  S.page.render(view);
+}
+
+function applyLanguage(setting) {
+  const nav = (navigator.language || 'en').toLowerCase();
+  lang = setting || (nav.startsWith('tr') ? 'tr' : 'en');
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+}
+
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(setting) {
+  const dark = setting === 'dark' || (setting !== 'light' && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+}
+darkQuery.addEventListener('change', () => { if (S.state) applyTheme(S.state.settings.theme); });
+
+function sidebar() {
+  const st = S.state;
+  const foot = document.getElementById('side-foot');
+  const row = (cls, text, title) => h('div', { class: 'row', title: title || text }, h('span', { class: 'dot ' + cls }), h('span', { text }));
+  const items = [];
+  const ej = (st.downloads || []).find((d) => d.kind === 'engine' && (d.state === 'running' || d.state === 'queued'));
+  if (st.engine.installed) items.push(row('on', t('side.engine', { v: st.engine.tag }), st.engine.backend));
+  else if (ej) items.push(row('busy', t('side.engine.dl', { p: ej.total ? Math.floor(ej.done * 100 / ej.total) : 0 })));
+  else items.push(row('', t('side.engine.none')));
+  const r = st.runner;
+  if (r.state === 'ready') items.push(row('on', t('side.model', { name: r.name })));
+  else if (r.state === 'loading') items.push(row('busy', t('side.model.loading', { name: r.name })));
+  else if (r.state === 'failed') items.push(row('err', r.name, r.error));
+  else items.push(row('', t('side.model.none')));
+  foot.replaceChildren(...items);
+  const n = activeDownloads(st).length;
+  const badge = document.getElementById('dl-count');
+  badge.hidden = n === 0;
+  badge.textContent = n;
+}
+
+function onState(prev) {
+  const st = S.state;
+  if (!prev || prev.settings.language !== st.settings.language) {
+    applyLanguage(st.settings.language);
+    if (prev) { route(); }
+  }
+  if (!prev || prev.settings.theme !== st.settings.theme) applyTheme(st.settings.theme);
+  sidebar();
+  if (!prev) { route(); return; }
+  if (S.page && S.page.update) S.page.update(prev);
+}
+
+function connect() {
+  let es;
+  let retry = 0;
+  const open = () => {
+    es = new EventSource('/ivme/events');
+    es.addEventListener('state', (e) => {
+      retry = 0;
+      document.getElementById('offline').hidden = true;
+      const prev = S.state;
+      S.state = JSON.parse(e.data);
+      onState(prev);
+    });
+    es.onerror = () => {
+      es.close();
+      if (S.state) document.getElementById('offline').hidden = false;
+      retry = Math.min(retry + 1, 10);
+      setTimeout(open, 500 * retry);
+    };
+  };
+  open();
+}
+
+window.addEventListener('hashchange', route);
+applyLanguage('');
+connect();
+})();

@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "updated": "2026-12-18",
+  "models": [
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B-A3B",
+      "publisher": "Qwen",
+      "released": "2026-12",
+      "license": "Apache-2.0",
+      "params": 35, "active": 3, "moe": true,
+      "context": 1048576,
+      "tags": ["new", "vision", "reasoning", "coding", "agents"],
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "quants": [
+        {"q": "UD-IQ2_XXS", "size": 23.4, "diskOnly": 11.5},
+        {"q": "UD-IQ2_M", "size": 26.6, "diskOnly": 11.5},
+        {"q": "UD-Q3_K_XL", "size": 30.9, "diskOnly": 11.5},
+        {"q": "UD-IQ4_XS", "size": 32.0, "diskOnly": 11.5},
+        {"q": "UD-Q4_K_XL", "size": 36.2, "diskOnly": 11.5}
+      ],
+      "args": ["--load-mode", "mmap", "--lazy-mode", "on", "-ot", "per_layer_token_embd=CPU", "--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0"],
+      "spec": ["--spec-type", "draft-mtp", "--spec-draft-n-max", "2"],
+      "desc": {
+        "en": "Newest Qwen generation. Mixture-of-experts with 3B active parameters, strong at coding and agent work. Part of the weights (the n-gram table) can stay on disk.",
+        "tr": "En yeni Qwen nesli. 3B aktif parametreli uzman karışımı (MoE) model; kodlama ve ajan işlerinde güçlü. Ağırlıkların bir kısmı (n-gram tablosu) diskte kalabilir."
+      }
+    },
+    {
+      "id": "qwen3.6-35b-a3b",
+      "name": "Qwen3.6 35B-A3B",
+      "publisher": "Qwen",
+      "released": "2026-04",
+      "license": "Apache-2.0",
+      "params": 35, "active": 3, "moe": true,
+      "context": 262144,
+      "tags": ["vision", "reasoning", "coding", "agents"],
+      "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+      "quants": [
+        {"q": "UD-Q3_K_XL", "size": 16.8},
+        {"q": "UD-Q4_K_M", "size": 21.9}
+      ],
+      "mmproj": true,
+      "desc": {
+        "en": "Fast all-rounder. Only 3B parameters are active per token, so it runs well even when part of it sits in system memory.",
+        "tr": "Hızlı ve her işe yarayan model. Her kelimede sadece 3B parametre çalıştığı için bir kısmı RAM'de olsa bile iyi çalışır."
+      }
+    },
+    {
+      "id": "qwen3.8-27b",
+      "name": "Qwen3.8 27B",
+      "publisher": "Qwen",
+      "released": "2026-08",
+      "license": "Apache-2.0",
+      "params": 27, "active": 27, "moe": false,
+      "context": 262144,
+      "tags": ["reasoning", "coding", "agents"],
+      "repo": "unsloth/Qwen3.8-27B-GGUF",
+      "quants": [
+        {"q": "UD-IQ2_M", "size": 9.9},
+        {"q": "UD-Q3_K_XL", "size": 13.1},
+        {"q": "Q4_K_M", "size": 16.5}
+      ],
+      "desc": {
+        "en": "The most liked open model on Hugging Face this year. Dense 27B model with excellent reasoning. Needs a GPU with plenty of memory to be fast.",
+        "tr": "Bu yıl Hugging Face'te en çok beğenilen açık model. Güçlü akıl yürütmeye sahip yoğun 27B model. Hızlı olması için bol belleği olan bir ekran kartı ister."
+      }
+    },
+    {
+      "id": "gemma-4-26b-a4b",
+      "name": "Gemma 4 26B-A4B",
+      "publisher": "Google",
+      "released": "2026-04",
+      "license": "Apache-2.0",
+      "params": 26, "active": 4, "moe": true,
+      "context": 131072,
+      "tags": ["vision", "reasoning", "multilingual"],
+      "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "quants": [
+        {"q": "UD-Q3_K_XL", "size": 12.6},
+        {"q": "Q4_K_M", "size": 16.0}
+      ],
+      "mmproj": true,
+      "desc": {
+        "en": "Google's mixture-of-experts Gemma. Good multilingual writing, runs on older gaming GPUs with part of the experts in system memory.",
+        "tr": "Google'ın uzman karışımı Gemma modeli. Çok dilli yazımda iyi; uzmanların bir kısmı RAM'de olacak şekilde eski oyun ekran kartlarında da çalışır."
+      }
+    },
+    {
+      "id": "gemma-4-31b",
+      "name": "Gemma 4 31B",
+      "publisher": "Google",
+      "released": "2026-04",
+      "license": "Apache-2.0",
+      "params": 31, "active": 31, "moe": false,
+      "context": 131072,
+      "tags": ["vision", "reasoning", "multilingual"],
+      "repo": "unsloth/gemma-4-31B-it-GGUF",
+      "quants": [
+        {"q": "UD-Q3_K_XL", "size": 15.1},
+        {"q": "Q4_K_M", "size": 18.8}
+      ],
+      "mmproj": true,
+      "desc": {
+        "en": "Largest dense Gemma 4. High quality answers, best on GPUs with 24 GB or more.",
+        "tr": "En büyük yoğun Gemma 4. Kaliteli cevaplar verir; 24 GB ve üzeri ekran kartlarında en iyisi."
+      }
+    },
+    {
+      "id": "gemma-4-e4b",
+      "name": "Gemma 4 E4B",
+      "publisher": "Google",
+      "released": "2026-04",
+      "license": "Apache-2.0",
+      "params": 8, "active": 4, "moe": false,
+      "context": 131072,
+      "tags": ["small", "vision", "multilingual"],
+      "repo": "unsloth/gemma-4-E4B-it-GGUF",
+      "quants": [
+        {"q": "Q4_K_M", "size": 5.0},
+        {"q": "Q8_0", "size": 8.2}
+      ],
+      "mmproj": true,
+      "desc": {
+        "en": "Small, efficient Gemma built for laptops and phones. A good first model.",
+        "tr": "Laptop ve telefonlar için yapılmış küçük, verimli Gemma. İlk model olarak iyi bir seçim."
+      }
+    },
+    {
+      "id": "gemma-4-e2b",
+      "name": "Gemma 4 E2B",
+      "publisher": "Google",
+      "released": "2026-04",
+      "license": "Apache-2.0",
+      "params": 5, "active": 2, "moe": false,
+      "context": 131072,
+      "tags": ["small", "multilingual"],
+      "repo": "unsloth/gemma-4-E2B-it-GGUF",
+      "quants": [
+        {"q": "Q4_K_M", "size": 3.1},
+        {"q": "Q8_0", "size": 5.1}
+      ],
+      "desc": {
+        "en": "The lightest Gemma 4. Runs on almost any computer, even without a graphics card.",
+        "tr": "En hafif Gemma 4. Ekran kartı olmasa bile neredeyse her bilgisayarda çalışır."
+      }
+    },
+    {
+      "id": "gpt-oss-20b",
+      "name": "gpt-oss 20B",
+      "publisher": "OpenAI",
+      "released": "2025-08",
+      "license": "Apache-2.0",
+      "params": 21, "active": 3.6, "moe": true,
+      "context": 131072,
+      "tags": ["reasoning", "coding", "agents"],
+      "repo": "ggml-org/gpt-oss-20b-GGUF",
+      "quants": [
+        {"q": "MXFP4", "size": 12.1}
+      ],
+      "desc": {
+        "en": "OpenAI's open-weight reasoning model. Reliable tool calling, popular with coding agents.",
+        "tr": "OpenAI'nin açık ağırlıklı akıl yürütme modeli. Araç kullanmada güvenilir, kodlama ajanlarında popüler."
+      }
+    },
+    {
+      "id": "gpt-oss-120b",
+      "name": "gpt-oss 120B",
+      "publisher": "OpenAI",
+      "released": "2025-08",
+      "license": "Apache-2.0",
+      "params": 117, "active": 5.1, "moe": true,
+      "context": 131072,
+      "tags": ["reasoning", "coding", "agents", "large"],
+      "repo": "ggml-org/gpt-oss-120b-GGUF",
+      "quants": [
+        {"q": "MXFP4", "size": 63.4}
+      ],
+      "desc": {
+        "en": "The large gpt-oss. Needs about 64 GB of combined GPU and system memory.",
+        "tr": "Büyük gpt-oss. Ekran kartı ve RAM toplamı olarak yaklaşık 64 GB bellek ister."
+      }
+    },
+    {
+      "id": "qwen3-coder-30b-a3b",
+      "name": "Qwen3 Coder 30B-A3B",
+      "publisher": "Qwen",
+      "released": "2025-07",
+      "license": "Apache-2.0",
+      "params": 30.5, "active": 3.3, "moe": true,
+      "context": 262144,
+      "tags": ["coding", "agents"],
+      "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+      "quants": [
+        {"q": "UD-Q3_K_XL", "size": 13.8},
+        {"q": "Q4_K_M", "size": 18.6}
+      ],
+      "desc": {
+        "en": "Built for coding agents. Fast because only 3B parameters are active.",
+        "tr": "Kodlama ajanları için yapıldı. Sadece 3B parametre aktif olduğu için hızlı."
+      }
+    },
+    {
+      "id": "mistral-small-3.2-24b",
+      "name": "Mistral Small 3.2 24B",
+      "publisher": "Mistral AI",
+      "released": "2025-06",
+      "license": "Apache-2.0",
+      "params": 24, "active": 24, "moe": false,
+      "context": 131072,
+      "tags": ["vision", "multilingual"],
+      "repo": "unsloth/Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+      "quants": [
+        {"q": "UD-Q3_K_XL", "size": 11.8},
+        {"q": "Q4_K_M", "size": 14.3}
+      ],
+      "mmproj": true,
+      "desc": {
+        "en": "Well-rounded European model with image understanding. Follows instructions closely.",
+        "tr": "Görsel anlama özelliği olan dengeli bir Avrupa modeli. Talimatlara iyi uyar."
+      }
+    },
+    {
+      "id": "qwen3.5-9b",
+      "name": "Qwen3.5 9B",
+      "publisher": "Qwen",
+      "released": "2026-02",
+      "license": "Apache-2.0",
+      "params": 9, "active": 9, "moe": false,
+      "context": 262144,
+      "tags": ["small", "reasoning"],
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "quants": [
+        {"q": "Q4_K_M", "size": 5.7},
+        {"q": "Q8_0", "size": 9.5}
+      ],
+      "desc": {
+        "en": "Capable mid-size model that fits most graphics cards with 8 GB.",
+        "tr": "8 GB'lık ekran kartlarının çoğuna sığan, yetenekli orta boy model."
+      }
+    },
+    {
+      "id": "qwen3-4b-2507",
+      "name": "Qwen3 4B Instruct",
+      "publisher": "Qwen",
+      "released": "2025-08",
+      "license": "Apache-2.0",
+      "params": 4, "active": 4, "moe": false,
+      "context": 262144,
+      "tags": ["small"],
+      "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+      "quants": [
+        {"q": "Q4_K_M", "size": 2.5},
+        {"q": "Q8_0", "size": 4.3}
+      ],
+      "desc": {
+        "en": "Small and quick. A sensible choice for laptops without a dedicated graphics card.",
+        "tr": "Küçük ve hızlı. Harici ekran kartı olmayan laptoplar için mantıklı bir seçim."
+      }
+    },
+    {
+      "id": "llama-3.2-3b",
+      "name": "Llama 3.2 3B Instruct",
+      "publisher": "Meta",
+      "released": "2024-09",
+      "license": "Llama 3.2 Community",
+      "params": 3.2, "active": 3.2, "moe": false,
+      "context": 131072,
+      "tags": ["small"],
+      "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+      "quants": [
+        {"q": "Q4_K_M", "size": 2.0},
+        {"q": "Q8_0", "size": 3.4}
+      ],
+      "desc": {
+        "en": "Compact and dependable. Runs comfortably on the processor alone.",
+        "tr": "Kompakt ve güvenilir. Sadece işlemciyle bile rahat çalışır."
+      }
+    },
+    {
+      "id": "qwen3.5-0.8b",
+      "name": "Qwen3.5 0.8B",
+      "publisher": "Qwen",
+      "released": "2026-02",
+      "license": "Apache-2.0",
+      "params": 0.8, "active": 0.8, "moe": false,
+      "context": 262144,
+      "tags": ["small"],
+      "repo": "ggml-org/Qwen3.5-0.8B-GGUF",
+      "quants": [
+        {"q": "Q8_0", "size": 0.9}
+      ],
+      "desc": {
+        "en": "Tiny model for very old computers and quick tests.",
+        "tr": "Çok eski bilgisayarlar ve hızlı denemeler için minik model."
+      }
+    },
+    {
+      "id": "hy4-flash",
+      "name": "Hy4 Flash",
+      "publisher": "Tencent",
+      "released": "2026-11",
+      "license": "Tencent Hy",
+      "params": 220, "active": 12, "moe": true,
+      "context": 1048576,
+      "tags": ["new", "vision", "large", "reasoning"],
+      "repo": "AngelSlim/Hy4-flash-GGUF",
+      "quants": [
+        {"q": "Q4_K_M", "size": 134.0}
+      ],
+      "desc": {
+        "en": "A 220B mixture-of-experts model for workstations. Needs well over 128 GB of combined memory.",
+        "tr": "İş istasyonları için 220B uzman karışımı model. Toplamda 128 GB'ın çok üzerinde bellek ister."
+      }
+    }
+  ]
+}
