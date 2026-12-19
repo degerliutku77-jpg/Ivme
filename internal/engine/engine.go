@@ -34,6 +34,16 @@ type Asset struct {
 	Name string `json:"name"`
 	URL  string `json:"browser_download_url"`
 	Size int64  `json:"size"`
+	// Digest is "sha256:<hex>"; GitHub fills it in for release assets.
+	Digest string `json:"digest"`
+}
+
+// SHA256 returns the asset's checksum, or "" when GitHub did not give one.
+func (a Asset) SHA256() string {
+	if h, ok := strings.CutPrefix(strings.ToLower(a.Digest), "sha256:"); ok && len(h) == 64 {
+		return h
+	}
+	return ""
 }
 
 // Release is a GitHub release.
@@ -291,7 +301,7 @@ func (e *Engine) InstallJob(rel Release, assets []Asset, backend string) *downlo
 	staging := filepath.Join(e.dir, "downloads")
 	var tasks []download.Task
 	for _, a := range assets {
-		tasks = append(tasks, download.Task{URL: a.URL, Dest: filepath.Join(staging, a.Name), Size: a.Size})
+		tasks = append(tasks, download.Task{URL: a.URL, Dest: filepath.Join(staging, a.Name), Size: a.Size, SHA256: a.SHA256()})
 	}
 	return &download.Job{
 		Title: "llama.cpp " + rel.Tag + " (" + backend + ")",

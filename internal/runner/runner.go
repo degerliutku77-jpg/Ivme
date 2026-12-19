@@ -141,6 +141,10 @@ func (r *Runner) SetLogFile(path string) {
 func (r *Runner) Logs(n int) []string { return r.logs.tail(n) }
 
 // Ensure makes m the running model and waits until it can answer.
+//
+// ctx only limits how long this caller waits. The load itself runs on its
+// own, so a client that gives up does not fail the load for everyone else
+// waiting for the same model (and a slow load can finish for the next try).
 func (r *Runner) Ensure(ctx context.Context, m library.Model) error {
 	for {
 		if done, err := r.waitIfSame(ctx, m); done {
@@ -161,9 +165,12 @@ func (r *Runner) Ensure(ctx context.Context, m library.Model) error {
 			return err
 		}
 		r.Stop()
-		err := r.start(ctx, m)
-		r.switchMu.Unlock()
-		return err
+		gen, ready := r.begin(m)
+		go func() {
+			defer r.switchMu.Unlock()
+			r.load(m, gen, ready)
+		}()
+		return r.wait(ctx, m, gen, ready)
 	}
 }
 
@@ -172,7 +179,7 @@ func (r *Runner) waitIfSame(ctx context.Context, m library.Model) (bool, error) 
 	for {
 		r.mu.Lock()
 		same := r.model.ID == m.ID
-		state, ch, msg := r.state, r.ready, r.err
+		state, ch := r.state, r.ready
 		r.mu.Unlock()
 		switch {
 		case same && state == Ready:
@@ -182,7 +189,7 @@ func (r *Runner) waitIfSame(ctx context.Context, m library.Model) (bool, error) 
 			select {
 			case <-ch:
 				r.mu.Lock()
-				same, state, msg = r.model.ID == m.ID, r.state, r.err
+				same, state, msg := r.model.ID == m.ID, r.state, r.err
 				r.mu.Unlock()
 				if same && state == Failed {
 					return true, errors.New(msg)
@@ -196,30 +203,57 @@ func (r *Runner) waitIfSame(ctx context.Context, m library.Model) (bool, error) 
 	}
 }
 
+// wait blocks until the load started as gen finishes or ctx ends.
+func (r *Runner) wait(ctx context.Context, m library.Model, gen int, ready chan struct{}) error {
+	select {
+	case <-ready:
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	switch {
+	case r.gen != gen || r.model.ID != m.ID:
+		return errors.New("the model was stopped while loading")
+	case r.state == Ready:
+		r.touch()
+		return nil
+	case r.state == Failed:
+		return errors.New(r.err)
+	}
+	return errors.New("the model was stopped while loading")
+}
+
 func (r *Runner) isLoaded(m library.Model) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.model.ID == m.ID && (r.state == Ready || r.state == Loading)
 }
 
-func (r *Runner) start(ctx context.Context, m library.Model) error {
-	exe, prefix, dir, ok := r.eng.Command()
-	if !ok {
-		return errors.New("the inference engine is not installed yet")
-	}
-	if missing := m.Missing(); len(missing) > 0 {
-		return fmt.Errorf("model file not found: %s (is the drive connected?)", missing[0])
-	}
+// begin marks m as loading and returns the load's generation and the
+// channel that is closed when it finishes.
+func (r *Runner) begin(m library.Model) (int, chan struct{}) {
 	r.mu.Lock()
 	r.gen++
 	gen := r.gen
 	r.model, r.state, r.err, r.since = m, Loading, "", time.Now()
+	r.attempt, r.profile = 0, ""
 	r.ready = make(chan struct{})
 	ready := r.ready
 	r.mu.Unlock()
 	r.logs.reset()
 	r.logs.add(fmt.Sprintf("[ivme] %s starting %s", time.Now().Format("2006-01-02 15:04:05"), m.ID))
+	return gen, ready
+}
 
+func (r *Runner) current(gen int) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.gen == gen
+}
+
+// load tries the start plans for m one after another.
+func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 	finish := func(st State, msg string) {
 		r.mu.Lock()
 		if r.gen == gen {
@@ -229,25 +263,36 @@ func (r *Runner) start(ctx context.Context, m library.Model) error {
 		}
 		r.mu.Unlock()
 	}
+	exe, prefix, dir, ok := r.eng.Command()
+	if !ok {
+		finish(Failed, "the inference engine is not installed yet")
+		return
+	}
+	if missing := m.Missing(); len(missing) > 0 {
+		finish(Failed, fmt.Sprintf("model file not found: %s (is the drive connected?)", missing[0]))
+		return
+	}
 
 	opts := r.opts()
 	var lastErr error
-	plans := Plans(m, opts)
-	for i, p := range plans {
+	for i, p := range Plans(m, opts) {
+		if !r.current(gen) {
+			return // stopped or replaced while loading
+		}
 		r.mu.Lock()
 		r.attempt, r.profile = i+1, p.Name
 		r.mu.Unlock()
 		r.logs.add(fmt.Sprintf("[ivme] attempt %d (%s): %s", i+1, p.Name, strings.Join(p.Args, " ")))
-		err := r.launch(ctx, exe, prefix, dir, p.Args)
+		err := r.launch(gen, exe, prefix, dir, p.Args)
 		if err == nil {
 			r.logs.add(fmt.Sprintf("[ivme] %s is ready", m.ID))
 			finish(Ready, "")
 			r.touch()
-			return nil
+			return
 		}
 		lastErr = err
-		if ctx.Err() != nil || errors.Is(err, errStopped) {
-			break
+		if errors.Is(err, errStopped) {
+			return
 		}
 		r.logs.add(fmt.Sprintf("[ivme] start %d (%s) failed: %v", i+1, p.Name, err))
 	}
@@ -256,13 +301,12 @@ func (r *Runner) start(ctx context.Context, m library.Model) error {
 		msg = lastErr.Error()
 	}
 	finish(Failed, msg)
-	return errors.New(msg)
 }
 
 var errStopped = errors.New("stopped")
 
 // launch starts one attempt and waits for /health.
-func (r *Runner) launch(ctx context.Context, exe string, prefix []string, dir string, planArgs []string) error {
+func (r *Runner) launch(gen int, exe string, prefix []string, dir string, planArgs []string) error {
 	port, err := freePort()
 	if err != nil {
 		return err
@@ -296,6 +340,14 @@ func (r *Runner) launch(ctx context.Context, exe string, prefix []string, dir st
 	}()
 
 	r.mu.Lock()
+	if r.gen != gen {
+		// Stop ran between the checks above and now: it could not see this
+		// process, so end it here instead of leaving it running unnoticed.
+		r.mu.Unlock()
+		cmd.Process.Kill()
+		<-exited
+		return errStopped
+	}
 	r.cmd, r.exited, r.port, r.args = cmd, exited, port, args
 	r.mu.Unlock()
 
@@ -307,9 +359,6 @@ func (r *Runner) launch(ctx context.Context, exe string, prefix []string, dir st
 	defer tick.Stop()
 	for {
 		select {
-		case <-ctx.Done():
-			r.kill()
-			return ctx.Err()
 		case <-exited:
 			r.mu.Lock()
 			stopped := r.cmd != cmd
@@ -328,6 +377,12 @@ func (r *Runner) launch(ctx context.Context, exe string, prefix []string, dir st
 			}
 			resp.Body.Close()
 			if resp.StatusCode == 200 {
+				r.mu.Lock()
+				stopped := r.cmd != cmd
+				r.mu.Unlock()
+				if stopped {
+					return errStopped
+				}
 				return nil
 			}
 		}

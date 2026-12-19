@@ -43,9 +43,10 @@ func Defaults() Settings {
 
 // Store guards the settings file.
 type Store struct {
-	mu   sync.RWMutex
-	path string
-	s    Settings
+	mu     sync.RWMutex
+	saveMu sync.Mutex // one writer of config.json.tmp at a time
+	path   string
+	s      Settings
 }
 
 // Open loads config.json from dir, creating defaults when missing.
@@ -103,6 +104,8 @@ func (st *Store) Update(fn func(*Settings)) (Settings, error) {
 }
 
 func (st *Store) save() error {
+	st.saveMu.Lock()
+	defer st.saveMu.Unlock()
 	st.mu.RLock()
 	b, err := json.MarshalIndent(st.s, "", "  ")
 	st.mu.RUnlock()

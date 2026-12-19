@@ -433,6 +433,12 @@ func transient(err error) bool {
 
 var errChecksum = errors.New("checksum mismatch, the file was damaged during download")
 
+var errStalled = errors.New("the download stalled: no data received for a while")
+
+// StallTimeout is how long a transfer may go without receiving a byte
+// before the connection is dropped and the download retried.
+var StallTimeout = 90 * time.Second
+
 // Fetch downloads one file, resuming from Dest+".part" when present.
 // progress receives the byte position within this file.
 func Fetch(ctx context.Context, client *http.Client, t Task, progress func(int64), phase func(string)) error {
@@ -474,6 +480,13 @@ func Fetch(ctx context.Context, client *http.Client, t Task, progress func(int64
 	progress(offset)
 
 	if t.Size == 0 || offset < t.Size {
+		// A connection can go silent without closing; without this watchdog
+		// the read would wait forever and block the whole download queue.
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel()
+		var stalled atomic.Bool
+		watchdog := time.AfterFunc(StallTimeout, func() { stalled.Store(true); cancel() })
+		defer watchdog.Stop()
 		req, err := http.NewRequestWithContext(ctx, "GET", t.URL, nil)
 		if err != nil {
 			return err
@@ -487,6 +500,9 @@ func Fetch(ctx context.Context, client *http.Client, t Task, progress func(int64
 		}
 		resp, err := client.Do(req)
 		if err != nil {
+			if stalled.Load() {
+				return errStalled
+			}
 			return err
 		}
 		defer resp.Body.Close()
@@ -520,6 +536,7 @@ func Fetch(ctx context.Context, client *http.Client, t Task, progress func(int64
 			pos := offset
 			for {
 				n, rerr := resp.Body.Read(buf)
+				watchdog.Reset(StallTimeout)
 				if n > 0 {
 					if _, err := f.Write(buf[:n]); err != nil {
 						return err
@@ -534,6 +551,9 @@ func Fetch(ctx context.Context, client *http.Client, t Task, progress func(int64
 					break
 				}
 				if rerr != nil {
+					if stalled.Load() {
+						return errStalled
+					}
 					return rerr
 				}
 			}

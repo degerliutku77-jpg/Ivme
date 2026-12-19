@@ -24,6 +24,7 @@ import (
 	"ivme/internal/config"
 	"ivme/internal/download"
 	"ivme/internal/gguf"
+	"ivme/internal/library"
 	"ivme/web"
 )
 
@@ -330,5 +331,62 @@ func TestDownloadSurvivesRestart(t *testing.T) {
 	}
 	if third := open(); len(third.DL.List()) != 0 {
 		t.Fatal("a finished download came back")
+	}
+}
+
+// Web pages must not be able to use the local models without the API key,
+// and a CORS preflight must never load a model.
+func TestAPIRejectsOtherWebsites(t *testing.T) {
+	data := t.TempDir()
+	cfg, _ := config.Open(data)
+	app, _ := New("test", data, true, cfg, web.Files(), log.New(io.Discard, "", 0))
+	srv := httptest.NewServer(app.Handler())
+	defer srv.Close()
+	c := client{t, srv.URL}
+	body := map[string]any{"model": "x", "messages": []any{}}
+
+	resp, _ := c.do("POST", "/v1/chat/completions", body, map[string]string{"Origin": "https://evil.example"})
+	if resp.StatusCode != 401 {
+		t.Fatalf("cross-site request: %d", resp.StatusCode)
+	}
+	resp, _ = c.do("OPTIONS", "/v1/chat/completions", nil, map[string]string{"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+	if resp.StatusCode != 204 {
+		t.Fatalf("preflight: %d", resp.StatusCode)
+	}
+	if st := app.Run.Status(); st.State != "stopped" {
+		t.Fatalf("preflight touched the runner: %s", st.State)
+	}
+	// Ivme's own window and non-browser clients go through (404: no models yet).
+	host := strings.TrimPrefix(srv.URL, "http://")
+	if resp, _ := c.do("POST", "/v1/chat/completions", body, map[string]string{"Origin": srv.URL, "Host": host}); resp.StatusCode != 404 {
+		t.Fatalf("same origin: %d", resp.StatusCode)
+	}
+	if resp, _ := c.do("POST", "/v1/chat/completions", body, nil); resp.StatusCode != 404 {
+		t.Fatalf("no origin: %d", resp.StatusCode)
+	}
+	// With an API key, browser apps that send it are allowed.
+	cfg.Update(func(s *config.Settings) { s.APIKey = "secret" })
+	if resp, _ := c.do("POST", "/v1/chat/completions", body, map[string]string{"Origin": "https://app.example", "Authorization": "Bearer secret"}); resp.StatusCode != 404 {
+		t.Fatalf("keyed cross-site: %d", resp.StatusCode)
+	}
+	if resp, _ := c.do("POST", "/v1/chat/completions", body, map[string]string{"Origin": "https://app.example", "Authorization": "Bearer wrong"}); resp.StatusCode != 401 {
+		t.Fatalf("wrong key: %d", resp.StatusCode)
+	}
+}
+
+func TestResolveAgentModelNames(t *testing.T) {
+	data := t.TempDir()
+	cfg, _ := config.Open(data)
+	app, _ := New("test", data, true, cfg, web.Files(), log.New(io.Discard, "", 0))
+	p := filepath.Join(data, "m.gguf")
+	os.WriteFile(p, (&gguf.Builder{}).Str("general.architecture", "llama").Bytes(), 0o644)
+	app.Lib.Add(library.Model{ID: "local/m", Name: "m", Source: "local", Files: []string{p}})
+	for _, name := range []string{"", "claude-haiku-4-5", "gpt-4o"} {
+		if m, err := app.resolve(name); err != nil || m.ID != "local/m" {
+			t.Fatalf("%q: %v %v", name, m.ID, err)
+		}
+	}
+	if _, err := app.resolve("llama-70b"); err == nil {
+		t.Fatal("unknown names should still fail")
 	}
 }

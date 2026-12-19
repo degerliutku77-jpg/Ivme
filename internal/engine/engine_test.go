@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 )
@@ -100,5 +101,21 @@ func TestExtractAndFindServer(t *testing.T) {
 	// Windows needs special rights for symlinks; Linux builds never run there anyway.
 	if _, err := os.Lstat(filepath.Join(out2, "llama-b1", "libllama.so")); err != nil && runtime.GOOS != "windows" {
 		t.Fatal("symlink missing")
+	}
+}
+
+func TestAssetDigest(t *testing.T) {
+	h := strings.Repeat("ab", 32)
+	if got := (Asset{Digest: "sha256:" + h}).SHA256(); got != h {
+		t.Fatalf("got %q", got)
+	}
+	for _, d := range []string{"", "md5:abc", "sha256:short"} {
+		if got := (Asset{Digest: d}).SHA256(); got != "" {
+			t.Fatalf("%q gave %q", d, got)
+		}
+	}
+	job := (&Engine{dir: t.TempDir()}).InstallJob(Release{Tag: "b1"}, []Asset{{Name: "x.zip", URL: "http://x", Size: 1, Digest: "sha256:" + h}}, "cpu")
+	if job.Tasks[0].SHA256 != h {
+		t.Fatal("install task does not verify the checksum")
 	}
 }

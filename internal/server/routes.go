@@ -509,14 +509,15 @@ func (a *App) resolve(name string) (library.Model, error) {
 			return m, nil
 		}
 	}
-	if cur, st := a.Run.Current(); st == runner.Ready || st == runner.Loading {
-		if name == "" || strings.Contains(strings.ToLower(name), "gpt") || strings.Contains(strings.ToLower(name), "claude") {
-			// Agents often send their own default model name; serve the loaded one.
-			return cur, nil
-		}
+	// Agents often send their own default model name (gpt-..., claude-...):
+	// serve the loaded model, or the one most likely wanted when none is.
+	lower := strings.ToLower(name)
+	alias := name == "" || strings.Contains(lower, "gpt") || strings.Contains(lower, "claude")
+	if cur, st := a.Run.Current(); alias && (st == runner.Ready || st == runner.Loading) {
+		return cur, nil
 	}
 	all := a.Lib.List()
-	if name == "" && len(all) > 0 {
+	if alias && len(all) > 0 {
 		best := all[0]
 		for _, m := range all {
 			if m.Bench != nil && (best.Bench == nil || m.Bench.At.After(best.Bench.At)) {
@@ -525,7 +526,7 @@ func (a *App) resolve(name string) (library.Model, error) {
 		}
 		return best, nil
 	}
-	if name == "" {
+	if len(all) == 0 {
 		return library.Model{}, errors.New("no models installed yet, open Ivme and download one")
 	}
 	return library.Model{}, fmt.Errorf("model %q is not installed (see GET /v1/models)", name)

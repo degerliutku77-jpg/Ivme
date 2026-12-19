@@ -155,3 +155,48 @@ func TestPlansUseCatalogFlags(t *testing.T) {
 		t.Fatalf("plans: %+v", plans)
 	}
 }
+
+// A client that gives up while the model loads must not fail the load for
+// the others, and the load keeps going for the next request.
+func TestCanceledWaiterDoesNotFailOthers(t *testing.T) {
+	eng, data := setup(t)
+	t.Setenv("FAKE_LOAD_MS", "1200")
+	r := New(eng, func() Options { return Options{ContextSize: 4096} })
+	m := model(t, data, "delta")
+	ctx1, cancel1 := context.WithCancel(context.Background())
+	first := make(chan error, 1)
+	go func() { first <- r.Ensure(ctx1, m) }()
+	time.Sleep(200 * time.Millisecond)
+	second := make(chan error, 1)
+	go func() { second <- r.Ensure(context.Background(), m) }()
+	time.Sleep(200 * time.Millisecond)
+	cancel1()
+	if err := <-first; err != context.Canceled {
+		t.Fatalf("first: %v", err)
+	}
+	if err := <-second; err != nil {
+		t.Fatalf("second should still get the model: %v", err)
+	}
+	if st := r.Status(); st.State != Ready || st.Attempt != 1 {
+		t.Fatalf("status: %+v", st)
+	}
+	r.Stop()
+}
+
+func TestStopWhileLoading(t *testing.T) {
+	eng, data := setup(t)
+	t.Setenv("FAKE_LOAD_MS", "1500")
+	r := New(eng, func() Options { return Options{} })
+	m := model(t, data, "epsilon")
+	done := make(chan error, 1)
+	go func() { done <- r.Ensure(context.Background(), m) }()
+	time.Sleep(300 * time.Millisecond)
+	r.Stop()
+	if err := <-done; err == nil {
+		t.Fatal("Ensure should report the stop")
+	}
+	time.Sleep(200 * time.Millisecond)
+	if st := r.Status(); st.State != Stopped {
+		t.Fatalf("status: %+v", st)
+	}
+}
