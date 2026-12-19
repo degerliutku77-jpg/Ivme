@@ -416,10 +416,11 @@ func (a *App) handleEngineInstall(w http.ResponseWriter, r *http.Request) {
 	if req.Backend != "auto" {
 		a.Cfg.Update(func(s *config.Settings) { s.EngineBackend = req.Backend })
 	}
-	if st := a.Run.Status(); st.State != runner.Stopped {
-		a.Run.Stop() // the old binaries are about to be replaced
-	}
 	id, err := a.InstallEngine(r.Context(), req.Backend)
+	if errors.Is(err, errEngineCurrent) {
+		fail(w, 409, err)
+		return
+	}
 	if err != nil {
 		fail(w, 502, err)
 		return

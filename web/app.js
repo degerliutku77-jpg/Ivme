@@ -83,7 +83,7 @@ const I18N = {
     'st.idle': 'Unload when idle', 'st.idle.help': 'Free the graphics card after this long without requests.',
     'st.engine': 'Engine', 'st.engine.ver': 'Installed version', 'st.engine.none': 'Not installed', 'st.engine.backend': 'Backend',
     'st.engine.backend.help': 'Vulkan works with NVIDIA, AMD and Intel. CUDA can be faster on NVIDIA cards. CPU never uses the graphics card.',
-    'st.engine.update': 'Update engine', 'st.engine.install': 'Install engine', 'st.engine.queued': 'Engine download started',
+    'st.engine.update': 'Update engine', 'st.engine.install': 'Install engine', 'st.engine.queued': 'Engine download started', 'st.engine.current': 'The newest engine is already installed.',
     'st.devices': 'Detected devices', 'st.devices.none': 'No graphics devices detected', 'st.rescan': 'Rescan hardware',
     'st.hf': 'Hugging Face', 'st.hf.endpoint': 'Download server', 'st.hf.endpoint.help': 'Change only if you use a mirror.',
     'st.hf.token': 'Access token', 'st.hf.token.help': 'Needed for gated models only. Stored on this computer.', 'st.hf.token.set': 'A token is saved', 'st.hf.token.clear': 'Remove',
@@ -178,7 +178,7 @@ const I18N = {
     'st.idle': 'Boştayken kapat', 'st.idle.help': 'Bu kadar süre istek gelmezse ekran kartı boşaltılır.',
     'st.engine': 'Motor', 'st.engine.ver': 'Kurulu sürüm', 'st.engine.none': 'Kurulu değil', 'st.engine.backend': 'Hızlandırma',
     'st.engine.backend.help': 'Vulkan NVIDIA, AMD ve Intel kartlarda çalışır. NVIDIA kartlarda CUDA daha hızlı olabilir. CPU ekran kartını hiç kullanmaz.',
-    'st.engine.update': 'Motoru güncelle', 'st.engine.install': 'Motoru kur', 'st.engine.queued': 'Motor indirilmeye başladı',
+    'st.engine.update': 'Motoru güncelle', 'st.engine.install': 'Motoru kur', 'st.engine.queued': 'Motor indirilmeye başladı', 'st.engine.current': 'En yeni motor zaten kurulu.',
     'st.devices': 'Bulunan cihazlar', 'st.devices.none': 'Ekran kartı bulunamadı', 'st.rescan': 'Donanımı yeniden tara',
     'st.hf': 'Hugging Face', 'st.hf.endpoint': 'İndirme sunucusu', 'st.hf.endpoint.help': 'Sadece bir ayna sunucu kullanıyorsan değiştir.',
     'st.hf.token': 'Erişim anahtarı', 'st.hf.token.help': 'Sadece izin gerektiren modeller için. Bu bilgisayarda saklanır.', 'st.hf.token.set': 'Bir anahtar kayıtlı', 'st.hf.token.clear': 'Kaldır',
@@ -707,8 +707,9 @@ const Library = {
         h('button', { class: 'btn primary', onclick: () => this.importOllama(fresh.map((m) => m.id)) }, t('lib.ollama.import'))));
     }
 
-    // Queue order: the one downloading now first.
-    const jobs = (st.downloads || []).filter((d) => d.state !== 'done' || Date.now() - new Date(d.created).getTime() < 60000).reverse();
+    // Queue order: the one downloading now first. Finished downloads stay
+    // visible for a minute after they end.
+    const jobs = (st.downloads || []).filter((d) => d.state !== 'done' || Date.now() - new Date(d.ended || d.created).getTime() < 60000).reverse();
     if (jobs.length) {
       root.append(h('h2', { text: t('lib.downloads') }), h('div', { class: 'list' }, jobs.map((j) => this.jobRow(j))));
     }
@@ -815,7 +816,10 @@ async function installEngine(backend) {
   try {
     await api('/ivme/engine/install', { backend: typeof backend === 'string' ? backend : '' });
     toast(t('st.engine.queued'));
-  } catch (e) { fail(e); }
+  } catch (e) {
+    if (e.status === 409) toast(t('st.engine.current'));
+    else fail(e);
+  }
 }
 async function startModel(id) {
   try { await api('/ivme/model/start', { id }); } catch (e) { fail(e.status === 409 ? new Error(t('err.engine')) : e); }

@@ -63,6 +63,7 @@ type Job struct {
 	err     string
 	phase   atomic.Value // string
 	created time.Time
+	ended   time.Time
 	cancel  context.CancelFunc
 	reason  string // why the context was canceled: "pause" or "cancel"
 	speed   speedometer
@@ -82,6 +83,7 @@ type Snapshot struct {
 	ETA     int64             `json:"eta"` // seconds, 0 when unknown
 	Error   string            `json:"error,omitempty"`
 	Created time.Time         `json:"created"`
+	Ended   time.Time         `json:"ended,omitzero"` // when it last stopped running
 }
 
 // Manager runs jobs one at a time so a spinning disk is not thrashed.
@@ -277,7 +279,7 @@ func (m *Manager) Get(id string) (Snapshot, bool) {
 func (m *Manager) snapshot(j *Job) Snapshot {
 	phase, _ := j.phase.Load().(string)
 	s := Snapshot{ID: j.ID, Title: j.Title, Kind: j.Kind, Meta: j.Meta, State: j.state, Phase: phase,
-		Total: j.total, Done: j.done.Load(), Error: j.err, Created: j.created}
+		Total: j.total, Done: j.done.Load(), Error: j.err, Created: j.created, Ended: j.ended}
 	if j.state == Running {
 		s.Speed = j.speed.rate()
 		if s.Speed > 0 && s.Total > s.Done {
@@ -345,6 +347,7 @@ func (m *Manager) worker() {
 		}
 		m.mu.Lock()
 		next.phase.Store("")
+		next.ended = time.Now()
 		switch {
 		case err == nil:
 			next.state = Done
