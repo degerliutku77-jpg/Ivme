@@ -1,0 +1,35 @@
+name: release
+
+# Push a tag such as v0.1.0 to build the programs and attach them to a release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - name: Build
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          flags="-s -w -X main.version=$v"
+          # Windows builds keep their symbols: stripped Go programs trip antivirus heuristics more often.
+          winflags="-H=windowsgui -X main.version=$v"
+          mkdir dist
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$winflags" -o dist/Ivme.exe ./cmd/ivme
+          GOOS=windows GOARCH=arm64 go build -trimpath -ldflags "$winflags" -o dist/Ivme-arm64.exe ./cmd/ivme
+          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$flags" -o dist/ivme-linux-amd64 ./cmd/ivme
+          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$flags" -o dist/ivme-linux-arm64 ./cmd/ivme
+          GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$flags" -o dist/ivme-macos-arm64 ./cmd/ivme
+          cd dist && sha256sum * > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
