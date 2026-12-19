@@ -5,15 +5,15 @@ package server
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"io/fs"
 	"log"
 	"net"
 	"net/http"
-	"os"
+	"net/url"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -82,7 +82,7 @@ func New(version, dataDir string, portable bool, cfg *config.Store, ui fs.FS, lo
 		quit:    make(chan struct{}),
 		plans:   map[string]pullPlan{},
 	}
-	a.DL.DiskFree = func(dir string) uint64 { return hw.Detect(dir).DiskFree }
+	a.DL.DiskFree = hw.DiskFree
 	a.Run = runner.New(a.Eng, func() runner.Options {
 		s := a.Cfg.Get()
 		return runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory}
@@ -298,17 +298,32 @@ func (a *App) guard(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if !local {
+		if r.Method == http.MethodOptions {
+			// CORS preflight: answered here so it never loads a model. It
+			// carries no credentials; the real request is checked below.
+			preflight(w, r)
+			return
+		}
+		// Browsers add Origin to cross-site requests. Without this check any
+		// web page could use the local models (llama-server allows every
+		// origin by default), so other sites need the API key like remote callers.
+		crossSite := r.Header.Get("Origin") != "" && !sameOrigin(r.Header.Get("Origin"), r.Host)
+		if !local || crossSite {
 			s := a.Cfg.Get()
-			if !s.AllowNetwork {
+			if !local && !s.AllowNetwork {
 				apiError(w, http.StatusForbidden, "network access is disabled in Ivme settings")
 				return
 			}
 			if s.APIKey == "" || !keyMatches(r, s.APIKey) {
-				apiError(w, http.StatusUnauthorized, "invalid or missing API key")
+				msg := "invalid or missing API key"
+				if crossSite && s.APIKey == "" {
+					msg = "requests from web pages need an API key; set one in Ivme under Connections"
+				}
+				apiError(w, http.StatusUnauthorized, msg)
 				return
 			}
-		} else if !localHost(r.Host) {
+		}
+		if local && !localHost(r.Host) {
 			apiError(w, http.StatusForbidden, "forbidden host")
 			return
 		}
@@ -316,12 +331,35 @@ func (a *App) guard(next http.Handler) http.Handler {
 	})
 }
 
+// sameOrigin reports whether origin is the address the request was sent to,
+// which is the case for Ivme's own window.
+func sameOrigin(origin, host string) bool {
+	u, err := url.Parse(origin)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && strings.EqualFold(u.Host, host)
+}
+
+func preflight(w http.ResponseWriter, r *http.Request) {
+	if o := r.Header.Get("Origin"); o != "" {
+		w.Header().Set("Access-Control-Allow-Origin", o)
+		w.Header().Set("Vary", "Origin")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		if h := r.Header.Get("Access-Control-Request-Headers"); h != "" {
+			w.Header().Set("Access-Control-Allow-Headers", h)
+		}
+		w.Header().Set("Access-Control-Max-Age", "600")
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func keyMatches(r *http.Request, key string) bool {
-	if k := r.Header.Get("X-Api-Key"); k == key {
+	if k := r.Header.Get("X-Api-Key"); k != "" && subtle.ConstantTimeCompare([]byte(k), []byte(key)) == 1 {
 		return true
 	}
-	auth := r.Header.Get("Authorization")
-	return strings.TrimSpace(strings.TrimPrefix(auth, "Bearer")) == key
+	auth := strings.TrimSpace(r.Header.Get("Authorization"))
+	if len(auth) > 7 && strings.EqualFold(auth[:7], "bearer ") {
+		auth = strings.TrimSpace(auth[7:])
+	}
+	return auth != "" && subtle.ConstantTimeCompare([]byte(auth), []byte(key)) == 1
 }
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
@@ -383,18 +421,3 @@ func (a *App) Addr() string {
 func (a *App) LocalURL() string {
 	return "http://127.0.0.1:" + strconv.Itoa(a.Cfg.Get().Port) + "/"
 }
-
-func dirSize(p string) int64 {
-	var n int64
-	filepath.WalkDir(p, func(_ string, d os.DirEntry, err error) error {
-		if err == nil && !d.IsDir() {
-			if fi, err := d.Info(); err == nil {
-				n += fi.Size()
-			}
-		}
-		return nil
-	})
-	return n
-}
-
-func goos() string { return runtime.GOOS }

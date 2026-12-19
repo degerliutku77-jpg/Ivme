@@ -297,3 +297,12 @@ func fakeProfile(dataDir string) (Profile, bool) {
 	}
 	return p, true
 }
+
+// DiskFree is the free space on the drive holding dir, without the rest of
+// the hardware scan (which runs nvidia-smi and can take seconds).
+func DiskFree(dir string) uint64 {
+	if p, ok := fakeProfile(dir); ok {
+		return p.DiskFree
+	}
+	return diskFree(dir)
+}

@@ -148,3 +148,40 @@ func TestManagerCancelRemovesParts(t *testing.T) {
 		t.Fatal("part file not removed")
 	}
 }
+
+// A server that stops sending in the middle of a file must not hang the
+// download forever: the connection is dropped and the transfer resumed.
+func TestFetchRecoversFromStall(t *testing.T) {
+	old := StallTimeout
+	StallTimeout = 300 * time.Millisecond
+	defer func() { StallTimeout = old }()
+	data := payload(256 << 10)
+	var calls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if calls.Add(1) == 1 {
+			// Send half, then go silent while keeping the connection open.
+			w.Header().Set("Content-Length", "262144")
+			w.WriteHeader(200)
+			w.Write(data[:len(data)/2])
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
+			return
+		}
+		http.ServeContent(w, r, "m", time.Time{}, bytes.NewReader(data))
+	}))
+	defer srv.Close()
+	dest := filepath.Join(t.TempDir(), "m.gguf")
+	task := Task{URL: srv.URL, Dest: dest, Size: int64(len(data)), SHA256: sum(data)}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	err := Fetch(ctx, http.DefaultClient, task, func(int64) {}, nil)
+	if !errors.Is(err, errStalled) {
+		t.Fatalf("first attempt: %v", err)
+	}
+	if err := retry(ctx, 3, func() error { return Fetch(ctx, http.DefaultClient, task, func(int64) {}, nil) }); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(dest); !bytes.Equal(b, data) {
+		t.Fatal("content differs")
+	}
+}

@@ -115,6 +115,11 @@ func (a *App) modelJob(p pullPlan) *download.Job {
 		OnDone: func(j *download.Job) error {
 			info, err := gguf.ReadFile(filepath.Join(dir, p.Files[0]))
 			if err != nil {
+				// Remove the files so that "resume" downloads them again
+				// instead of failing on the same damaged copy.
+				for _, f := range p.Files {
+					os.Remove(filepath.Join(dir, f))
+				}
 				return fmt.Errorf("downloaded file is not a valid model: %w", err)
 			}
 			var size int64

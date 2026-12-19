@@ -8,9 +8,8 @@ import (
 // Builder writes minimal GGUF headers. It is used by tests and by the
 // development tools that create placeholder models.
 type Builder struct {
-	buf bytes.Buffer
-	n   uint64
-	kv  bytes.Buffer
+	n  uint64
+	kv bytes.Buffer
 }
 
 func (b *Builder) key(k string, t uint32) {
