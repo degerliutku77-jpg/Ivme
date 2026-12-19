@@ -252,6 +252,8 @@ func (a *App) ensureEngineQueued(ctx context.Context) {
 	}
 }
 
+var errEngineCurrent = errors.New("the newest engine is already installed")
+
 // InstallEngine queues the download of the newest llama.cpp build.
 func (a *App) InstallEngine(ctx context.Context, backend string) (string, error) {
 	backend = engine.ResolveBackend(backend, runtime.GOOS, runtime.GOARCH)
@@ -265,9 +267,16 @@ func (a *App) InstallEngine(ctx context.Context, backend string) (string, error)
 	if err != nil {
 		return "", err
 	}
+	if cur, ok := a.Eng.Current(); ok && cur.Tag == rel.Tag && cur.Backend == backend {
+		return "", fmt.Errorf("%w: llama.cpp %s (%s)", errEngineCurrent, rel.Tag, backend)
+	}
 	job := a.Eng.InstallJob(rel, assets, backend)
 	install := job.OnDone
 	job.OnDone = func(j *download.Job) error {
+		// Models keep working while the new engine downloads. Stop the
+		// running one only now, right before its files are replaced:
+		// Windows cannot delete or overwrite a program that is running.
+		a.Run.Stop()
 		if err := install(j); err != nil {
 			return err
 		}

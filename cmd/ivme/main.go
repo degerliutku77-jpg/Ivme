@@ -27,7 +27,7 @@ import (
 	"ivme/web"
 )
 
-var version = "0.1.1"
+var version = "dev" // set by the release build (-X main.version=...)
 
 const usage = `Ivme %s - local AI that runs on any PC
 
@@ -86,7 +86,7 @@ func main() {
 		fatal(err)
 	}
 	if *portFlag > 0 {
-		cfg.Update(func(s *config.Settings) { s.Port = *portFlag })
+		cfg.SetSessionPort(*portFlag)
 	}
 	logger := openLog(dataDir, cmd != "")
 	app, err := server.New(version, dataDir, portable, cfg, web.Files(), logger)

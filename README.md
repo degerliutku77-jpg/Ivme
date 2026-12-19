@@ -16,6 +16,13 @@ Get the file for your system from the Releases page:
 | Linux | `ivme-linux-amd64` (run `chmod +x ivme-linux-amd64` once) |
 | macOS, Apple Silicon | `ivme-macos-arm64` |
 
+The programs are not code-signed yet, so the first start shows a warning:
+
+- Windows: SmartScreen says "Windows protected your PC". Click **More info**, then **Run anyway**.
+- macOS: the file is blocked because it was downloaded from the internet. Run `xattr -d com.apple.quarantine ivme-macos-arm64 && chmod +x ivme-macos-arm64` once in Terminal, or allow it under System Settings, Privacy & Security.
+
+Each release has a `SHA256SUMS.txt` to check the download against.
+
 The first model download also fetches the llama.cpp engine: Vulkan on Windows and Linux, Metal on macOS. NVIDIA owners can switch to the CUDA build in Settings.
 
 ## What it does

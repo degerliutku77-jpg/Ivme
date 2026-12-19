@@ -213,6 +213,24 @@ func TestEndToEnd(t *testing.T) {
 		t.Fatalf("bench: %d %s", resp.StatusCode, b)
 	}
 
+	// Asking for the engine that is already installed downloads nothing and
+	// leaves the running model alone.
+	if st := app.Run.Status(); st.State != "ready" {
+		t.Fatalf("model should still be loaded: %s", st.State)
+	}
+	resp, b = c.do("POST", "/ivme/engine/install", map[string]string{}, nil)
+	if resp.StatusCode != 409 {
+		t.Fatalf("reinstall of the same engine: %d %s", resp.StatusCode, b)
+	}
+	if st := app.Run.Status(); st.State != "ready" || app.DL.Busy() {
+		t.Fatalf("reinstall stopped the model or queued a download: %s", st.State)
+	}
+	for _, s := range app.DL.List() {
+		if s.State == download.Done && s.Ended.IsZero() {
+			t.Fatalf("finished job %s has no end time", s.Title)
+		}
+	}
+
 	// Unknown models get an OpenAI style error.
 	resp, b = c.do("POST", "/v1/chat/completions", map[string]any{"model": "nope", "messages": []any{}}, nil)
 	if resp.StatusCode != 404 || !strings.Contains(string(b), "not installed") {

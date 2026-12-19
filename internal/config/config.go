@@ -45,6 +45,7 @@ func Defaults() Settings {
 type Store struct {
 	mu     sync.RWMutex
 	saveMu sync.Mutex // one writer of config.json.tmp at a time
+	port   int        // --port: used for this run only, never saved
 	path   string
 	s      Settings
 }
@@ -90,7 +91,23 @@ func (st *Store) normalize() {
 func (st *Store) Get() Settings {
 	st.mu.RLock()
 	defer st.mu.RUnlock()
-	return st.s
+	return st.view()
+}
+
+// SetSessionPort uses port until the program exits without changing the
+// saved setting, so "ivme serve --port N" once does not move the app for good.
+func (st *Store) SetSessionPort(port int) {
+	st.mu.Lock()
+	st.port = port
+	st.mu.Unlock()
+}
+
+func (st *Store) view() Settings {
+	s := st.s
+	if st.port > 0 && st.port <= 65535 {
+		s.Port = st.port
+	}
+	return s
 }
 
 // Update applies fn to the settings and writes them to disk.
@@ -98,7 +115,7 @@ func (st *Store) Update(fn func(*Settings)) (Settings, error) {
 	st.mu.Lock()
 	fn(&st.s)
 	st.normalize()
-	s := st.s
+	s := st.view()
 	st.mu.Unlock()
 	return s, st.save()
 }
