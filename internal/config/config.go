@@ -28,6 +28,25 @@ type Settings struct {
 	ExtraModelDirs []string `json:"extraModelDirs"` // Ollama folders found or added by the user
 	ModelsDir      string   `json:"modelsDir"`      // where new models are downloaded, "" = <data>/models
 	PastModelsDirs []string `json:"pastModelsDirs"` // earlier choices, still listed in the library
+
+	// Cloud providers the user connected, by provider id. The keys stay
+	// on this computer and are never sent to the UI.
+	Cloud map[string]CloudAccount `json:"cloud,omitempty"`
+}
+
+// CloudAccount is the user's account at one cloud AI provider.
+type CloudAccount struct {
+	Key     string       `json:"key,omitempty"`
+	BaseURL string       `json:"baseUrl,omitempty"` // only for the "custom" provider
+	Models  []CloudModel `json:"models,omitempty"`  // the ones shown in the chat
+}
+
+// CloudModel is a cloud model picked for the chat.
+type CloudModel struct {
+	ID     string `json:"id"`
+	Name   string `json:"name,omitempty"`
+	Vision bool   `json:"vision,omitempty"` // accepts images
+	PDF    bool   `json:"pdf,omitempty"`    // accepts PDF files
 }
 
 // Defaults returns the settings used on first start.
@@ -132,7 +151,8 @@ func (st *Store) save() error {
 		return err
 	}
 	tmp := st.path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+	// Only this user: it holds API keys.
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
 		return err
 	}
 	return os.Rename(tmp, st.path)

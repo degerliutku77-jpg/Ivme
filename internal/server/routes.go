@@ -64,6 +64,14 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /ivme/drives", a.handleDrives)
 	mux.HandleFunc("POST /ivme/storage", a.handleStorage)
 	mux.HandleFunc("POST /ivme/models/move", a.handleMoveModels)
+	mux.HandleFunc("GET /ivme/cloud", a.handleCloud)
+	mux.HandleFunc("POST /ivme/cloud", a.handleCloudSave)
+	mux.HandleFunc("GET /ivme/cloud/models", a.handleCloudModels)
+	mux.HandleFunc("POST /ivme/cloud/chat", a.handleCloudChat)
+	mux.HandleFunc("GET /ivme/chats", a.handleChats)
+	mux.HandleFunc("GET /ivme/chats/{id}", a.handleChatGet)
+	mux.HandleFunc("PUT /ivme/chats/{id}", a.handleChatPut)
+	mux.HandleFunc("DELETE /ivme/chats/{id}", a.handleChatDelete)
 	mux.HandleFunc("POST /ivme/open", a.handleOpen)
 	mux.HandleFunc("GET /ivme/logs", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"engine": a.Run.Logs(400), "app": tailFile(filepath.Join(a.DataDir, "logs", "ivme.log"), 200)})
@@ -146,6 +154,7 @@ type StateView struct {
 	LAN       []string            `json:"lan,omitempty"`
 	Used      int64               `json:"used"`
 	Storage   StorageView         `json:"storage"`
+	Cloud     []CloudModelView    `json:"cloud"` // cloud models picked for the chat
 }
 
 // State builds the UI state.
@@ -160,8 +169,10 @@ func (a *App) State() StateView {
 		Library:   []ModelView{},
 		APIBase:   fmt.Sprintf("http://127.0.0.1:%d/v1", s.Port),
 		Storage:   a.storageView(),
+		Cloud:     a.cloudModels(),
 	}
 	st.Settings.Settings.HFToken = ""
+	st.Settings.Settings.Cloud = nil // keys stay on the server
 	in, ok := a.Eng.Current()
 	st.Engine = EngineView{Installed: ok, Tag: in.Tag, Backend: in.Backend, Backends: engine.Backends(runtime.GOOS, runtime.GOARCH), Dir: a.Eng.Dir()}
 	if !ok {
@@ -476,6 +487,7 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.HFToken = ""
+	s.Cloud = nil
 	writeJSON(w, 200, s)
 }
 

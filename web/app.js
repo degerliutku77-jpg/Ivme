@@ -96,6 +96,27 @@ const I18N = {
     'st.loc.move.sub': 'They are copied here, then deleted from the old place. Downloads wait until it is done.', 'st.loc.moving': 'Moving models…',
     'st.loc.fat': 'FAT32 · max 4 GB per file', 'st.loc.move.started': 'Moving models. You can follow it in the Library.', 'job.move': 'Moving {n} models to {to}', 'job.moved': '{n} models moved to {to}',
     'lib.engine.failed': 'The engine could not be installed', 'chat.st.noengine': 'Engine not installed', 'chat.st.engine': 'Installing engine {p}%',
+    'chat.nomodels.sub2': 'Download a model to this computer, or connect a cloud model for the big ones.', 'chat.addCloud': 'Add a cloud model',
+    'chat.group.local': 'On this computer', 'chat.group.cloud': 'Cloud · {p}', 'chat.history': 'Chats', 'chat.history.empty': 'No saved chats yet.',
+    'chat.untitled': 'New chat', 'common.delete': 'Delete', 'chat.attach': 'Attach files', 'chat.att.text': 'text and code files', 'chat.att.images': 'images',
+    'chat.att.noimage': '{name} cannot see images. Pick a model marked 🖼 in the list.', 'chat.att.nopdf': '{name} cannot read PDF files. Pick a model marked 📄 (Claude and Gemini can).', 'cloud.name.custom': 'OpenAI-compatible server',
+    'chat.att.big': '{name} is too large to attach.', 'chat.att.unsupported': '{name}: this file type is not supported. Text, code, images and PDF work.',
+    'chat.att.file': 'File', 'chat.cloud.privacy': 'messages are sent to {p}', 'chat.st.cloud': 'Cloud', 'chat.empty.cloud': 'Runs on {p} servers, nothing to load.',
+    'chat.regenerate': 'Answer again',
+    'cloud.title': 'Cloud models', 'cloud.intro': 'Too big for this computer? Run it in the cloud.',
+    'cloud.intro.sub': 'Cloud models run on the provider\'s servers, so they need internet and your messages go to that company. You use your own API key: some have a free tier, the others charge for what you use.',
+    'cloud.desc.anthropic': 'Claude models. Strong at writing, code and reading PDFs and images. Paid by use.',
+    'cloud.desc.gemini': 'Google\'s Gemini models. Generous free tier with a Google account.',
+    'cloud.desc.openai': 'GPT models from OpenAI. Paid by use.',
+    'cloud.desc.openrouter': 'Hundreds of models from many companies with one key, several of them free.',
+    'cloud.desc.groq': 'Open models (Llama, Qwen, gpt-oss) answered very fast. Free tier.',
+    'cloud.desc.huggingface': 'Open models on Hugging Face servers. Uses your Hugging Face token; small free monthly credit.',
+    'cloud.desc.custom': 'Any OpenAI-compatible server, for example Ivme or LM Studio on another computer in your home.',
+    'cloud.connected': 'Connected', 'cloud.free': 'Free tier', 'cloud.usesHf': 'Uses the Hugging Face token below', 'cloud.models.n': '{n} models in the chat',
+    'cloud.models.none': 'No models picked yet', 'cloud.models.choose': 'Choose models', 'cloud.forget': 'Disconnect', 'cloud.key': 'API key', 'cloud.key.optional': 'API key (if needed)',
+    'cloud.connect': 'Connect', 'cloud.checking': 'Checking', 'cloud.ok': 'Connected to {p}', 'cloud.getkey': 'Get a key',
+    'cloud.pick.title': '{p} models', 'cloud.pick.sub': 'The ticked models appear in the chat.', 'cloud.pick.search': 'Search models',
+    'cloud.pick.count': '{n} selected', 'cloud.cap.vision': 'Images', 'cloud.pick.none': 'No matching models.', 'cloud.pick.done': '{n} models added to the chat',
     'chat.engine.missing': 'The engine (llama.cpp) is needed to run models.', 'chat.failed': 'The model could not start.',
     'lib.loc.missing': 'The disk for new models is not connected', 'lib.loc.missing.sub': 'Connect it, or choose another place in Settings.',
     'st.storage': 'Storage', 'st.data': 'Data folder', 'st.data.portable': 'Portable mode: everything is stored next to the program, so you can carry it on a drive.',
@@ -202,6 +223,27 @@ const I18N = {
     'st.loc.move.sub': 'Önce buraya kopyalanır, sonra eski yerden silinir. Bu sırada indirmeler bekler.', 'st.loc.moving': 'Modeller taşınıyor…',
     'st.loc.fat': 'FAT32 · dosya başına en fazla 4 GB', 'st.loc.move.started': 'Modeller taşınıyor. Kütüphane sayfasından takip edebilirsin.', 'job.move': '{n} model {to} konumuna taşınıyor', 'job.moved': '{n} model {to} konumuna taşındı',
     'lib.engine.failed': 'Motor kurulamadı', 'chat.st.noengine': 'Motor kurulu değil', 'chat.st.engine': 'Motor kuruluyor %{p}',
+    'chat.nomodels.sub2': 'Bu bilgisayara bir model indir ya da büyük modeller için bir bulut modeli bağla.', 'chat.addCloud': 'Bulut modeli ekle',
+    'chat.group.local': 'Bu bilgisayarda', 'chat.group.cloud': 'Bulut · {p}', 'chat.history': 'Sohbetler', 'chat.history.empty': 'Henüz kayıtlı sohbet yok.',
+    'chat.untitled': 'Yeni sohbet', 'common.delete': 'Sil', 'chat.attach': 'Dosya ekle', 'chat.att.text': 'metin ve kod dosyaları', 'chat.att.images': 'resimler',
+    'chat.att.noimage': '{name} resim göremiyor. Listede 🖼 işaretli bir model seç.', 'chat.att.nopdf': '{name} PDF okuyamıyor. 📄 işaretli bir model seç (Claude ve Gemini okuyabilir).', 'cloud.name.custom': 'OpenAI uyumlu sunucu',
+    'chat.att.big': '{name} eklemek için çok büyük.', 'chat.att.unsupported': '{name}: bu dosya türü desteklenmiyor. Metin, kod, resim ve PDF olur.',
+    'chat.att.file': 'Dosya', 'chat.cloud.privacy': 'mesajlar buluta gider: {p}', 'chat.st.cloud': 'Bulut', 'chat.empty.cloud': 'Bulutta çalışır ({p}), yüklemeye gerek yok.',
+    'chat.regenerate': 'Yeniden cevapla',
+    'cloud.title': 'Bulut modelleri', 'cloud.intro': 'Bilgisayarına sığmıyor mu? Bulutta çalıştır.',
+    'cloud.intro.sub': 'Bulut modelleri şirketin sunucularında çalışır: internet gerekir ve mesajların o şirkete gider. Kendi API anahtarını kullanırsın; bazılarının ücretsiz kotası var, diğerleri kullandıkça ücret alır.',
+    'cloud.desc.anthropic': 'Claude modelleri. Yazı, kod, PDF ve resim okumada çok güçlü. Kullandıkça ücretli.',
+    'cloud.desc.gemini': 'Google\'ın Gemini modelleri. Google hesabıyla cömert ücretsiz kota.',
+    'cloud.desc.openai': 'OpenAI\'ın GPT modelleri. Kullandıkça ücretli.',
+    'cloud.desc.openrouter': 'Tek anahtarla birçok şirketin yüzlerce modeli, bir kısmı ücretsiz.',
+    'cloud.desc.groq': 'Açık modeller (Llama, Qwen, gpt-oss) çok hızlı cevaplar. Ücretsiz kota var.',
+    'cloud.desc.huggingface': 'Hugging Face sunucularındaki açık modeller. Hugging Face anahtarını kullanır; aylık küçük ücretsiz kredi.',
+    'cloud.desc.custom': 'OpenAI uyumlu herhangi bir sunucu, mesela evdeki başka bir bilgisayarda çalışan Ivme ya da LM Studio.',
+    'cloud.connected': 'Bağlı', 'cloud.free': 'Ücretsiz kota', 'cloud.usesHf': 'Aşağıdaki Hugging Face anahtarı kullanılıyor', 'cloud.models.n': 'Sohbette {n} model',
+    'cloud.models.none': 'Henüz model seçilmedi', 'cloud.models.choose': 'Model seç', 'cloud.forget': 'Bağlantıyı kaldır', 'cloud.key': 'API anahtarı', 'cloud.key.optional': 'API anahtarı (gerekirse)',
+    'cloud.connect': 'Bağlan', 'cloud.checking': 'Kontrol ediliyor', 'cloud.ok': '{p} bağlandı', 'cloud.getkey': 'Anahtar al',
+    'cloud.pick.title': '{p} modelleri', 'cloud.pick.sub': 'İşaretlediğin modeller sohbette görünür.', 'cloud.pick.search': 'Model ara',
+    'cloud.pick.count': '{n} seçili', 'cloud.cap.vision': 'Resim', 'cloud.pick.none': 'Eşleşen model yok.', 'cloud.pick.done': 'Sohbete {n} model eklendi',
     'chat.engine.missing': 'Modelleri çalıştırmak için motor (llama.cpp) gerekiyor.', 'chat.failed': 'Model başlatılamadı.',
     'lib.loc.missing': 'Yeni modellerin kaydedileceği disk bağlı değil', 'lib.loc.missing.sub': 'Diski tak ya da Ayarlar\'dan başka bir yer seç.',
     'st.storage': 'Depolama', 'st.data': 'Veri klasörü', 'st.data.portable': 'Taşınabilir mod: her şey programın yanında durur, harici diskte taşıyabilirsin.',
@@ -260,6 +302,11 @@ const ICONS = {
   folder: 'M3 7h6l2 2h10v10H3z',
   plus: 'M12 5v14M5 12h14',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  clip: 'M16 7v8a4 4 0 0 1-8 0V6a2.5 2.5 0 0 1 5 0v9a1 1 0 0 1-2 0V7',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  cloud: 'M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z',
+  file: 'M6 3h8l4 4v14H6zM14 3v4h4',
+  list: 'M4 6h16M4 12h16M4 18h10',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -442,7 +489,8 @@ const S = {
   pageName: '',
   ollama: null,
   benching: {},
-  chat: { model: '', messages: [], system: '', ctrl: null, busy: false },
+  chat: { id: '', model: '', messages: [], system: '', ctrl: null, busy: false, attach: [], list: [] },
+  scrollTo: '',
 };
 
 function libSig(st) {
@@ -981,50 +1029,142 @@ function markdown(src) {
   return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[+i]);
 }
 
+// Chat models are keys: "L:<id>" for a model on this computer,
+// "C:<provider>|<model>" for a cloud model.
+function chatModels() {
+  const st = S.state;
+  const out = [];
+  for (const m of (st.library || []).filter((x) => !x.missing)) {
+    out.push({ key: 'L:' + m.id, local: true, id: m.id, name: m.name + (m.quant ? ' · ' + m.quant : ''), short: m.name, vision: !!m.mmproj, pdf: false });
+  }
+  for (const c of st.cloud || []) {
+    out.push({ key: 'C:' + c.provider + '|' + c.id, local: false, provider: c.provider, providerName: pname(c.provider, c.providerName), id: c.id, name: c.name || c.id, short: c.name || c.id, vision: !!c.vision, pdf: !!c.pdf });
+  }
+  return out;
+}
+
+const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|html?|css|scss|js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|swift|c|cc|cpp|h|hpp|cs|rb|php|pl|lua|r|m|sql|sh|bash|zsh|ps1|bat|cmd|yaml|yml|toml|ini|cfg|conf|env|log|tex|srt|vtt|gradle|dockerfile|makefile)$/i;
+
+function readFile(f, how) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error || new Error('read failed'));
+    if (how === 'text') r.readAsText(f); else r.readAsDataURL(f);
+  });
+}
+
+// Big photos are shrunk: models see about 1500 px anyway, and the request stays small.
+async function shrinkImage(dataUrl, type) {
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('bad image')); img.src = dataUrl; });
+  const max = 1600;
+  const keep = /^image\/(png|jpeg|gif|webp)$/.test(type);
+  if (keep && img.width <= max && img.height <= max && dataUrl.length < 4e6) return dataUrl;
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL(type === 'image/png' ? 'image/png' : 'image/jpeg', 0.9);
+}
+
 const Chat = {
   render(root) {
     this.root = root;
     const st = S.state;
-    const lib = (st.library || []).filter((m) => !m.missing);
     try { S.chat.system = localStorage.getItem('ivme.system') || S.chat.system; } catch (_) { /* storage unavailable */ }
-    if (!S.chat.model || !lib.find((m) => m.id === S.chat.model)) {
-      S.chat.model = (lib.find((m) => m.id === st.runner.modelId) || lib[0] || {}).id || '';
+    const models = chatModels();
+    this.sig = this.modelSig();
+    if (!S.chat.model || !models.find((m) => m.key === S.chat.model)) {
+      const running = models.find((m) => m.local && m.id === st.runner.modelId);
+      S.chat.model = (running || models[0] || {}).key || '';
     }
     root.replaceChildren();
-    if (!lib.length) {
-      root.append(h('div', { class: 'chat-empty' }, h('div', { class: 'big', text: t('chat.nomodels') }), h('div', { text: t('chat.nomodels.sub') }),
-        h('div', { style: { marginTop: '16px' } }, h('button', { class: 'btn primary', onclick: () => go('discover') }, t('chat.goDiscover')))));
-      this.sig = 'empty';
+    if (!models.length) {
+      root.append(h('div', { class: 'chat-empty' }, h('div', { class: 'big', text: t('chat.nomodels') }), h('div', { text: t('chat.nomodels.sub2') }),
+        h('div', { style: { marginTop: '16px', display: 'flex', gap: '8px', justifyContent: 'center' } },
+          h('button', { class: 'btn primary', onclick: () => go('discover') }, t('chat.goDiscover')),
+          h('button', { class: 'btn', onclick: () => goCloud() }, icon('cloud'), t('chat.addCloud')))));
       return;
     }
-    this.sig = JSON.stringify(lib.map((m) => m.id));
-    this.select = select(lib.map((m) => [m.id, m.name + (m.quant ? ' · ' + m.quant : '')]), S.chat.model, (v) => {
-      S.chat.model = v;
+
+    // History on the left.
+    this.list = h('div', { class: 'chat-list' });
+    const narrow = () => matchMedia('(max-width: 860px)').matches;
+    const side = h('aside', { class: 'chat-side' + (S.chat.sideOpen === false || (narrow() && S.chat.sideOpen !== true) ? ' closed' : '') },
+      h('button', { class: 'btn sm primary new-chat', onclick: () => this.newChat() }, icon('plus'), t('chat.new')), this.list);
+    this.side = side;
+
+    // Model picker with groups: this computer, then each cloud provider.
+    this.select = h('select', { class: 'input' });
+    const groups = {};
+    for (const m of models) {
+      const g = m.local ? t('chat.group.local') : t('chat.group.cloud', { p: m.providerName });
+      if (!groups[g]) { groups[g] = h('optgroup', { label: g }); this.select.append(groups[g]); }
+      const o = h('option', { value: m.key, text: m.name + (m.vision ? '  🖼' : '') + (m.pdf ? ' 📄' : '') });
+      if (m.key === S.chat.model) o.selected = true;
+      groups[g].append(o);
+    }
+    this.select.append(h('option', { value: '__cloud', text: '＋ ' + t('chat.addCloud') + '…' }));
+    this.select.addEventListener('change', () => {
+      if (this.select.value === '__cloud') { this.select.value = S.chat.model; goCloud(); return; }
+      S.chat.model = this.select.value;
       this.updateStatus();
-      if (st.engine.installed) startModel(v);
+      this.drawAttach();
+      const m = this.current();
+      if (m && m.local && S.state.engine.installed) startModel(m.id);
     });
     this.status = h('span', { class: 'badge' });
     const sys = h('button', { class: 'btn ghost sm', onclick: () => this.editSystem() }, t('chat.system'));
-    root.append(h('div', { class: 'chat-top' }, this.select, this.status, h('span', { class: 'spacer' }), sys,
-      h('button', { class: 'btn sm', onclick: () => { if (S.chat.ctrl) S.chat.ctrl.abort(); S.chat.messages = []; this.drawMessages(); } }, t('chat.new'))));
-    this.note = h('div', { class: 'banner', hidden: true, style: { margin: '0 0 8px' } });
+    const toggleSide = h('button', { class: 'btn ghost sm icon', title: t('chat.history'), onclick: () => {
+      S.chat.sideOpen = side.classList.contains('closed');
+      side.classList.toggle('closed', !S.chat.sideOpen);
+    } }, icon('list'));
+    this.closeSide = () => { if (narrow()) { S.chat.sideOpen = false; side.classList.add('closed'); } };
+    const top = h('div', { class: 'chat-top' }, toggleSide, this.select, this.status, h('span', { class: 'spacer' }), sys);
+
+    this.note = h('div', { class: 'banner', hidden: true, style: { margin: '8px 24px 0' } });
     this.noteSig = null;
     this.engineWas = st.engine.installed;
-    root.append(this.note);
     this.msgs = h('div', { class: 'chat-msgs' });
     this.scroll = h('div', { class: 'chat-scroll' }, this.msgs);
+
+    // Composer: attachments, text, send.
     this.input = h('textarea', { class: 'input', rows: '1' });
     this.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); }
     });
     this.input.addEventListener('input', () => this.grow());
-    this.btn = h('button', { class: 'btn primary', style: { height: '42px' }, onclick: () => (S.chat.busy ? S.chat.ctrl && S.chat.ctrl.abort() : this.send()) }, t('chat.send'));
-    root.append(this.scroll, h('div', { class: 'chat-input' }, h('div', { class: 'composer' }, this.input, this.btn), h('div', { class: 'chat-hint', text: t('chat.hint') })));
+    this.input.addEventListener('paste', (e) => {
+      const files = [...(e.clipboardData && e.clipboardData.files || [])];
+      if (files.length) { e.preventDefault(); this.addFiles(files); }
+    });
+    this.fileInput = h('input', { type: 'file', multiple: true, hidden: true });
+    this.fileInput.addEventListener('change', () => { this.addFiles([...this.fileInput.files]); this.fileInput.value = ''; });
+    this.clip = h('button', { class: 'btn ghost icon attach', title: t('chat.attach'), onclick: () => this.fileInput.click() }, icon('clip'));
+    this.btn = h('button', { class: 'btn primary', style: { height: '42px' }, onclick: () => (S.chat.busy ? S.chat.ctrl && S.chat.ctrl.abort() : this.send()) }, S.chat.busy ? t('chat.stop') : t('chat.send'));
+    this.attachRow = h('div', { class: 'attach-row' });
+    this.hint = h('div', { class: 'chat-hint' });
+    const main = h('div', { class: 'chat-main' }, top, this.note, this.scroll,
+      h('div', { class: 'chat-input' }, this.attachRow, h('div', { class: 'composer' }, this.clip, this.fileInput, this.input, this.btn), this.hint));
+
+    // Drop files anywhere on the chat.
+    main.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); main.classList.add('drop'); } });
+    main.addEventListener('dragleave', (e) => { if (e.target === main || !main.contains(e.relatedTarget)) main.classList.remove('drop'); });
+    main.addEventListener('drop', (e) => { e.preventDefault(); main.classList.remove('drop'); this.addFiles([...e.dataTransfer.files]); });
+
+    root.append(h('div', { class: 'chat-wrap' }, side, main));
     this.drawMessages();
+    this.drawAttach();
     this.updateStatus();
+    this.loadList();
     setTimeout(() => this.input.focus(), 30);
-    if (st.engine.installed && st.runner.modelId !== S.chat.model && st.runner.state !== 'loading') startModel(S.chat.model);
+    const m = this.current();
+    if (m && m.local && st.engine.installed && st.runner.modelId !== m.id && st.runner.state !== 'loading') startModel(m.id);
   },
+  modelSig() { return JSON.stringify(chatModels().map((m) => m.key)); },
+  current() { return chatModels().find((m) => m.key === S.chat.model); },
   grow() { this.input.style.height = 'auto'; this.input.style.height = Math.min(220, this.input.scrollHeight + 2) + 'px'; },
   editSystem() {
     openDialog((d) => {
@@ -1039,33 +1179,141 @@ const Chat = {
           } }, t('common.save'))));
     });
   },
-  modelName() {
-    const m = (S.state.library || []).find((x) => x.id === S.chat.model);
-    return m ? m.name : '';
+
+  /* History */
+  async loadList() {
+    try { const res = await api('/ivme/chats'); S.chat.list = res.chats || []; } catch (_) { S.chat.list = S.chat.list || []; }
+    this.drawList();
   },
+  drawList() {
+    if (!this.list) return;
+    this.list.replaceChildren();
+    const list = S.chat.list || [];
+    if (!list.length) { this.list.append(h('div', { class: 'small faint', style: { padding: '8px 10px' }, text: t('chat.history.empty') })); return; }
+    for (const c of list) {
+      const del = h('button', { class: 'btn sm ghost icon', title: t('common.delete'), onclick: async (e) => {
+        e.stopPropagation();
+        try { await api('/ivme/chats/' + c.id, undefined, 'DELETE'); } catch (err) { fail(err); return; }
+        if (S.chat.id === c.id) this.newChat(true);
+        this.loadList();
+      } }, icon('trash'));
+      this.list.append(h('div', { class: 'chat-item' + (c.id === S.chat.id ? ' on' : ''), title: c.title, onclick: () => this.open(c.id) },
+        h('div', { class: 'grow' }, h('div', { class: 'title', text: c.title || t('chat.untitled') }), h('div', { class: 'when', text: fmtWhen(c.updated) })), del));
+    }
+  },
+  newChat(keepModel) {
+    if (S.chat.busy && S.chat.ctrl) S.chat.ctrl.abort();
+    S.chat.id = '';
+    S.chat.messages = [];
+    S.chat.attach = [];
+    if (!keepModel) { /* the picked model stays: people usually keep talking to the same one */ }
+    this.drawMessages();
+    this.drawAttach();
+    this.drawList();
+    if (this.closeSide) this.closeSide();
+    if (this.input) this.input.focus();
+  },
+  async open(id) {
+    if (S.chat.busy) return;
+    try {
+      const c = await api('/ivme/chats/' + id);
+      S.chat.id = c.id;
+      S.chat.messages = (c.messages || []).map((m) => Object.assign({}, m, { streaming: false }));
+      S.chat.attach = [];
+      if (c.model && chatModels().find((m) => m.key === c.model)) { S.chat.model = c.model; if (this.select) this.select.value = c.model; }
+      if (c.system !== undefined) S.chat.system = c.system;
+      this.drawMessages();
+      this.drawAttach();
+      this.drawList();
+      this.updateStatus();
+      if (this.closeSide) this.closeSide();
+    } catch (e) { fail(e); }
+  },
+  async save() {
+    const msgs = S.chat.messages.filter((m) => !m.streaming);
+    if (!msgs.length) return;
+    if (!S.chat.id) S.chat.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const first = msgs.find((m) => m.role === 'user');
+    const title = first ? (first.content || (first.attachments || []).map((a) => a.name).join(', ')).replace(/\s+/g, ' ').slice(0, 70) : '';
+    const m = this.current();
+    try {
+      await api('/ivme/chats/' + S.chat.id, { title, model: S.chat.model, provider: m && !m.local ? m.provider : '', system: S.chat.system || '',
+        messages: msgs.map((x) => ({ role: x.role, content: x.content, reasoning: x.reasoning || undefined, attachments: x.attachments, stats: x.stats, error: x.error, model: x.model })) }, 'PUT');
+      this.loadList();
+    } catch (_) { /* keep chatting even if saving failed */ }
+  },
+
+  /* Attachments */
+  async addFiles(files) {
+    const m = this.current();
+    for (const f of files) {
+      try {
+        if (f.type.startsWith('image/')) {
+          if (m && !m.vision) { toast(t('chat.att.noimage', { name: m.short }), true); continue; }
+          const url = await shrinkImage(await readFile(f), f.type);
+          S.chat.attach.push({ kind: 'image', name: f.name || 'image.png', url });
+        } else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+          if (m && !m.pdf) { toast(t('chat.att.nopdf', { name: m.short }), true); continue; }
+          if (f.size > 30e6) { toast(t('chat.att.big', { name: f.name }), true); continue; }
+          S.chat.attach.push({ kind: 'pdf', name: f.name, url: await readFile(f) });
+        } else if (f.type.startsWith('text/') || TEXT_EXT.test(f.name) || /^(application\/(json|xml|javascript|x-yaml|x-sh|sql))/.test(f.type)) {
+          if (f.size > 512e3) { toast(t('chat.att.big', { name: f.name }), true); continue; }
+          S.chat.attach.push({ kind: 'text', name: f.name, text: await readFile(f, 'text') });
+        } else {
+          toast(t('chat.att.unsupported', { name: f.name }), true);
+        }
+      } catch (e) { fail(e); }
+    }
+    this.drawAttach();
+  },
+  drawAttach() {
+    if (!this.attachRow) return;
+    const m = this.current();
+    this.attachRow.replaceChildren(...(S.chat.attach || []).map((a, i) => h('div', { class: 'att' },
+      a.kind === 'image' ? h('img', { src: a.url, alt: a.name }) : h('span', { class: 'att-ico' }, icon('file')),
+      h('span', { class: 'att-name', text: a.name }),
+      h('button', { class: 'btn sm ghost icon', title: t('common.remove'), onclick: () => { S.chat.attach.splice(i, 1); this.drawAttach(); } }, icon('x')))));
+    this.attachRow.hidden = !(S.chat.attach || []).length;
+    if (this.clip) {
+      const can = [t('chat.att.text')];
+      if (m && m.vision) can.push(t('chat.att.images'));
+      if (m && m.pdf) can.push('PDF');
+      this.clip.title = t('chat.attach') + ' (' + can.join(', ') + ')';
+    }
+    if (this.hint) {
+      this.hint.replaceChildren(t('chat.hint'));
+      if (m && !m.local) this.hint.append(' · ', h('span', { class: 'cloud-note' }, icon('cloud'), t('chat.cloud.privacy', { p: m.providerName })));
+    }
+  },
+
+  /* Status */
+  modelName() { const m = this.current(); return m ? m.short : ''; },
   updateStatus() {
     if (!this.status) return;
     const st = S.state;
     const r = st.runner;
+    const m = this.current();
     let cls = '', txt = t('chat.st.stopped');
     let note = null;
-    const ej = (st.downloads || []).find((d) => d.kind === 'engine' && (d.state === 'running' || d.state === 'queued'));
-    if (!st.engine.installed) {
+    if (m && !m.local) {
+      cls = 'good'; txt = t('chat.st.cloud');
+    } else if (!st.engine.installed) {
+      const ej = (st.downloads || []).find((d) => d.kind === 'engine' && (d.state === 'running' || d.state === 'queued'));
       if (ej) { cls = 'run'; txt = t('chat.st.engine', { p: ej.total ? Math.floor(ej.done * 100 / ej.total) : 0 }); }
       else {
         cls = 'err'; txt = t('chat.st.noengine');
         note = ['err', st.engine.error || t('chat.engine.missing'), st.engine.error ? t('common.retry') : t('lib.engine.install'), () => installEngine()];
       }
-    } else if (r.modelId === S.chat.model) {
+    } else if (m && r.modelId === m.id) {
       if (r.state === 'ready') { cls = 'fast'; txt = t('chat.st.ready'); }
       else if (r.state === 'loading') { cls = 'run'; txt = t('lib.loading', { s: Math.max(0, Math.round((Date.now() - new Date(r.since).getTime()) / 1000)) }); }
       else if (r.state === 'failed') {
         cls = 'err'; txt = t('chat.st.failed');
-        note = ['err', t('chat.failed') + ' ' + (explain(r.error) || r.error || ''), t('common.retry'), () => startModel(S.chat.model)];
+        note = ['err', t('chat.failed') + ' ' + (explain(r.error) || r.error || ''), t('common.retry'), () => startModel(m.id)];
       }
     }
     this.status.className = 'badge ' + cls;
-    this.status.title = r.modelId === S.chat.model && r.error ? r.error : '';
+    this.status.title = m && m.local && r.modelId === m.id && r.error ? r.error : '';
     this.status.textContent = txt;
     const noteSig = note ? note[0] + note[1] : '';
     if (this.note && noteSig !== this.noteSig) {
@@ -1080,26 +1328,40 @@ const Chat = {
       }
     }
     // The engine finished installing while this page was open: load the model.
-    if (st.engine.installed && this.engineWas === false && r.state !== 'loading' && r.modelId !== S.chat.model && S.chat.model) startModel(S.chat.model);
+    if (m && m.local && st.engine.installed && this.engineWas === false && r.state !== 'loading' && r.modelId !== m.id) startModel(m.id);
     this.engineWas = st.engine.installed;
     if (this.input) this.input.placeholder = t('chat.placeholder', { name: this.modelName() });
   },
+
+  /* Messages */
   drawMessages() {
     this.msgs.replaceChildren();
     if (!S.chat.messages.length) {
-      this.msgs.append(h('div', { class: 'chat-empty' }, h('div', { class: 'big', text: t('chat.empty') }), h('div', { text: t('chat.empty.sub') })));
+      const m = this.current();
+      this.msgs.append(h('div', { class: 'chat-empty' }, h('div', { class: 'big', text: t('chat.empty') }),
+        h('div', { text: m && !m.local ? t('chat.empty.cloud', { p: m.providerName }) : t('chat.empty.sub') })));
       return;
     }
-    for (const m of S.chat.messages) this.msgs.append(this.msgEl(m));
+    S.chat.messages.forEach((m, i) => this.msgs.append(this.msgEl(m, i)));
     this.toBottom();
   },
-  msgEl(m) {
-    if (m.role === 'user') return h('div', { class: 'msg user', text: m.content });
+  msgEl(m, i) {
+    if (m.role === 'user') {
+      const el = h('div', { class: 'msg user' });
+      const att = m.attachments || [];
+      if (att.length) {
+        el.append(h('div', { class: 'msg-att' }, att.map((a) => a.kind === 'image'
+          ? h('img', { src: a.url, alt: a.name, title: a.name, onclick: () => openImage(a.url) })
+          : h('span', { class: 'att-chip' }, icon('file'), a.name))));
+      }
+      if (m.content) el.append(h('div', { text: m.content }));
+      return el;
+    }
     const el = h('div', { class: 'msg assistant' + (m.error ? ' err' : '') });
-    this.fill(el, m);
+    this.fill(el, m, i);
     return el;
   },
-  fill(el, m) {
+  fill(el, m, i) {
     el.replaceChildren();
     if (m.reasoning) {
       const det = h('details', { class: 'think' }, h('summary', { text: m.content ? t('chat.thought') : t('chat.thinking') + '…' }), h('div', { text: m.reasoning }));
@@ -1110,46 +1372,91 @@ const Chat = {
       const why = explain(m.error);
       el.append(h('div', { text: why || m.error }));
       if (why) el.append(h('div', { class: 'stats', text: m.error }));
-      return;
+    } else {
+      const body = h('div');
+      if (m.content) body.innerHTML = markdown(m.content);
+      else if (m.streaming && !m.reasoning) body.append(h('span', { class: 'faint', text: m.waitText || t('chat.thinking') + '…' }));
+      if (m.streaming && m.content) body.classList.add('cursor');
+      el.append(body);
     }
-    const body = h('div');
-    if (m.content) body.innerHTML = markdown(m.content);
-    else if (m.streaming && !m.reasoning) body.append(h('span', { class: 'faint', text: m.waitText || t('chat.thinking') + '…' }));
-    if (m.streaming && m.content) body.classList.add('cursor');
-    el.append(body);
-    if (m.stats) el.append(h('div', { class: 'stats', text: m.stats }));
+    if (m.streaming) return;
+    const last = i === undefined ? S.chat.messages.indexOf(m) === S.chat.messages.length - 1 : i === S.chat.messages.length - 1;
+    const acts = h('div', { class: 'msg-actions' });
+    if (m.content) {
+      const cp = h('button', { class: 'btn sm ghost icon', title: t('common.copy') }, icon('copy'));
+      cp.addEventListener('click', () => copyText(m.content, cp));
+      acts.append(cp);
+    }
+    if (last && !S.chat.busy) acts.append(h('button', { class: 'btn sm ghost icon', title: t('chat.regenerate'), onclick: () => this.regenerate() }, icon('refresh')));
+    const info = [m.model, m.stats].filter(Boolean).join(' · ');
+    if (info) acts.append(h('span', { class: 'stats', text: info }));
+    el.append(acts);
   },
   toBottom() { this.scroll.scrollTop = this.scroll.scrollHeight; },
+  regenerate() {
+    if (S.chat.busy) return;
+    const msgs = S.chat.messages;
+    if (msgs.length && msgs[msgs.length - 1].role === 'assistant') msgs.pop();
+    if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return;
+    this.drawMessages();
+    this.reply();
+  },
   async send() {
     const text = this.input.value.trim();
-    if (!text || S.chat.busy || !S.chat.model) return;
+    const att = S.chat.attach || [];
+    if ((!text && !att.length) || S.chat.busy || !this.current()) return;
     this.input.value = '';
     this.grow();
+    const user = { role: 'user', content: text, attachments: att.length ? att : undefined };
+    S.chat.attach = [];
+    this.drawAttach();
     if (!S.chat.messages.length) this.msgs.replaceChildren();
-    const user = { role: 'user', content: text };
     S.chat.messages.push(user);
     this.msgs.append(this.msgEl(user));
-    const reply = { role: 'assistant', content: '', reasoning: '', streaming: true };
+    this.reply();
+  },
+  // wire turns a chat message into what the model API expects.
+  wire(m) {
+    const att = m.attachments || [];
+    if (!att.length) return { role: m.role, content: m.content || '' };
+    let text = m.content || '';
+    const parts = [];
+    for (const a of att) {
+      if (a.kind === 'text') text += '\n\n' + t('chat.att.file') + ': ' + a.name + '\n```\n' + a.text + '\n```';
+      else if (a.kind === 'image') parts.push({ type: 'image_url', image_url: { url: a.url } });
+      else if (a.kind === 'pdf') parts.push({ type: 'file', file: { filename: a.name, file_data: a.url } });
+    }
+    if (!parts.length) return { role: m.role, content: text.trim() };
+    return { role: m.role, content: [{ type: 'text', text: text.trim() || ' ' }, ...parts] };
+  },
+  async reply() {
+    const m = this.current();
+    const reply = { role: 'assistant', content: '', reasoning: '', streaming: true, model: m.short };
     S.chat.messages.push(reply);
     const el = this.msgEl(reply);
     this.msgs.append(el);
     this.toBottom();
-    const history = S.chat.messages.filter((m) => m !== reply && !m.error).map((m) => ({ role: m.role, content: m.content }));
+    const history = S.chat.messages.filter((x) => x !== reply && !x.error).map((x) => this.wire(x));
     if (S.chat.system) history.unshift({ role: 'system', content: S.chat.system });
     S.chat.busy = true;
     S.chat.ctrl = new AbortController();
     this.btn.textContent = t('chat.stop');
     const r = S.state.runner;
-    if (r.modelId !== S.chat.model || r.state !== 'ready') { reply.waitText = t('chat.loadingModel'); this.fill(el, reply); }
+    if (m.local && (r.modelId !== m.id || r.state !== 'ready')) { reply.waitText = t('chat.loadingModel'); this.fill(el, reply); }
     let first = 0, tokens = 0, timings = null;
     try {
-      const res = await fetch('/v1/chat/completions', {
-        method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: S.chat.model, messages: history, stream: true }),
-      });
+      const res = m.local
+        ? await fetch('/v1/chat/completions', {
+          method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: m.id, messages: history, stream: true }),
+        })
+        : await fetch('/ivme/cloud/chat', {
+          method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json', 'X-Ivme': '1' },
+          body: JSON.stringify({ provider: m.provider, model: m.id, messages: history }),
+        });
       if (!res.ok) {
         let msg = res.statusText;
-        try { const j = await res.json(); msg = (j.error && j.error.message) || msg; } catch (_) { /* not json */ }
+        try { const j = await res.json(); msg = (typeof j.error === 'string' ? j.error : j.error && j.error.message) || msg; } catch (_) { /* not json */ }
         throw new Error(msg);
       }
       const reader = res.body.getReader();
@@ -1169,10 +1476,12 @@ const Chat = {
           if (data === '[DONE]') continue;
           let j;
           try { j = JSON.parse(data); } catch (_) { continue; }
+          if (j.error) throw new Error(typeof j.error === 'string' ? j.error : j.error.message || 'error');
           if (j.timings) timings = j.timings;
           const delta = j.choices && j.choices[0] && j.choices[0].delta;
           if (!delta) continue;
-          if (delta.reasoning_content) { reply.reasoning += delta.reasoning_content; tokens++; }
+          const think = delta.reasoning_content || delta.reasoning;
+          if (think) { reply.reasoning += think; tokens++; }
           if (delta.content) { reply.content += delta.content; tokens++; if (!first) first = performance.now(); }
           const now = performance.now();
           if (now - last > 50) { last = now; this.fill(el, reply); this.toBottom(); }
@@ -1182,20 +1491,177 @@ const Chat = {
       if (e.name !== 'AbortError') { reply.error = e.message; el.classList.add('err'); }
     }
     reply.streaming = false;
-    const tps = timings && timings.predicted_per_second ? timings.predicted_per_second : (first ? tokens / ((performance.now() - first) / 1000) : 0);
+    delete reply.waitText;
+    const tps = timings && timings.predicted_per_second ? timings.predicted_per_second : (first && m.local ? tokens / ((performance.now() - first) / 1000) : 0);
     const n = timings && timings.predicted_n ? timings.predicted_n : tokens;
     if (tps && !reply.error) reply.stats = t('chat.stats', { tps: fmtNum(tps, 1), n });
-    this.fill(el, reply);
-    this.toBottom();
     S.chat.busy = false;
     S.chat.ctrl = null;
     this.btn.textContent = t('chat.send');
+    this.drawMessages();
+    this.save();
   },
   update() {
-    const lib = (S.state.library || []).filter((m) => !m.missing);
-    const sig = lib.length ? JSON.stringify(lib.map((m) => m.id)) : 'empty';
-    if (sig !== this.sig) { if (!S.chat.busy) this.render(this.root); return; }
+    if (this.modelSig() !== this.sig) { if (!S.chat.busy) this.render(this.root); return; }
     this.updateStatus();
+  },
+};
+
+function goCloud() {
+  S.scrollTo = 'cloud-box';
+  go('settings');
+}
+
+function fmtWhen(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+}
+
+function openImage(url) {
+  openDialog((d) => {
+    d.append(h('div', { class: 'dlg-body', style: { padding: '0' } }, h('img', { src: url, style: { display: 'block', maxWidth: '80vw', maxHeight: '80vh' } })),
+      h('div', { class: 'dlg-foot' }, h('button', { class: 'btn', onclick: closeDialog }, t('common.close'))));
+  });
+}
+
+/* ---------- Cloud providers (Settings) ---------- */
+
+// Models Ivme suggests ticking when a provider is first connected.
+const CLOUD_PICKS = {
+  anthropic: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'],
+  gemini: ['gemini-2.5-flash', 'gemini-2.5-pro'],
+  openai: ['gpt-5', 'gpt-5-mini'],
+  groq: ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b'],
+};
+
+// pname is a provider's name in the user's language, where it has one.
+function pname(id, name) { const k = 'cloud.name.' + id; const v = t(k); return v === k ? name : v; }
+
+const Cloud = {
+  async draw(box) {
+    let res;
+    try { res = await api('/ivme/cloud'); } catch (e) { box.replaceChildren(h('div', { class: 'empty', text: e.message })); return; }
+    box.replaceChildren(h('div', { class: 'cloud-intro' },
+      h('span', { class: 'cloud-ico' }, icon('cloud')),
+      h('div', null, h('strong', { text: t('cloud.intro') }), h('div', { class: 'small muted', text: t('cloud.intro.sub') }))),
+    ...res.providers.map((p) => this.row(p, box)));
+  },
+  row(p, box) {
+    const desc = t('cloud.desc.' + p.id);
+    const tags = [];
+    if (p.connected) tags.push(h('span', { class: 'badge fast', text: t('cloud.connected') }));
+    if (p.free) tags.push(h('span', { class: 'tag', text: t('cloud.free') }));
+    const left = h('div', { class: 'label-col' }, h('div', { class: 'label' }, pname(p.id, p.name), ' ', tags), h('div', { class: 'help', text: desc }));
+    let control;
+    if (p.connected) {
+      const n = (p.models || []).length;
+      control = h('div', { class: 'control' },
+        h('span', { class: 'small muted', text: p.usesHf ? t('cloud.usesHf') : n ? t('cloud.models.n', { n }) : t('cloud.models.none') }),
+        h('span', { class: 'spacer' }),
+        h('button', { class: 'btn sm primary', onclick: () => this.pick(p, box) }, t('cloud.models.choose')),
+        p.usesHf ? null : h('button', { class: 'btn sm ghost', onclick: async () => {
+          try { await api('/ivme/cloud', { provider: p.id, forget: true }); this.draw(box); } catch (e) { fail(e); }
+        } }, t('cloud.forget')));
+    } else {
+      const key = h('input', { class: 'input', type: 'password', style: { width: '220px' }, placeholder: p.custom ? t('cloud.key.optional') : t('cloud.key'), autocomplete: 'off' });
+      const base = p.custom ? h('input', { class: 'input', style: { width: '220px' }, placeholder: 'http://192.168.1.20:8080/v1', value: p.baseUrl || '' }) : null;
+      const go = h('button', { class: 'btn sm primary' }, t('cloud.connect'));
+      const connect = async () => {
+        if (!p.custom && !key.value.trim()) { key.focus(); return; }
+        if (p.custom && !base.value.trim()) { base.focus(); return; }
+        go.disabled = true;
+        go.replaceChildren(h('span', { class: 'spin' }), t('cloud.checking'));
+        try {
+          const body = { provider: p.id, key: key.value.trim() };
+          if (base) body.baseUrl = base.value.trim();
+          await api('/ivme/cloud', body);
+          let models;
+          try {
+            models = (await api('/ivme/cloud/models?provider=' + encodeURIComponent(p.id))).models;
+          } catch (e) {
+            // A key that does not work is not kept.
+            await api('/ivme/cloud', { provider: p.id, forget: true }).catch(() => {});
+            throw e;
+          }
+          const fresh = (await api('/ivme/cloud')).providers.find((x) => x.id === p.id);
+          toast(t('cloud.ok', { p: pname(p.id, p.name) }));
+          this.draw(box);
+          this.pick(fresh, box, models);
+        } catch (e) {
+          go.disabled = false;
+          go.replaceChildren(t('cloud.connect'));
+          fail(e);
+        }
+      };
+      go.addEventListener('click', connect);
+      key.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); });
+      control = h('div', { class: 'control', style: { flexWrap: 'wrap' } }, base, key, go,
+        p.keyUrl ? h('a', { class: 'btn sm ghost', href: p.keyUrl, target: '_blank', rel: 'noopener noreferrer' }, t('cloud.getkey'), ' ↗') : null);
+    }
+    return h('div', { class: 'field' }, left, control);
+  },
+  // pick lets the user tick the models that should appear in the chat.
+  pick(p, box, preloaded) {
+    openDialog(async (d) => {
+      const body = h('div', { class: 'dlg-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
+      const ok = h('button', { class: 'btn primary', disabled: true }, t('common.save'));
+      d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('cloud.pick.title', { p: pname(p.id, p.name) }) }), h('p', { text: t('cloud.pick.sub') })), body,
+        h('div', { class: 'dlg-foot' }, h('span', { class: 'spacer' }), h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')), ok));
+      let models = preloaded;
+      if (!models) {
+        try { models = (await api('/ivme/cloud/models?provider=' + encodeURIComponent(p.id))).models; } catch (e) {
+          body.replaceChildren(h('div', { class: 'banner err' }, h('div', { class: 'text', text: e.message })));
+          return;
+        }
+      }
+      const chosen = new Map((p.models || []).map((m) => [m.id, m]));
+      if (!chosen.size) {
+        for (const id of CLOUD_PICKS[p.id] || []) {
+          const m = models.find((x) => x.id === id);
+          if (m) chosen.set(m.id, m);
+        }
+      }
+      const search = h('input', { class: 'input', style: { width: '100%' }, placeholder: t('cloud.pick.search') });
+      const list = h('div', { class: 'pick-list' });
+      const count = h('span', { class: 'small muted' });
+      const draw = () => {
+        const q = search.value.trim().toLowerCase();
+        list.replaceChildren();
+        const shown = models.filter((m) => !q || m.id.toLowerCase().includes(q) || (m.name || '').toLowerCase().includes(q));
+        // Ticked ones first, then the rest by name.
+        shown.sort((a, b) => (chosen.has(b.id) - chosen.has(a.id)) || 0);
+        for (const m of shown.slice(0, 300)) {
+          const cb = h('input', { type: 'checkbox' });
+          cb.checked = chosen.has(m.id);
+          cb.addEventListener('change', () => { if (cb.checked) chosen.set(m.id, m); else chosen.delete(m.id); count.textContent = t('cloud.pick.count', { n: chosen.size }); });
+          const caps = [];
+          if (m.vision) caps.push(h('span', { class: 'tag', text: t('cloud.cap.vision') }));
+          if (m.pdf) caps.push(h('span', { class: 'tag', text: 'PDF' }));
+          list.append(h('label', { class: 'opt' + (cb.checked ? ' sel' : '') }, cb,
+            h('div', { class: 'grow' }, h('div', null, h('strong', { text: m.name || m.id }), ' ', caps), m.name ? h('div', { class: 'small muted mono', text: m.id }) : null)));
+        }
+        if (!shown.length) list.append(h('div', { class: 'empty', text: t('cloud.pick.none') }));
+        count.textContent = t('cloud.pick.count', { n: chosen.size });
+      };
+      search.addEventListener('input', draw);
+      body.replaceChildren(search, list, count);
+      draw();
+      ok.disabled = false;
+      ok.addEventListener('click', async () => {
+        ok.disabled = true;
+        try {
+          const picked = [...chosen.values()].map((m) => ({ id: m.id, name: m.name || '', vision: !!m.vision, pdf: !!m.pdf }));
+          await api('/ivme/cloud', { provider: p.id, models: picked });
+          closeDialog();
+          toast(picked.length ? t('cloud.pick.done', { n: picked.length }) : t('common.saved'));
+          this.draw(box);
+        } catch (e) { ok.disabled = false; fail(e); }
+      });
+      setTimeout(() => search.focus(), 30);
+    });
   },
 };
 
@@ -1372,6 +1838,8 @@ const Settings = {
     endpoint.addEventListener('change', () => saveSettings({ hfEndpoint: endpoint.value.trim() }));
     const token = h('input', { class: 'input', type: 'password', style: { width: '320px' }, placeholder: s.hfTokenSet ? t('st.hf.token.set') : 'hf_…', autocomplete: 'off' });
     token.addEventListener('change', () => { if (token.value.trim()) { saveSettings({ hfToken: token.value.trim() }); token.value = ''; } });
+    const cloudBox = h('div', { class: 'list', id: 'cloud-box' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
+    Cloud.draw(cloudBox);
     root.replaceChildren(
       h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('st.title') }))),
       h('h2', { text: t('st.general') }),
@@ -1390,6 +1858,8 @@ const Settings = {
         field(t('st.hf.endpoint'), t('st.hf.endpoint.help'), endpoint),
         field(t('st.hf.token'), t('st.hf.token.help'), h('div', { class: 'control' }, token,
           s.hfTokenSet ? h('button', { class: 'btn sm ghost', onclick: () => saveSettings({ hfToken: '' }) }, t('st.hf.token.clear')) : null))),
+      h('h2', { text: t('cloud.title') }),
+      cloudBox,
       h('h2', { text: t('st.storage') }),
       h('div', { class: 'list', id: 'storage-box' }, ...this.storage()),
       h('div', { class: 'list', style: { marginTop: '8px' } },
@@ -1404,6 +1874,11 @@ const Settings = {
             try { await api('/ivme/quit', {}); } catch (_) { /* closing */ }
             document.getElementById('view').replaceChildren(h('div', { class: 'empty', text: t('st.quit.done') }));
           } }, t('st.quit'))))));
+    if (S.scrollTo) {
+      const el = document.getElementById(S.scrollTo);
+      S.scrollTo = '';
+      if (el) setTimeout(() => el.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50);
+    }
   },
   storage() {
     const sv = S.state.storage;
