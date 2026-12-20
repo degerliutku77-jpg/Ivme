@@ -3,6 +3,7 @@
 package hw
 
 import (
+	"path/filepath"
 	"syscall"
 	"unsafe"
 )
@@ -39,17 +40,30 @@ func Drives() []Drive {
 		if total == 0 {
 			continue
 		}
-		out = append(out, Drive{Path: root, Label: volumeLabel(root), Total: total, Free: free,
-			Removable: t == driveRemovable, Network: t == driveRemote})
+		label, fs := volumeInfo(root)
+		out = append(out, Drive{Path: root, Label: label, Total: total, Free: free,
+			Removable: t == driveRemovable, Network: t == driveRemote, FS: fs})
 	}
 	return out
 }
 
-func volumeLabel(root string) string {
-	buf := make([]uint16, 261)
-	r, _, _ := procGetVolumeInformation.Call(uintptr(unsafe.Pointer(utf16(root))), uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)), 0, 0, 0, 0, 0)
+// volumeInfo returns the volume name and file system of a drive root.
+func volumeInfo(root string) (label, fs string) {
+	name := make([]uint16, 261)
+	fsys := make([]uint16, 261)
+	r, _, _ := procGetVolumeInformation.Call(uintptr(unsafe.Pointer(utf16(root))), uintptr(unsafe.Pointer(&name[0])), uintptr(len(name)),
+		0, 0, 0, uintptr(unsafe.Pointer(&fsys[0])), uintptr(len(fsys)))
 	if r == 0 {
+		return "", ""
+	}
+	return syscall.UTF16ToString(name), syscall.UTF16ToString(fsys)
+}
+
+func fsName(path string) string {
+	vol := filepath.VolumeName(path)
+	if vol == "" {
 		return ""
 	}
-	return syscall.UTF16ToString(buf)
+	_, fs := volumeInfo(vol + `\`)
+	return fs
 }

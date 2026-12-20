@@ -178,7 +178,7 @@ func TestFetchRecoversFromStall(t *testing.T) {
 	if !errors.Is(err, errStalled) {
 		t.Fatalf("first attempt: %v", err)
 	}
-	if err := retry(ctx, 3, func() error { return Fetch(ctx, http.DefaultClient, task, func(int64) {}, nil) }); err != nil {
+	if err := retry(ctx, 3, func() int64 { return 0 }, func() error { return Fetch(ctx, http.DefaultClient, task, func(int64) {}, nil) }); err != nil {
 		t.Fatal(err)
 	}
 	if b, _ := os.ReadFile(dest); !bytes.Equal(b, data) {

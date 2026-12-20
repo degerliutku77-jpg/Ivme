@@ -203,6 +203,8 @@ func Backends(goos, goarch string) []string {
 	switch {
 	case goos == "windows" && goarch == "amd64":
 		return []string{"vulkan", "cuda", "cpu"}
+	case goos == "windows":
+		return []string{"vulkan", "cpu"} // Snapdragon laptops: Vulkan falls back to the CPU build
 	case goos == "linux" && goarch == "amd64":
 		return []string{"vulkan", "cpu"}
 	case goos == "linux":

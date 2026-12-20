@@ -35,7 +35,8 @@ func Drives() []Drive {
 			}
 		}
 		out = append(out, Drive{Path: path, Label: label, Total: total, Free: uint64(fs.Bavail) * uint64(fs.Bsize), Removable: removable,
-			ReadOnly: uint64(fs.Flags)&1 != 0}) // ST_RDONLY on Linux, MNT_RDONLY on macOS
+			ReadOnly: uint64(fs.Flags)&1 != 0, // ST_RDONLY on Linux, MNT_RDONLY on macOS
+			FS:       statfsName(&fs)})
 	}
 	add("/", "", false)
 	if h, err := os.UserHomeDir(); err == nil {

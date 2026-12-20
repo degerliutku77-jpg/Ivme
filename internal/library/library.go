@@ -332,6 +332,39 @@ func (l *Library) Remove(id string) error {
 	return l.saveRefs()
 }
 
+// Elsewhere lists the owned models kept outside the folder for new models
+// whose files are all there, i.e. the ones that could be moved into it.
+func (l *Library) Elsewhere() []Model {
+	root := l.Root()
+	var out []Model
+	for _, m := range l.List() {
+		if m.Owned() && !sameDir(filepath.Dir(m.Dir), root) && len(m.Missing()) == 0 {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// Moved records that the folder of model id is now dir (its model.json
+// came along with the files). dir must be inside a models folder.
+func (l *Library) Moved(id, dir string) error {
+	if !l.insideRoot(dir) {
+		return errors.New("the new folder is not inside a models folder")
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	m, ok := l.models[id]
+	if !ok {
+		return os.ErrNotExist
+	}
+	m.Dir = filepath.Clean(dir)
+	return nil
+}
+
+// InsideModels reports whether dir is a model folder inside a models
+// folder Ivme knows, so it may be deleted.
+func (l *Library) InsideModels(dir string) bool { return l.insideRoot(dir) }
+
 // insideRoot reports whether dir is a model folder inside a models folder.
 func (l *Library) insideRoot(dir string) bool {
 	l.mu.RLock()

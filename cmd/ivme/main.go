@@ -52,7 +52,7 @@ func main() {
 		cmd, args = args[0], args[1:]
 	}
 	if cmd != "" || hasHelp(args) {
-		platform.AttachConsole()
+		console = platform.AttachConsole()
 	}
 	fs := flag.NewFlagSet("ivme", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprintf(os.Stderr, usage, version) }
@@ -142,6 +142,20 @@ func run(app *server.App, headless, noWindow bool) {
 	}
 
 	ln, err := net.Listen("tcp", app.Addr())
+	if err != nil && !headless {
+		// Another program took the port. The window does not care which
+		// port it uses, so take the next free one for this session.
+		for p := port + 1; p <= port+20 && err != nil; p++ {
+			if running("http://127.0.0.1:" + strconv.Itoa(p) + "/") {
+				continue
+			}
+			app.Cfg.SetSessionPort(p)
+			if ln, err = net.Listen("tcp", app.Addr()); err == nil {
+				app.Log.Printf("port %d is in use; using %d for now", port, p)
+				local = app.LocalURL()
+			}
+		}
+	}
 	if err != nil {
 		fatal(fmt.Errorf("port %d is in use by another program; choose another one with --port: %w", port, err))
 	}
@@ -272,7 +286,15 @@ func openLog(dataDir string, console bool) *log.Logger {
 	return log.New(w, "", log.LstdFlags)
 }
 
+// console is true when the Windows GUI build is attached to a terminal.
+var console bool
+
 func fatal(err error) {
 	fmt.Fprintln(os.Stderr, "ivme:", err)
+	if !console {
+		// Double-clicked Ivme.exe has no terminal: without this the error
+		// would vanish and the program would just not open.
+		platform.ShowError("Ivme", err.Error())
+	}
 	os.Exit(1)
 }

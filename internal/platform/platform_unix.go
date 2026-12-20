@@ -11,6 +11,9 @@ import (
 
 const isWindows = false
 
+// ShowError is a no-op outside Windows: errors go to the terminal.
+func ShowError(title, msg string) {}
+
 // HideWindow is a no-op outside Windows.
 func HideWindow(cmd *exec.Cmd) {}
 

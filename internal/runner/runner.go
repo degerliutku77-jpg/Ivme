@@ -283,7 +283,7 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 		r.attempt, r.profile = i+1, p.Name
 		r.mu.Unlock()
 		r.logs.add(fmt.Sprintf("[ivme] attempt %d (%s): %s", i+1, p.Name, strings.Join(p.Args, " ")))
-		err := r.launch(gen, exe, prefix, dir, p.Args)
+		err := r.launch(gen, exe, prefix, dir, p.Args, loadTimeout(m.Size))
 		if err == nil {
 			r.logs.add(fmt.Sprintf("[ivme] %s is ready", m.ID))
 			finish(Ready, "")
@@ -305,8 +305,16 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 
 var errStopped = errors.New("stopped")
 
+// loadTimeout is how long one start attempt may take before it counts as
+// stuck (a graphics driver that hangs) and the next, safer plan is tried.
+// Reading the model is the slow part: allow for a slow USB disk.
+func loadTimeout(size int64) time.Duration {
+	d := 4*time.Minute + time.Duration(size/(4<<20))*time.Second
+	return min(d, 20*time.Minute)
+}
+
 // launch starts one attempt and waits for /health.
-func (r *Runner) launch(gen int, exe string, prefix []string, dir string, planArgs []string) error {
+func (r *Runner) launch(gen int, exe string, prefix []string, dir string, planArgs []string, wait time.Duration) error {
 	port, err := freePort()
 	if err != nil {
 		return err
@@ -353,7 +361,7 @@ func (r *Runner) launch(gen int, exe string, prefix []string, dir string, planAr
 
 	client := &http.Client{Timeout: 3 * time.Second}
 	health := "http://127.0.0.1:" + strconv.Itoa(port) + "/health"
-	timeout := time.NewTimer(20 * time.Minute) // large models on a spinning disk load slowly
+	timeout := time.NewTimer(wait)
 	defer timeout.Stop()
 	tick := time.NewTicker(400 * time.Millisecond)
 	defer tick.Stop()
@@ -369,7 +377,7 @@ func (r *Runner) launch(gen int, exe string, prefix []string, dir string, planAr
 			return fmt.Errorf("the engine exited while loading: %s", r.logs.reason())
 		case <-timeout.C:
 			r.kill()
-			return errors.New("timed out while loading the model")
+			return fmt.Errorf("the engine did not finish loading in %d minutes", int(wait.Minutes()))
 		case <-tick.C:
 			resp, err := client.Get(health)
 			if err != nil {

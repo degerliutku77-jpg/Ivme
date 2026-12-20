@@ -18,11 +18,20 @@ type StorageView struct {
 	Path      string `json:"path"`
 	Default   bool   `json:"default"`   // inside the data folder
 	Available bool   `json:"available"` // false when its drive is not connected
+	FS        string `json:"fs,omitempty"`
+	// Models downloaded to another folder earlier, which can be moved here.
+	Elsewhere     int   `json:"elsewhere"`
+	ElsewhereSize int64 `json:"elsewhereSize"`
 }
 
 func (a *App) storageView() StorageView {
 	root := a.Lib.Root()
-	return StorageView{Path: root, Default: root == a.Lib.DefaultRoot(), Available: a.Lib.RootAvailable()}
+	v := StorageView{Path: root, Default: root == a.Lib.DefaultRoot(), Available: a.Lib.RootAvailable()}
+	if v.Available {
+		v.FS = hw.FileSystem(root)
+		v.Elsewhere, v.ElsewhereSize = a.elsewhere()
+	}
+	return v
 }
 
 // DriveView is a drive plus what choosing it would mean.

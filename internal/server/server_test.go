@@ -1,9 +1,11 @@
 package server
 
 import (
+	"archive/tar"
 	"archive/zip"
 	"bufio"
 	"bytes"
+	"compress/gzip"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -47,6 +49,14 @@ func fakeUpstream(t *testing.T) *httptest.Server {
 	w.Write(exe)
 	zw.Close()
 	asset := zbuf.Bytes()
+	var tbuf bytes.Buffer
+	gz := gzip.NewWriter(&tbuf)
+	tw := tar.NewWriter(gz)
+	tw.WriteHeader(&tar.Header{Name: "build/bin/" + name, Mode: 0o755, Size: int64(len(exe)), Typeflag: tar.TypeReg})
+	tw.Write(exe)
+	tw.Close()
+	gz.Close()
+	tarAsset := tbuf.Bytes()
 
 	model := (&gguf.Builder{}).Str("general.architecture", "llama").U32("llama.block_count", 16).Bytes()
 	model = append(model, make([]byte, 64<<10)...)
@@ -61,6 +71,24 @@ func fakeUpstream(t *testing.T) *httptest.Server {
 			"tag_name": "b1", "published_at": time.Now().Format(time.RFC3339),
 			"assets": []map[string]any{{"name": "llama-b1-bin-" + osName + "-" + arch + ".zip", "browser_download_url": srv.URL + "/gh/asset.zip", "size": len(asset)}},
 		}})
+	})
+	// The API refusing (rate limit) and the web pages that still work.
+	mux.HandleFunc("/gh/limited", func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, `{"message":"API rate limit exceeded"}`, http.StatusForbidden)
+	})
+	mux.HandleFunc("/web/latest", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/web/tag/b7", http.StatusFound)
+	})
+	mux.HandleFunc("/web/download/b7/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, "vulkan") || strings.Contains(r.URL.Path, "cudart") {
+			http.NotFound(w, r) // only the CPU build exists here
+			return
+		}
+		body := asset
+		if strings.HasSuffix(r.URL.Path, ".tar.gz") {
+			body = tarAsset
+		}
+		http.ServeContent(w, r, "a", time.Time{}, bytes.NewReader(body))
 	})
 	mux.HandleFunc("/gh/asset.zip", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeContent(w, r, "asset.zip", time.Time{}, bytes.NewReader(asset))
@@ -494,5 +522,127 @@ func TestModelsOnAnotherDrive(t *testing.T) {
 	resp, b = c2.do("POST", "/ivme/pull", map[string]any{"repo": "test/Tiny-GGUF", "quant": "Q4_K_M"}, nil)
 	if resp.StatusCode != 400 || !strings.Contains(string(b), "cannot be reached") {
 		t.Fatalf("pull to unplugged drive: %d %s", resp.StatusCode, b)
+	}
+}
+
+// GitHub's API allows 60 requests an hour per address. When it refuses,
+// the engine still installs, found through the release pages.
+func TestEngineInstallsWhenAPIIsLimited(t *testing.T) {
+	up := fakeUpstream(t)
+	data := t.TempDir()
+	cfg, _ := config.Open(data)
+	app, err := New("test", data, true, cfg, web.Files(), log.New(io.Discard, "", 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	app.GitHubAPI = up.URL + "/gh/limited"
+	app.GitHubReleases = up.URL + "/web"
+	defer app.Run.Stop()
+	id, err := app.InstallEngine(context.Background(), "auto")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := app.DL.Wait(context.Background(), id); s.State != download.Done {
+		t.Fatalf("engine job: %+v", s)
+	}
+	if in, ok := app.Eng.Current(); !ok || in.Tag != "b7" {
+		t.Fatalf("engine: %+v %v", in, ok)
+	}
+
+	// With the pages unreachable too, the reason shows up in the state.
+	app2, _ := New("test", t.TempDir(), true, cfg, web.Files(), log.New(io.Discard, "", 0))
+	app2.GitHubAPI = up.URL + "/gh/limited"
+	app2.GitHubReleases = up.URL + "/nothing"
+	app2.ensureEngineQueued(context.Background())
+	if e := app2.State().Engine; e.Installed || !strings.Contains(e.Error, "403") {
+		t.Fatalf("engine state: %+v", e)
+	}
+}
+
+// Models downloaded to another folder can be moved to the current one.
+func TestMoveModelsHere(t *testing.T) {
+	up := fakeUpstream(t)
+	data, ext := t.TempDir(), t.TempDir()
+	cfg, _ := config.Open(data)
+	cfg.Update(func(s *config.Settings) { s.HFEndpoint = up.URL })
+	app, err := New("test", data, true, cfg, web.Files(), log.New(io.Discard, "", 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	app.GitHubAPI = up.URL + "/gh/releases"
+	defer app.Run.Stop()
+	srv := httptest.NewServer(app.Handler())
+	defer srv.Close()
+	c := client{t, srv.URL}
+
+	if resp, _ := c.do("POST", "/ivme/models/move", map[string]any{}, nil); resp.StatusCode != 409 {
+		t.Fatalf("nothing to move: %d", resp.StatusCode)
+	}
+	c.do("POST", "/ivme/storage", map[string]string{"path": ext}, nil)
+	if resp, b := c.do("POST", "/ivme/pull", map[string]any{"repo": "test/Tiny-GGUF", "quant": "Q4_K_M"}, nil); resp.StatusCode != 200 {
+		t.Fatalf("pull: %d %s", resp.StatusCode, b)
+	}
+	deadline := time.Now().Add(30 * time.Second)
+	for app.DL.Busy() && time.Now().Before(deadline) {
+		time.Sleep(100 * time.Millisecond)
+	}
+	old, _ := app.Lib.Get("tiny:q4_k_m")
+
+	// Back to the data folder: the model is "elsewhere" and can be moved.
+	c.do("POST", "/ivme/storage", map[string]string{"path": ""}, nil)
+	if st := app.State().Storage; st.Elsewhere != 1 || st.ElsewhereSize <= 0 {
+		t.Fatalf("storage: %+v", st)
+	}
+	resp, b := c.do("POST", "/ivme/models/move", map[string]any{}, nil)
+	if resp.StatusCode != 202 {
+		t.Fatalf("move: %d %s", resp.StatusCode, b)
+	}
+	var res struct{ ID string }
+	json.Unmarshal(b, &res)
+	if s := app.DL.Wait(context.Background(), res.ID); s.State != download.Done || s.Kind != "move" {
+		t.Fatalf("move job: %+v", s)
+	}
+	m, _ := app.Lib.Get("tiny:q4_k_m")
+	if filepath.Dir(m.Dir) != app.Lib.DefaultRoot() || len(m.Missing()) > 0 {
+		t.Fatalf("model not moved: %s", m.Dir)
+	}
+	if _, err := os.Stat(old.Dir); !os.IsNotExist(err) {
+		t.Fatal("old copy kept")
+	}
+	if st := app.State().Storage; st.Elsewhere != 0 {
+		t.Fatalf("storage after move: %+v", st)
+	}
+	// Still there after a restart.
+	cfg2, _ := config.Open(data)
+	app2, _ := New("test", data, true, cfg2, web.Files(), log.New(io.Discard, "", 0))
+	if m2, ok := app2.Lib.Get("tiny:q4_k_m"); !ok || m2.Dir != m.Dir {
+		t.Fatalf("after restart: %+v %v", m2.Dir, ok)
+	}
+}
+
+// Across drives the files are copied; a canceled copy leaves nothing behind.
+func TestCopyTree(t *testing.T) {
+	src, dst := t.TempDir(), filepath.Join(t.TempDir(), "m.moving")
+	os.WriteFile(filepath.Join(src, "a.gguf"), bytes.Repeat([]byte("a"), 5<<20), 0o644)
+	os.WriteFile(filepath.Join(src, "model.json"), []byte("{}"), 0o644)
+	var last int64
+	if err := copyTree(context.Background(), src, dst, func(n int64) { last = n }); err != nil {
+		t.Fatal(err)
+	}
+	if last != 5<<20+2 {
+		t.Fatalf("progress %d", last)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dst, "a.gguf")); len(b) != 5<<20 {
+		t.Fatal("copy differs")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	root := filepath.Dir(dst)
+	if err := copyTree(ctx, src, filepath.Join(root, "n.moving"), func(int64) {}); err == nil {
+		t.Fatal("canceled copy succeeded")
+	}
+	removeMoving(root)
+	if left, _ := filepath.Glob(filepath.Join(root, "*.moving")); len(left) != 0 {
+		t.Fatalf("left: %v", left)
 	}
 }

@@ -63,6 +63,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /ivme/settings", a.handleSettings)
 	mux.HandleFunc("GET /ivme/drives", a.handleDrives)
 	mux.HandleFunc("POST /ivme/storage", a.handleStorage)
+	mux.HandleFunc("POST /ivme/models/move", a.handleMoveModels)
 	mux.HandleFunc("POST /ivme/open", a.handleOpen)
 	mux.HandleFunc("GET /ivme/logs", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"engine": a.Run.Logs(400), "app": tailFile(filepath.Join(a.DataDir, "logs", "ivme.log"), 200)})
@@ -118,6 +119,7 @@ type EngineView struct {
 	Backend   string   `json:"backend,omitempty"`
 	Backends  []string `json:"backends"`
 	Dir       string   `json:"dir"`
+	Error     string   `json:"error,omitempty"` // why it could not be installed
 }
 
 // SettingsView hides the token.
@@ -162,6 +164,9 @@ func (a *App) State() StateView {
 	st.Settings.Settings.HFToken = ""
 	in, ok := a.Eng.Current()
 	st.Engine = EngineView{Installed: ok, Tag: in.Tag, Backend: in.Backend, Backends: engine.Backends(runtime.GOOS, runtime.GOARCH), Dir: a.Eng.Dir()}
+	if !ok {
+		st.Engine.Error = a.engineError()
+	}
 	for _, m := range a.Lib.List() {
 		mv := ModelView{Model: m, Path: m.Main(), Missing: len(m.Missing()) > 0, Owned: m.Owned()}
 		if m.Owned() {
