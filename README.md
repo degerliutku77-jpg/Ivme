@@ -34,7 +34,8 @@ The first model download also fetches the llama.cpp engine: Vulkan on Windows an
 - Lets you choose the disk models are saved to (C:, D:, an external drive) in Settings, and move the models you already have there with one click. FAT32 drives, which cannot hold files over 4 GB, are pointed out.
 - Starts the engine with settings that fit the machine and falls back to safer ones if loading fails.
 - Frees the graphics card when a model has been idle for a while.
-- Chat window, speed test and per-model engine settings.
+- Chat window with saved conversations, attachments (text and code files; images and PDFs for models that can read them), copy and regenerate, plus a speed test and per-model engine settings.
+- Cloud models for when a model is too large for this computer: connect your own key for Claude (Anthropic), Google Gemini, OpenAI, OpenRouter, Groq or Hugging Face, or any OpenAI compatible server, in Settings → Cloud models. Picked models appear in the chat next to the local ones. Keys stay in Ivme's settings file on this computer; messages sent to a cloud model go to that provider.
 - OpenAI compatible API at `http://127.0.0.1:11500/v1` and Anthropic compatible API at `http://127.0.0.1:11500`. Editors and coding agents such as Continue, Cline, Open WebUI or Claude Code can use local models this way; a model loads on its first request.
 
 ## Command line

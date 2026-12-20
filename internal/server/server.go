@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"ivme/internal/catalog"
+	"ivme/internal/cloud"
 	"ivme/internal/config"
 	"ivme/internal/download"
 	"ivme/internal/engine"
@@ -41,6 +42,7 @@ type App struct {
 	Eng      *engine.Engine
 	Run      *runner.Runner
 	DL       *download.Manager
+	Cloud    *cloud.Client
 	Log      *log.Logger
 	UI       fs.FS
 
@@ -88,6 +90,7 @@ func New(version, dataDir string, portable bool, cfg *config.Store, ui fs.FS, lo
 		Version: version, DataDir: dataDir, Portable: portable, Cfg: cfg, Lib: lib, UI: ui, Log: logger,
 		Eng:     engine.New(dataDir),
 		DL:      download.New(),
+		Cloud:   cloud.New(),
 		hfCache: map[string]hfEntry{},
 		quit:    make(chan struct{}),
 		plans:   map[string]pullPlan{},
