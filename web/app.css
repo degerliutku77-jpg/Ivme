@@ -278,8 +278,8 @@ dialog::backdrop { background: rgba(15,17,21,.38); }
 .chat-item .grow { flex: 1; min-width: 0; }
 .chat-item .title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-item .when { font-size: 11px; color: var(--faint); }
-.chat-item button { opacity: 0; }
-.chat-item:hover button { opacity: 1; }
+.chat-item button { display: none; }
+.chat-item:hover button, .chat-item:focus-within button { display: inline-flex; }
 .chat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
 .chat-main.drop::after { content: ""; position: absolute; inset: 8px; border: 2px dashed var(--accent); border-radius: 12px; background: var(--accent-weak); opacity: .6; pointer-events: none; }
 .composer .attach { height: 42px; width: 42px; flex: none; }
@@ -304,3 +304,18 @@ dialog::backdrop { background: rgba(15,17,21,.38); }
 @media (max-width: 860px) { .chat-top { padding: 12px 14px; gap: 6px; } .chat-top select { flex: 1 1 0; min-width: 0; max-width: none; } .chat-top .spacer { display: none; } .chat-side { position: absolute; z-index: 5; height: 100%; background: var(--panel); box-shadow: 0 0 24px rgba(0,0,0,.15); } }
 .att-ico svg, .att-chip svg, .cloud-note svg, .cloud-ico svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 520px) { .chat-top .badge { display: none; } }
+/* Chat buttons */
+.user-wrap { align-self: flex-end; display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 4px; max-width: 86%; }
+.user-wrap .msg.user { max-width: 100%; }
+.user-acts { opacity: 0; margin: 0; flex: none; }
+.user-wrap:hover .user-acts, .user-wrap:focus-within .user-acts { opacity: 1; }
+.msg.user.editing { width: min(560px, 100%); white-space: normal; padding: 8px; }
+.msg.user.editing textarea { width: 100%; resize: vertical; min-height: 70px; }
+.edit-foot { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.sugs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px auto 0; max-width: 520px; }
+.sug { border-radius: 999px; padding: 6px 14px; }
+.code-copy { position: absolute; top: 4px; right: 4px; opacity: 0; transition: opacity .15s; background: var(--panel); }
+.msg.assistant pre:hover .code-copy { opacity: 1; }
+.composer .attach.off { opacity: .4; }
+.chat-top .btn.icon svg { width: 17px; height: 17px; }
+@media (hover: none) { .user-acts, .code-copy { opacity: 1; } .chat-item.on button { display: inline-flex; } }

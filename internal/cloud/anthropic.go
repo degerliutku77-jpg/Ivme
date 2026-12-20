@@ -61,8 +61,11 @@ var withFallback = map[string]bool{
 	"claude-fable-5-2": true, "claude-fable-5-1": true, "claude-opus-5-5": true, "claude-opus-5": true, "claude-sonnet-5-5": true,
 }
 
-func (c *Client) anthropicChat(ctx context.Context, acc Account, model string, msgs []Message, out *Writer) error {
+func (c *Client) anthropicChat(ctx context.Context, acc Account, model string, msgs []Message, out *Writer, opt Options) error {
 	params := anthropic.BetaMessageNewParams{Model: model, MaxTokens: 64000}
+	if opt.Short {
+		params.MaxTokens = 2048
+	}
 	for _, m := range msgs {
 		ps, err := m.parts()
 		if err != nil {
@@ -101,7 +104,12 @@ func (c *Client) anthropicChat(ctx context.Context, acc Account, model string, m
 		if info.MaxTokens > 0 && info.MaxTokens < params.MaxTokens {
 			params.MaxTokens = info.MaxTokens
 		}
-		if info.Capabilities.Thinking.Types.Adaptive.Supported {
+		if opt.Short {
+			// A chat title: little thinking, nothing to show.
+			if info.Capabilities.Effort.Low.Supported {
+				params.OutputConfig = anthropic.BetaOutputConfigParam{Effort: anthropic.BetaOutputConfigEffortLow}
+			}
+		} else if info.Capabilities.Thinking.Types.Adaptive.Supported {
 			// Show a readable summary of the thinking while it happens.
 			params.Thinking = anthropic.BetaThinkingConfigParamUnion{OfAdaptive: &anthropic.BetaThinkingConfigAdaptiveParam{
 				Display: anthropic.BetaThinkingConfigAdaptiveDisplaySummarized}}
