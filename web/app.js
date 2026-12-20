@@ -20,6 +20,15 @@ const I18N = {
     'fitwhy.disk': 'Part of the model would be read from disk; very slow.',
     'fitwhy.table': 'Its lookup table stays on disk and is read as needed. Fastest from an SSD.',
     'fitwhy.toobig': 'Too large for this computer.',
+    'why.cloud.key': '{p} did not accept the API key. Check it in Settings → Cloud models.',
+    'why.cloud.credit': 'The {p} account has no credit left.',
+    'why.cloud.limit': '{p}: too many requests or the free limit is used up. Wait a little or pick another model.',
+    'why.cloud.busy': '{p} is very busy right now (Ivme tried again). Press ↻ in a minute, or pick another model.',
+    'why.ollama': 'This model comes from Ollama. Ollama keeps some new models (vision ones especially) in its own variant of the format, which llama.cpp cannot open. The regular GGUF build of the same model works: find it in Discover.',
+    'why.ollama.find': 'Find the GGUF build', 'why.crash': 'The engine stopped while reading the model without saying why. The file may be damaged or made for another program; the logs have the details.',
+    'fit.stream': 'From SSD', 'fitwhy.stream': 'Bigger than the memory, but only a few experts work per word: the rest is read from the SSD. Slow, but it runs.',
+    'tier.gpu': 'Graphics card', 'tier.ram': 'RAM', 'tier.ssd': 'SSD', 'tier.allgpu': 'All on the graphics card',
+    'tier.help': 'Where the model lives: the graphics card is fastest, then RAM, then the SSD. Experts are moved between them as they are needed.',
     'fitwhy.nospace': 'Not enough free disk space.',
     'tag.new': 'New', 'tag.vision': 'Vision', 'tag.reasoning': 'Reasoning', 'tag.coding': 'Coding', 'tag.agents': 'Agents', 'tag.small': 'Small', 'tag.large': 'Large', 'tag.multilingual': 'Multilingual',
     'disc.title': 'Discover', 'disc.sub': 'Models picked for this computer. Everything runs locally.',
@@ -157,6 +166,15 @@ const I18N = {
     'fitwhy.disk': 'Modelin bir kısmı diskten okunur, çok yavaş olur.',
     'fitwhy.table': 'Arama tablosu diskte kalır, gerektikçe okunur. SSD\'de en hızlısı.',
     'fitwhy.toobig': 'Bu bilgisayar için fazla büyük.',
+    'why.cloud.key': '{p} API anahtarını kabul etmedi. Ayarlar → Bulut modelleri bölümünden kontrol et.',
+    'why.cloud.credit': '{p} hesabında kredi kalmamış.',
+    'why.cloud.limit': '{p}: çok fazla istek ya da ücretsiz kota doldu. Biraz bekle ya da başka bir model seç.',
+    'why.cloud.busy': '{p} şu an çok yoğun (Ivme tekrar denedi). Bir dakika sonra ↻ butonuna bas ya da başka bir model seç.',
+    'why.ollama': "Bu model Ollama'dan geliyor. Ollama bazı yeni modelleri (özellikle resim görebilenleri) kendine özel bir biçimde saklıyor ve llama.cpp bunları açamıyor. Aynı modelin normal GGUF sürümü çalışır, Keşfet'ten bulabilirsin.",
+    'why.ollama.find': 'GGUF sürümünü bul', 'why.crash': 'Motor modeli okurken bir şey söylemeden kapandı. Dosya bozuk olabilir ya da başka bir program için hazırlanmış olabilir; ayrıntılar günlüklerde.',
+    'fit.stream': "SSD'den", 'fitwhy.stream': "Bellekten büyük ama her kelimede sadece birkaç uzman çalışıyor: gerisi SSD'den okunur. Yavaş ama çalışır.",
+    'tier.gpu': 'Ekran kartı', 'tier.ram': 'RAM', 'tier.ssd': 'SSD', 'tier.allgpu': 'Tamamı ekran kartında',
+    'tier.help': "Modelin nerede durduğu: en hızlısı ekran kartı, sonra RAM, sonra SSD. Uzmanlar gerektikçe aralarında taşınır.",
     'fitwhy.nospace': 'Diskte yeterli boş yer yok.',
     'tag.new': 'Yeni', 'tag.vision': 'Görsel', 'tag.reasoning': 'Akıl yürütme', 'tag.coding': 'Kodlama', 'tag.agents': 'Ajan', 'tag.small': 'Küçük', 'tag.large': 'Büyük', 'tag.multilingual': 'Çok dilli',
     'disc.title': 'Keşfet', 'disc.sub': 'Bu bilgisayar için seçilmiş modeller. Hepsi bilgisayarında çalışır.',
@@ -445,10 +463,24 @@ function snippet(text) {
 
 function badgeFit(fit) {
   const lvl = fit ? fit.level : 'toobig';
-  return h('span', { class: 'badge ' + lvl, title: fitWhy(fit) }, t('fit.' + lvl));
+  return h('span', { class: 'badge ' + lvl, title: fitWhy(fit) }, fit && fit.stream ? t('fit.stream') : t('fit.' + lvl));
+}
+
+// tierBar shows where a model lives: graphics card, RAM and SSD.
+function tierBar(sp) {
+  if (!sp) return null;
+  const total = (sp.gpu || 0) + (sp.ram || 0) + (sp.ssd || 0);
+  if (!total) return null;
+  const parts = [['gpu', sp.gpu], ['ram', sp.ram], ['ssd', sp.ssd]].filter(([, v]) => v > 0);
+  const legend = parts.length === 1 && parts[0][0] === 'gpu' ? ['⚡ ' + t('tier.allgpu') + ' · ' + fmtSize(sp.gpu)]
+    : parts.map(([k, v]) => h('span', null, h('i', { class: 'dot tier-' + k }), t('tier.' + k) + ' ' + fmtSize(v)));
+  return h('div', { class: 'tiers', title: t('tier.help') },
+    h('div', { class: 'tier-bar' }, parts.map(([k, v]) => h('span', { class: 'tier-' + k, style: { width: Math.max(2, v * 100 / total).toFixed(1) + '%' } }))),
+    h('div', { class: 'tier-legend' }, legend));
 }
 function fitWhy(fit) {
   if (!fit) return '';
+  if (fit.stream) return t('fitwhy.stream');
   if (fit.level === 'nospace') return t('fitwhy.nospace');
   if (fit.diskSpill) return t('fitwhy.disk');
   if (fit.tight) return t('fitwhy.tight');
@@ -635,6 +667,7 @@ const Discover = {
       h('div', { class: 'title', text: m.name }),
       h('div', { class: 'meta', text: m.publisher + ' · ' + this.params(m) }),
       h('div', { class: 'desc', text: (m.desc && (m.desc[lang] || m.desc.en)) || '' }),
+      m.fit && m.fit.level !== 'toobig' && m.fit.level !== 'nospace' ? tierBar(m.fit.split) : null,
       h('div', { class: 'foot' },
         h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, badgeFit(m.fit), h('span', { class: 'small muted', text: v ? fmtSize(v.size * 1e9) : '' })),
         h('div', { 'data-cat': m.id }, this.action(m, true))));
@@ -644,7 +677,8 @@ const Discover = {
     return h('div', { class: 'row' },
       h('div', { class: 'main-col' },
         h('div', { class: 'name' }, m.name, this.tags(m)),
-        h('div', { class: 'sub', text: m.publisher + ' · ' + this.params(m) + ' · ' + m.license })),
+        h('div', { class: 'sub', text: m.publisher + ' · ' + this.params(m) + ' · ' + m.license }),
+        m.fit && m.fit.level !== 'toobig' && m.fit.level !== 'nospace' ? tierBar(m.fit.split) : null),
       h('div', { class: 'col', title: fitWhy(m.fit) }, v ? (v.q + ' · ' + fmtSize(v.size * 1e9)) : ''),
       badgeFit(m.fit),
       h('div', { class: 'actions', 'data-cat': m.id, style: { minWidth: '104px', justifyContent: 'flex-end' } }, this.action(m, false)));
@@ -907,7 +941,9 @@ const Library = {
       h('div', { class: 'main-col' },
         h('div', { class: 'name' }, m.name, status),
         h('div', { class: 'sub', title: m.path, text: sub }),
-        mine && r.state === 'failed' && r.error ? h('div', { class: 'sub', style: { color: 'var(--bad)' }, title: r.error, text: explain(r.error) || r.error }) : null),
+        m.missing ? null : tierBar(m.split),
+        mine && r.state === 'failed' && r.error ? h('div', { class: 'sub', style: { color: 'var(--bad)' }, title: r.error, text: failWhy(m, r.error) }) : null,
+        mine && r.state === 'failed' && m.source === 'ollama' ? h('button', { class: 'btn sm', style: { marginTop: '6px' }, onclick: () => findGGUF(m) }, t('why.ollama.find')) : null),
       h('div', { class: 'actions' }, actions));
   },
   async importOllama(ids) {
@@ -1281,7 +1317,7 @@ const Chat = {
     const m = this.current();
     try {
       await api('/ivme/chats/' + S.chat.id, { title, titleManual: S.chat.titleManual || undefined, model: S.chat.model, provider: m && !m.local ? m.provider : '', system: S.chat.system || '',
-        messages: msgs.map((x) => ({ role: x.role, content: x.content, reasoning: x.reasoning || undefined, attachments: x.attachments, stats: x.stats, error: x.error, model: x.model })) }, 'PUT');
+        messages: msgs.map((x) => ({ role: x.role, content: x.content, reasoning: x.reasoning || undefined, attachments: x.attachments, stats: x.stats, error: x.error, errorKind: x.errorKind, provider: x.provider, model: x.model })) }, 'PUT');
       this.loadList();
     } catch (_) { /* keep chatting even if saving failed */ }
   },
@@ -1356,7 +1392,8 @@ const Chat = {
       else if (r.state === 'loading') { cls = 'run'; txt = t('lib.loading', { s: Math.max(0, Math.round((Date.now() - new Date(r.since).getTime()) / 1000)) }); }
       else if (r.state === 'failed') {
         cls = 'err'; txt = t('chat.st.failed');
-        note = ['err', t('chat.failed') + ' ' + (explain(r.error) || r.error || ''), t('common.retry'), () => startModel(m.id)];
+        const lm = (st.library || []).find((x) => x.id === m.id);
+        note = ['err', t('chat.failed') + ' ' + failWhy(lm, r.error), t('common.retry'), () => startModel(m.id), lm];
       }
     }
     this.status.className = 'badge ' + cls;
@@ -1369,7 +1406,9 @@ const Chat = {
       this.note.hidden = !note;
       if (note) {
         this.note.className = 'banner ' + note[0];
+        const lm = note[4];
         this.note.append(h('div', { class: 'text' }, h('span', { class: 'small', text: note[1] })),
+          lm && lm.source === 'ollama' ? h('button', { class: 'btn sm primary', onclick: () => findGGUF(lm) }, t('why.ollama.find')) : null,
           h('button', { class: 'btn sm', onclick: note[3] }, note[2]),
           h('button', { class: 'btn sm ghost', onclick: () => showLogs() }, t('st.logs')));
       }
@@ -1433,7 +1472,7 @@ const Chat = {
       el.append(det);
     }
     if (m.error) {
-      const why = explain(m.error);
+      const why = m.errorKind ? t('why.cloud.' + m.errorKind, { p: m.provider || '' }) : explain(m.error);
       el.append(h('div', { text: why || m.error }));
       if (why) el.append(h('div', { class: 'stats', text: m.error }));
     } else {
@@ -1533,7 +1572,9 @@ const Chat = {
       if (!res.ok) {
         let msg = res.statusText;
         try { const j = await res.json(); msg = (typeof j.error === 'string' ? j.error : j.error && j.error.message) || msg; } catch (_) { /* not json */ }
-        throw new Error(msg);
+        const er = new Error(msg);
+        er.status = res.status;
+        throw er;
       }
       const reader = res.body.getReader();
       const dec = new TextDecoder();
@@ -1552,7 +1593,11 @@ const Chat = {
           if (data === '[DONE]') continue;
           let j;
           try { j = JSON.parse(data); } catch (_) { continue; }
-          if (j.error) throw new Error(typeof j.error === 'string' ? j.error : j.error.message || 'error');
+          if (j.error) {
+            const er = new Error(typeof j.error === 'string' ? j.error : j.error.message || 'error');
+            er.status = j.error.status;
+            throw er;
+          }
           if (j.timings) timings = j.timings;
           const delta = j.choices && j.choices[0] && j.choices[0].delta;
           if (!delta) continue;
@@ -1564,7 +1609,12 @@ const Chat = {
         }
       }
     } catch (e) {
-      if (e.name !== 'AbortError') { reply.error = e.message; el.classList.add('err'); }
+      if (e.name !== 'AbortError') {
+        reply.error = e.message;
+        if (!m.local) reply.errorKind = cloudErrorKind(e.status, e.message);
+        reply.provider = m.providerName;
+        el.classList.add('err');
+      }
     }
     reply.streaming = false;
     delete reply.waitText;
@@ -1693,6 +1743,31 @@ const Chat = {
     this.updateStatus();
   },
 };
+
+// failWhy explains why a model did not start, in a sentence or two; the
+// full engine output stays in the logs.
+function failWhy(m, err) {
+  const why = explain(err);
+  if (why) return why;
+  if (m && m.source === 'ollama' && /exited while loading/.test(err || '')) return t('why.ollama');
+  if (/exited while loading/.test(err || '')) return t('why.crash');
+  return (err || '').length > 220 ? err.slice(0, 220) + '…' : (err || '');
+}
+
+// findGGUF looks for the regular GGUF build of a model in Discover.
+function findGGUF(m) {
+  Discover.query = ((m && m.name) || '').split(/[:\d]/)[0].trim();
+  go('discover');
+}
+
+// cloudErrorKind sorts a cloud provider's refusal into what the user can do about it.
+function cloudErrorKind(status, msg) {
+  if (status === 401 || status === 403 || /api key was not accepted/i.test(msg)) return 'key';
+  if (status === 402 || /no credit/i.test(msg)) return 'credit';
+  if (status === 429 || /free limit|rate limit|quota/i.test(msg)) return 'limit';
+  if ([500, 502, 503, 504, 529].includes(status) || /busy|overloaded|high demand|unavailable/i.test(msg)) return 'busy';
+  return '';
+}
 
 // cleanTitle turns what a model wrote into a chat title, or '' if it is not one.
 function cleanTitle(s) {

@@ -4,6 +4,7 @@
 package cloud
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -100,6 +101,9 @@ func (e *Error) Error() string {
 	case 429:
 		return "too many requests or the free limit is used up; try again later (" + e.Message + ")"
 	}
+	if Busy(e.Status) {
+		return "the provider is busy right now; try again in a minute or pick another model (" + e.Message + ")"
+	}
 	if e.Message == "" {
 		return fmt.Sprintf("the provider answered %d", e.Status)
 	}
@@ -107,8 +111,23 @@ func (e *Error) Error() string {
 }
 
 // providerError reads an error body in the common shapes.
+// Busy reports a status that means "try again shortly".
+func Busy(status int) bool {
+	return status == 500 || status == 502 || status == 503 || status == 504 || status == 529
+}
+
+// RetryDelay is the first wait before asking a busy provider again.
+var RetryDelay = 1500 * time.Millisecond
+
 func providerError(resp *http.Response) error {
 	b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	// Gemini wraps its error in a list: [{"error": {...}}].
+	if t := bytes.TrimSpace(b); len(t) > 0 && t[0] == '[' {
+		var list []json.RawMessage
+		if json.Unmarshal(t, &list) == nil && len(list) > 0 {
+			b = list[0]
+		}
+	}
 	var j struct {
 		Error   json.RawMessage `json:"error"`
 		Message string          `json:"message"`

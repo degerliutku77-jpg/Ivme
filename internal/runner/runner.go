@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"ivme/internal/tiers"
 	"net"
 	"net/http"
 	"net/url"
@@ -42,6 +43,35 @@ const (
 type Options struct {
 	ContextSize int
 	SaveMemory  bool
+	// Machine is the memory the model can use, for splitting it between
+	// the graphics card, RAM and the SSD.
+	Machine tiers.Machine
+}
+
+// Context is the context size a model starts with: its own setting, the
+// global one, or (for the tiered plan, which must reserve the cache) a
+// size that suits most chats and agents.
+func Context(m library.Model, o Options) int {
+	if m.Settings.Context > 0 {
+		return m.Settings.Context
+	}
+	if o.ContextSize > 0 {
+		return o.ContextSize
+	}
+	n := 32768
+	if c := m.Info.ContextLength; c > 0 && c < n {
+		n = c
+	}
+	return n
+}
+
+// Tiers says where the model's weights go on this machine.
+func Tiers(m library.Model, o Options) tiers.Split {
+	kv := m.Info.KVBytesPerToken() * uint64(Context(m, o))
+	if o.SaveMemory {
+		kv /= 2
+	}
+	return tiers.Plan(tiers.Model{Size: uint64(m.Size), ExpertShare: m.Info.ExpertShare, ExpertLayers: m.Info.ExpertLayers, KV: kv}, o.Machine)
 }
 
 // Status is reported to the UI.
@@ -305,6 +335,22 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 
 var errStopped = errors.New("stopped")
 
+// exitCode describes how the engine ended, for crashes that print nothing.
+// Windows crash codes read best in hex (0xC0000005 is an access violation).
+func exitCode(cmd *exec.Cmd) string {
+	if cmd.ProcessState == nil {
+		return ""
+	}
+	c := cmd.ProcessState.ExitCode()
+	switch {
+	case c == -1:
+		return " (killed)"
+	case c > 255:
+		return fmt.Sprintf(" (exit code 0x%X)", uint32(c))
+	}
+	return fmt.Sprintf(" (exit code %d)", c)
+}
+
 // loadTimeout is how long one start attempt may take before it counts as
 // stuck (a graphics driver that hangs) and the next, safer plan is tried.
 // Reading the model is the slow part: allow for a slow USB disk.
@@ -374,7 +420,7 @@ func (r *Runner) launch(gen int, exe string, prefix []string, dir string, planAr
 			if stopped {
 				return errStopped
 			}
-			return fmt.Errorf("the engine exited while loading: %s", r.logs.reason())
+			return fmt.Errorf("the engine exited while loading%s: %s", exitCode(cmd), r.logs.reason())
 		case <-timeout.C:
 			r.kill()
 			return fmt.Errorf("the engine did not finish loading in %d minutes", int(wait.Minutes()))
@@ -502,6 +548,20 @@ func Plans(m library.Model, o Options) []Plan {
 		return out
 	}
 	var plans []Plan
+	// Mixture of experts that does not fit the graphics card: shared layers,
+	// cache and as many experts as fit go on the card, the other experts
+	// stay memory-mapped in RAM and on the SSD. This is the fastest layout
+	// llama.cpp has for these models, so it is tried first.
+	if len(manual) == 0 && m.Info.ExpertLayers > 0 {
+		if sp := Tiers(m, o); sp.CPUMoE > 0 {
+			tier := []string{"-ngl", "999", "--n-cpu-moe", strconv.Itoa(sp.CPUMoE), "-fa", "on", "-b", "2048", "-ub", "1024"}
+			var kv []string
+			if o.SaveMemory {
+				kv = []string{"-ctk", "q8_0", "-ctv", "q8_0"}
+			}
+			plans = append(plans, Plan{"tiered", withCtx(join(base, tier, kv, rec, m.Spec, extra), Context(m, o))})
+		}
+	}
 	if o.SaveMemory || len(m.Spec) > 0 {
 		var kv []string
 		if o.SaveMemory {

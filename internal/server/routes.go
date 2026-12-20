@@ -26,6 +26,7 @@ import (
 	"ivme/internal/library"
 	"ivme/internal/platform"
 	"ivme/internal/runner"
+	"ivme/internal/tiers"
 )
 
 func (a *App) routes(mux *http.ServeMux) {
@@ -118,6 +119,8 @@ type ModelView struct {
 	Path    string `json:"path"`
 	Missing bool   `json:"missing"`
 	Owned   bool   `json:"owned"`
+	// Split is where the weights go: graphics card, RAM and SSD.
+	Split tiers.Split `json:"split"`
 }
 
 // EngineView describes the inference engine.
@@ -178,8 +181,10 @@ func (a *App) State() StateView {
 	if !ok {
 		st.Engine.Error = a.engineError()
 	}
+	opts := runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory, Machine: a.machine()}
 	for _, m := range a.Lib.List() {
-		mv := ModelView{Model: m, Path: m.Main(), Missing: len(m.Missing()) > 0, Owned: m.Owned()}
+		m = a.withExperts(m)
+		mv := ModelView{Model: m, Path: m.Main(), Missing: len(m.Missing()) > 0, Owned: m.Owned(), Split: runner.Tiers(m, opts)}
 		if m.Owned() {
 			st.Used += m.Size
 		}

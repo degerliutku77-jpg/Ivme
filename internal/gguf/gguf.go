@@ -9,6 +9,8 @@ import (
 	"io"
 	"math"
 	"os"
+	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -32,6 +34,11 @@ type Info struct {
 	SplitCount      int    `json:"splitCount"`
 	HasChatTemplate bool   `json:"hasChatTemplate"`
 	TensorCount     uint64 `json:"tensorCount"`
+	// ExpertShare is the part of the weights in mixture-of-experts tensors
+	// (only a few of them work for each token), ExpertLayers the number of
+	// layers that have them. Zero when unknown or not an MoE model.
+	ExpertShare  float64 `json:"expertShare,omitempty"`
+	ExpertLayers int     `json:"expertLayers,omitempty"`
 }
 
 // IsMoE reports whether the model routes tokens through experts.
@@ -176,7 +183,72 @@ func Read(src io.Reader) (Info, error) {
 	if a == "clip" || strings.HasSuffix(info.Type, "mmproj") {
 		info.Type = "mmproj"
 	}
+	// The tensor list says how much of the model is experts. A short or
+	// odd list only loses that figure.
+	if info.Experts > 1 {
+		info.ExpertShare, info.ExpertLayers = rd.experts(info.TensorCount)
+	}
 	return info, nil
+}
+
+// experts reads the tensor list and measures the expert tensors by the
+// distance between data offsets.
+func (rd reader) experts(n uint64) (float64, int) {
+	if n == 0 || n > 1<<20 {
+		return 0, 0
+	}
+	type tensor struct {
+		off uint64
+		exp bool
+		blk int
+	}
+	ts := make([]tensor, 0, n)
+	for i := uint64(0); i < n; i++ {
+		name, err := rd.str(1 << 12)
+		if err != nil {
+			return 0, 0
+		}
+		nd, err := rd.u32()
+		if err != nil || nd > 8 {
+			return 0, 0
+		}
+		for j := uint32(0); j < nd; j++ {
+			if _, err := rd.u64(); err != nil {
+				return 0, 0
+			}
+		}
+		if _, err := rd.u32(); err != nil { // type
+			return 0, 0
+		}
+		off, err := rd.u64()
+		if err != nil {
+			return 0, 0
+		}
+		t := tensor{off: off, exp: strings.Contains(name, "_exps"), blk: -1}
+		if rest, ok := strings.CutPrefix(name, "blk."); ok {
+			if k := strings.IndexByte(rest, '.'); k > 0 {
+				if v, err := strconv.Atoi(rest[:k]); err == nil {
+					t.blk = v
+				}
+			}
+		}
+		ts = append(ts, t)
+	}
+	sort.Slice(ts, func(i, j int) bool { return ts[i].off < ts[j].off })
+	var total, exp uint64
+	layers := map[int]bool{}
+	for i := 0; i+1 < len(ts); i++ {
+		sz := ts[i+1].off - ts[i].off
+		total += sz
+		if ts[i].exp {
+			exp += sz
+			layers[ts[i].blk] = true
+		}
+	}
+	if total == 0 || exp == 0 {
+		return 0, 0
+	}
+	return float64(exp) / float64(total), len(layers)
 }
 
 func wanted(key string) bool {

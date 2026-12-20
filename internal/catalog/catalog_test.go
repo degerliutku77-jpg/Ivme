@@ -112,3 +112,25 @@ func TestRecommendForCPUOnly(t *testing.T) {
 	}
 	t.Logf("recommended: %v", rec)
 }
+
+func TestStreamFromSSD(t *testing.T) {
+	// gpt-oss-120b (63 GB, 5 B active) on a 12 GB card with 32 GB of RAM:
+	// too big for memory, but its experts can come from the SSD.
+	p := hw.Profile{RAMTotal: 32 * hw.GiB, RAMAvail: 28 * hw.GiB, DiskFree: 2000 * hw.GiB, GPUs: []hw.GPU{{Name: "RTX 4070", Vendor: "nvidia", VRAM: 12 * hw.GiB}}}
+	f := Estimate(p, 63*hw.GiB, 0, true, 117, 5.1, Options{ContextSize: 8192})
+	if f.Level != Slow || !f.Stream || f.Split.GPU == 0 || f.Split.SSD == 0 {
+		t.Fatalf("moe: %+v", f)
+	}
+	// A dense model that size cannot stream.
+	if f := Estimate(p, 63*hw.GiB, 0, false, 70, 70, Options{ContextSize: 8192}); f.Level != TooBig || f.Stream {
+		t.Fatalf("dense: %+v", f)
+	}
+}
+
+func TestStreamTooSlow(t *testing.T) {
+	// A 134 GB model with 12 B active would read ~5 GB per word: not offered.
+	p := hw.Profile{RAMTotal: 32 * hw.GiB, RAMAvail: 28 * hw.GiB, DiskFree: 2000 * hw.GiB, GPUs: []hw.GPU{{Name: "RTX 4070", Vendor: "nvidia", VRAM: 12 * hw.GiB}}}
+	if f := Estimate(p, 134*hw.GiB, 0, true, 220, 12, Options{ContextSize: 8192}); f.Level != TooBig {
+		t.Fatalf("too slow to stream: %+v", f)
+	}
+}

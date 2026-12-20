@@ -25,10 +25,12 @@ import (
 	"ivme/internal/config"
 	"ivme/internal/download"
 	"ivme/internal/engine"
+	"ivme/internal/gguf"
 	"ivme/internal/hf"
 	"ivme/internal/hw"
 	"ivme/internal/library"
 	"ivme/internal/runner"
+	"ivme/internal/tiers"
 )
 
 // App holds the running services.
@@ -58,6 +60,7 @@ type App struct {
 	profile  hw.Profile
 	profAt   time.Time
 	hfMu     sync.Mutex
+	experts  sync.Map // model file -> [expert share, expert layers]
 	hfCache  map[string]hfEntry
 	clients  atomic.Int32
 	lastSeen atomic.Int64
@@ -98,7 +101,7 @@ func New(version, dataDir string, portable bool, cfg *config.Store, ui fs.FS, lo
 	a.DL.DiskFree = hw.DiskFree
 	a.Run = runner.New(a.Eng, func() runner.Options {
 		s := a.Cfg.Get()
-		return runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory}
+		return runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory, Machine: a.machine()}
 	})
 	a.catalog.Store(catalog.Builtin())
 	now := time.Now().UnixNano()
@@ -119,7 +122,42 @@ func (a *App) prepare(m library.Model) library.Model {
 	if ok {
 		m.Args, m.Spec = c.Args, c.Spec
 	}
+	return a.withExperts(m)
+}
+
+// withExperts fills in how much of an MoE model is experts, for models
+// added before Ivme measured it. The answer is kept for each file.
+func (a *App) withExperts(m library.Model) library.Model {
+	if m.Info.Experts <= 1 || m.Info.ExpertLayers > 0 || len(m.Missing()) > 0 {
+		return m
+	}
+	path := m.Main()
+	if v, ok := a.experts.Load(path); ok {
+		e := v.([2]float64)
+		m.Info.ExpertShare, m.Info.ExpertLayers = e[0], int(e[1])
+		return m
+	}
+	if info, err := gguf.ReadFile(path); err == nil {
+		m.Info.ExpertShare, m.Info.ExpertLayers = info.ExpertShare, info.ExpertLayers
+	}
+	a.experts.Store(path, [2]float64{m.Info.ExpertShare, float64(m.Info.ExpertLayers)})
 	return m
+}
+
+// machine is the memory a model can use here.
+func (a *App) machine() tiers.Machine {
+	p := a.Profile(false)
+	var mc tiers.Machine
+	if g, ok := p.MainGPU(); ok && !(g.Shared && g.Vendor == "apple") {
+		// Leave room for the desktop and other programs on the card.
+		if v := p.GPUMemory(); v > 1536*hw.MiB {
+			mc.VRAM = v/100*92 - 600*hw.MiB
+		}
+	}
+	if p.RAMAvail > 1536*hw.MiB {
+		mc.RAM = p.RAMAvail - 1536*hw.MiB
+	}
+	return mc
 }
 
 // Quit asks the app to shut down.

@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // Message is one chat turn in the OpenAI format the UI speaks. Content is
@@ -87,7 +88,12 @@ func (s *Writer) Reasoning(t string) {
 
 // Fail reports an error that happened after the answer started.
 func (s *Writer) Fail(err error) {
-	s.send(map[string]any{"error": map[string]string{"message": err.Error()}})
+	e := map[string]any{"message": err.Error()}
+	var ce *Error
+	if errors.As(err, &ce) {
+		e["status"] = ce.Status
+	}
+	s.send(map[string]any{"error": e})
 }
 
 // Done ends the stream.
@@ -125,23 +131,38 @@ func (c *Client) openaiChat(ctx context.Context, acc Account, model string, msgs
 		req0["max_tokens"] = 1024 // room for models that think first
 	}
 	body, _ := json.Marshal(req0)
-	req, err := http.NewRequestWithContext(ctx, "POST", acc.base()+"/chat/completions", bytes.NewReader(body))
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "text/event-stream")
-	if acc.Key != "" {
-		req.Header.Set("Authorization", "Bearer "+acc.Key)
-	}
-	resp, err := c.HTTP.Do(req)
-	if err != nil {
-		return err
+	var resp *http.Response
+	// A busy provider ("high demand", overloaded) often answers a moment
+	// later: try again twice before giving up.
+	for try := 0; ; try++ {
+		req, err := http.NewRequestWithContext(ctx, "POST", acc.base()+"/chat/completions", bytes.NewReader(body))
+		if err != nil {
+			return err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "text/event-stream")
+		if acc.Key != "" {
+			req.Header.Set("Authorization", "Bearer "+acc.Key)
+		}
+		resp, err = c.HTTP.Do(req)
+		if err != nil {
+			return err
+		}
+		if resp.StatusCode == 200 {
+			break
+		}
+		perr := providerError(resp)
+		resp.Body.Close()
+		if !Busy(resp.StatusCode) || try >= 2 {
+			return perr
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(RetryDelay * time.Duration(1+try*2)):
+		}
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return providerError(resp)
-	}
 	// Pass the stream through, renaming "reasoning" (OpenRouter, Groq)
 	// to the "reasoning_content" the chat reads.
 	sc := bufio.NewScanner(resp.Body)
@@ -166,13 +187,14 @@ func (c *Client) openaiChat(ctx context.Context, acc Account, model string, msgs
 			} `json:"choices"`
 			Error *struct {
 				Message string `json:"message"`
+				Code    int    `json:"code"`
 			} `json:"error"`
 		}
 		if json.Unmarshal([]byte(data), &chunk) != nil {
 			continue
 		}
 		if chunk.Error != nil {
-			out.Fail(errors.New(chunk.Error.Message))
+			out.Fail(&Error{Status: chunk.Error.Code, Message: chunk.Error.Message})
 			out.Done()
 			return nil
 		}
