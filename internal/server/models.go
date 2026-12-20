@@ -19,6 +19,7 @@ import (
 	"ivme/internal/engine"
 	"ivme/internal/gguf"
 	"ivme/internal/hf"
+	"ivme/internal/hw"
 	"ivme/internal/library"
 	"ivme/internal/ollama"
 )
@@ -213,6 +214,13 @@ func (a *App) Pull(ctx context.Context, req PullRequest) (jobID, modelID string,
 	if !a.Lib.RootAvailable() {
 		return "", "", fmt.Errorf("the models folder %s cannot be reached; connect that drive or choose another place in Settings", a.Lib.Root())
 	}
+	if root := a.Lib.Root(); hw.IsFAT(hw.FileSystem(root)) {
+		for _, f := range q.Files {
+			if f.Size > hw.MaxFATFile {
+				return "", "", fmt.Errorf("%s · %s has a %.1f GB file, but the drive at %s is formatted as FAT32, which cannot store files over 4 GB; choose another drive in Settings or reformat this one as exFAT or NTFS", name, q.Tag, float64(f.Size)/1e9, root)
+			}
+		}
+	}
 	a.ensureEngineQueued(ctx)
 
 	client := a.hfClient()
@@ -244,18 +252,33 @@ func sameHost(a, b string) bool {
 }
 
 // ensureEngineQueued installs the engine in the background if it is missing.
+// A failed engine download is resumed rather than started again.
 func (a *App) ensureEngineQueued(ctx context.Context) {
 	if _, ok := a.Eng.Current(); ok {
 		return
 	}
 	for _, s := range a.DL.List() {
-		if s.Kind == "engine" && (s.State == download.Queued || s.State == download.Running || s.State == download.Paused) {
+		if s.Kind != "engine" {
+			continue
+		}
+		switch s.State {
+		case download.Queued, download.Running:
+			return
+		case download.Paused, download.Failed:
+			a.DL.Resume(s.ID)
 			return
 		}
 	}
 	if _, err := a.InstallEngine(ctx, a.Cfg.Get().EngineBackend); err != nil {
 		a.Log.Printf("engine install: %v", err)
+		a.engineErr.Store(err.Error())
 	}
+}
+
+// engineError is why the engine could not be queued, "" when it was.
+func (a *App) engineError() string {
+	s, _ := a.engineErr.Load().(string)
+	return s
 }
 
 var errEngineCurrent = errors.New("the newest engine is already installed")
@@ -266,6 +289,16 @@ func (a *App) InstallEngine(ctx context.Context, backend string) (string, error)
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	rels, err := engine.FetchReleases(ctx, a.DL.Client(), a.GitHubAPI)
+	if err != nil && (a.GitHubAPI == "" || a.GitHubReleases != "") {
+		// The API is often rate limited; the download pages are not.
+		rel, ferr := engine.LatestRelease(ctx, a.DL.Client(), a.GitHubReleases, runtime.GOOS, runtime.GOARCH, backend)
+		if ferr == nil {
+			a.Log.Printf("github api: %v; using the release page instead", err)
+			rels, err = []engine.Release{rel}, nil
+		} else {
+			err = fmt.Errorf("%w; %v", err, ferr)
+		}
+	}
 	if err != nil {
 		return "", fmt.Errorf("could not reach GitHub: %w", err)
 	}
@@ -276,6 +309,7 @@ func (a *App) InstallEngine(ctx context.Context, backend string) (string, error)
 	if cur, ok := a.Eng.Current(); ok && cur.Tag == rel.Tag && cur.Backend == backend {
 		return "", fmt.Errorf("%w: llama.cpp %s (%s)", errEngineCurrent, rel.Tag, backend)
 	}
+	a.engineErr.Store("")
 	job := a.Eng.InstallJob(rel, assets, backend)
 	install := job.OnDone
 	job.OnDone = func(j *download.Job) error {

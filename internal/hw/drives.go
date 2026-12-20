@@ -16,6 +16,36 @@ type Drive struct {
 	Removable bool   `json:"removable"` // USB sticks and external disks
 	Network   bool   `json:"network,omitempty"`
 	ReadOnly  bool   `json:"readOnly,omitempty"` // e.g. an NTFS disk on a Mac
+	FS        string `json:"fs,omitempty"`       // file system: NTFS, FAT32, exFAT, ext4...
+}
+
+// MaxFATFile is the largest file FAT32 can hold (4 GB minus one byte).
+// USB sticks often come formatted this way; most models are bigger.
+const MaxFATFile = 1<<32 - 1
+
+// IsFAT reports whether fs is FAT12/16/32 (not exFAT).
+func IsFAT(fs string) bool {
+	switch strings.ToLower(fs) {
+	case "fat", "fat12", "fat16", "fat32", "vfat", "msdos":
+		return true
+	}
+	return false
+}
+
+// FileSystem names the file system that holds path (or its nearest
+// existing parent folder), "" when unknown.
+func FileSystem(path string) string {
+	p := filepath.Clean(path)
+	for {
+		if fs := fsName(p); fs != "" {
+			return fs
+		}
+		parent := filepath.Dir(p)
+		if parent == p {
+			return ""
+		}
+		p = parent
+	}
 }
 
 // Within reports whether path lies on d (d.Path itself included).

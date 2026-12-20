@@ -48,7 +48,7 @@ const I18N = {
     'lib.speed': '{v} tokens/s', 'lib.nospeed': 'Speed not measured',
     'lib.src.catalog': 'Catalog', 'lib.src.hf': 'Hugging Face', 'lib.src.ollama': 'Ollama', 'lib.src.local': 'Local file',
     'lib.pause': 'Pause', 'lib.resume': 'Resume', 'lib.dismiss': 'Dismiss', 'lib.eta': '{t} left',
-    'lib.st.queued': 'Waiting', 'lib.st.paused': 'Paused', 'lib.st.failed': 'Failed', 'lib.st.done': 'Done', 'lib.st.canceled': 'Canceled', 'lib.st.verify': 'Checking the part already downloaded', 'lib.st.finish': 'Finishing',
+    'lib.st.queued': 'Waiting', 'lib.st.paused': 'Paused', 'lib.st.failed': 'Failed', 'lib.st.done': 'Done', 'lib.st.canceled': 'Canceled', 'lib.st.verify': 'Checking the file', 'lib.st.move': 'Moving', 'lib.st.finish': 'Finishing',
     'lib.removeq': 'Remove {name}?', 'lib.removeq.owned': 'The downloaded files ({s}) will be deleted.', 'lib.removeq.ref': 'Only the entry is removed; the file stays where it is.',
     'lib.removed': 'Removed',
     'lib.benched': '{name}: {v} tokens/s',
@@ -92,6 +92,11 @@ const I18N = {
     'st.loc.free': '{f} free of {t}', 'st.loc.system': 'System disk', 'st.loc.local': 'Local disk', 'st.loc.removable': 'External', 'st.loc.network': 'Network',
     'st.loc.readonly': 'Read-only', 'st.loc.current': 'In use', 'st.loc.custom': 'Or enter a folder', 'st.loc.use': 'Use this place', 'st.loc.default': 'Back to default',
     'st.loc.done': 'New models will be saved to {p}', 'st.loc.none': 'No disks found.',
+    'st.loc.elsewhere': '{n} models ({s}) are still in another folder.', 'st.loc.move': 'Move them here',
+    'st.loc.move.sub': 'They are copied here, then deleted from the old place. Downloads wait until it is done.', 'st.loc.moving': 'Moving models…',
+    'st.loc.fat': 'FAT32 · max 4 GB per file', 'st.loc.move.started': 'Moving models. You can follow it in the Library.', 'job.move': 'Moving {n} models to {to}', 'job.moved': '{n} models moved to {to}',
+    'lib.engine.failed': 'The engine could not be installed', 'chat.st.noengine': 'Engine not installed', 'chat.st.engine': 'Installing engine {p}%',
+    'chat.engine.missing': 'The engine (llama.cpp) is needed to run models.', 'chat.failed': 'The model could not start.',
     'lib.loc.missing': 'The disk for new models is not connected', 'lib.loc.missing.sub': 'Connect it, or choose another place in Settings.',
     'st.storage': 'Storage', 'st.data': 'Data folder', 'st.data.portable': 'Portable mode: everything is stored next to the program, so you can carry it on a drive.',
     'st.data.user': 'Stored in your user folder.', 'st.open': 'Open folder', 'st.used': 'Downloaded models use {s}',
@@ -149,7 +154,7 @@ const I18N = {
     'lib.speed': 'saniyede {v} token', 'lib.nospeed': 'Hız ölçülmedi',
     'lib.src.catalog': 'Katalog', 'lib.src.hf': 'Hugging Face', 'lib.src.ollama': 'Ollama', 'lib.src.local': 'Yerel dosya',
     'lib.pause': 'Duraklat', 'lib.resume': 'Devam et', 'lib.dismiss': 'Gizle', 'lib.eta': '{t} kaldı',
-    'lib.st.queued': 'Sırada', 'lib.st.paused': 'Duraklatıldı', 'lib.st.failed': 'Başarısız', 'lib.st.done': 'Tamamlandı', 'lib.st.canceled': 'İptal edildi', 'lib.st.verify': 'Daha önce inen kısım kontrol ediliyor', 'lib.st.finish': 'Bitiriliyor',
+    'lib.st.queued': 'Sırada', 'lib.st.paused': 'Duraklatıldı', 'lib.st.failed': 'Başarısız', 'lib.st.done': 'Tamamlandı', 'lib.st.canceled': 'İptal edildi', 'lib.st.verify': 'Dosya kontrol ediliyor', 'lib.st.move': 'Taşınıyor', 'lib.st.finish': 'Bitiriliyor',
     'lib.removeq': '{name} kaldırılsın mı?', 'lib.removeq.owned': 'İndirilen dosyalar ({s}) silinecek.', 'lib.removeq.ref': 'Sadece listeden çıkar, dosya yerinde kalır.',
     'lib.removed': 'Kaldırıldı',
     'lib.benched': '{name}: saniyede {v} token',
@@ -193,6 +198,11 @@ const I18N = {
     'st.loc.free': '{t} diskte {f} boş', 'st.loc.system': 'Sistem diski', 'st.loc.local': 'Yerel disk', 'st.loc.removable': 'Harici', 'st.loc.network': 'Ağ',
     'st.loc.readonly': 'Salt okunur', 'st.loc.current': 'Kullanılıyor', 'st.loc.custom': 'Ya da bir klasör yaz', 'st.loc.use': 'Burayı kullan', 'st.loc.default': 'Varsayılana dön',
     'st.loc.done': 'Yeni modeller artık şuraya kaydedilecek: {p}', 'st.loc.none': 'Disk bulunamadı.',
+    'st.loc.elsewhere': '{n} model ({s}) hâlâ başka bir klasörde.', 'st.loc.move': 'Hepsini buraya taşı',
+    'st.loc.move.sub': 'Önce buraya kopyalanır, sonra eski yerden silinir. Bu sırada indirmeler bekler.', 'st.loc.moving': 'Modeller taşınıyor…',
+    'st.loc.fat': 'FAT32 · dosya başına en fazla 4 GB', 'st.loc.move.started': 'Modeller taşınıyor. Kütüphane sayfasından takip edebilirsin.', 'job.move': '{n} model {to} konumuna taşınıyor', 'job.moved': '{n} model {to} konumuna taşındı',
+    'lib.engine.failed': 'Motor kurulamadı', 'chat.st.noengine': 'Motor kurulu değil', 'chat.st.engine': 'Motor kuruluyor %{p}',
+    'chat.engine.missing': 'Modelleri çalıştırmak için motor (llama.cpp) gerekiyor.', 'chat.failed': 'Model başlatılamadı.',
     'lib.loc.missing': 'Yeni modellerin kaydedileceği disk bağlı değil', 'lib.loc.missing.sub': 'Diski tak ya da Ayarlar\'dan başka bir yer seç.',
     'st.storage': 'Depolama', 'st.data': 'Veri klasörü', 'st.data.portable': 'Taşınabilir mod: her şey programın yanında durur, harici diskte taşıyabilirsin.',
     'st.data.user': 'Kullanıcı klasöründe saklanıyor.', 'st.open': 'Klasörü aç', 'st.used': 'İndirilen modeller {s} yer kaplıyor',
@@ -440,8 +450,13 @@ function libSig(st) {
     (st.library || []).map((m) => [m.id, m.missing, m.bench && m.bench.generate, m.settings]),
     (st.downloads || []).map((d) => [d.id, d.state, d.phase]),
     st.runner.state, st.runner.modelId, st.runner.error, st.engine.installed, st.engine.tag,
-    st.storage && st.storage.available,
+    st.storage && st.storage.available, st.engine.error,
   ]);
+}
+
+function jobTitle(j) {
+  if (j.kind === 'move' && j.meta) return t(j.state === 'done' ? 'job.moved' : 'job.move', { n: j.meta.count, to: j.meta.to });
+  return j.title;
 }
 
 function activeDownloads(st) {
@@ -708,9 +723,10 @@ const Library = {
         root.append(h('div', { class: 'banner info' }, h('span', { class: 'spin' }),
           h('div', { class: 'text' }, h('strong', { text: t('lib.engine.dl') }), h('span', { class: 'small', text: t('lib.engine.dl.sub') }))));
       } else {
-        root.append(h('div', { class: 'banner warn' },
-          h('div', { class: 'text' }, h('strong', { text: t('lib.engine.missing') }), h('span', { class: 'small', text: t('lib.engine.missing.sub') })),
-          h('button', { class: 'btn primary', onclick: installEngine }, t('lib.engine.install'))));
+        const why = st.engine.error;
+        root.append(h('div', { class: 'banner ' + (why ? 'err' : 'warn') },
+          h('div', { class: 'text' }, h('strong', { text: why ? t('lib.engine.failed') : t('lib.engine.missing') }), h('span', { class: 'small', text: why || t('lib.engine.missing.sub') })),
+          h('button', { class: 'btn primary', onclick: () => installEngine() }, why ? t('common.retry') : t('lib.engine.install'))));
       }
     }
     if (st.storage && !st.storage.available) {
@@ -743,7 +759,7 @@ const Library = {
     if (j.state === 'running') {
       if (j.phase === 'verify') return t('lib.st.verify');
       if (j.phase === 'finish') return t('lib.st.finish');
-      const parts = [fmtSize(j.done) + ' / ' + fmtSize(j.total)];
+      const parts = [(j.kind === 'move' ? t('lib.st.move') + ' · ' : '') + fmtSize(j.done) + ' / ' + fmtSize(j.total)];
       if (j.speed > 0) parts.push(fmtNum(j.speed / 1e6, 1) + ' MB/s');
       if (j.eta > 0) parts.push(t('lib.eta', { t: fmtEta(j.eta) }));
       return parts.join(' · ');
@@ -761,7 +777,7 @@ const Library = {
     else buttons.push(h('button', { class: 'btn sm ghost', onclick: act('dismiss') }, t('lib.dismiss')));
     return h('div', { class: 'row', 'data-job': j.id },
       h('div', { class: 'main-col' },
-        h('div', { class: 'name', text: j.title }),
+        h('div', { class: 'name', text: jobTitle(j) }),
         h('div', { class: 'sub job-text', text: this.jobText(j) }),
         h('div', { class: 'progress' + (j.state === 'paused' ? ' paused' : j.state === 'failed' ? ' failed' : '') }, h('div', { style: { width: pct.toFixed(1) + '%' } }))),
       h('div', { class: 'actions' }, buttons));
@@ -991,6 +1007,10 @@ const Chat = {
     const sys = h('button', { class: 'btn ghost sm', onclick: () => this.editSystem() }, t('chat.system'));
     root.append(h('div', { class: 'chat-top' }, this.select, this.status, h('span', { class: 'spacer' }), sys,
       h('button', { class: 'btn sm', onclick: () => { if (S.chat.ctrl) S.chat.ctrl.abort(); S.chat.messages = []; this.drawMessages(); } }, t('chat.new'))));
+    this.note = h('div', { class: 'banner', hidden: true, style: { margin: '0 0 8px' } });
+    this.noteSig = null;
+    this.engineWas = st.engine.installed;
+    root.append(this.note);
     this.msgs = h('div', { class: 'chat-msgs' });
     this.scroll = h('div', { class: 'chat-scroll' }, this.msgs);
     this.input = h('textarea', { class: 'input', rows: '1' });
@@ -1025,16 +1045,43 @@ const Chat = {
   },
   updateStatus() {
     if (!this.status) return;
-    const r = S.state.runner;
+    const st = S.state;
+    const r = st.runner;
     let cls = '', txt = t('chat.st.stopped');
-    if (r.modelId === S.chat.model) {
+    let note = null;
+    const ej = (st.downloads || []).find((d) => d.kind === 'engine' && (d.state === 'running' || d.state === 'queued'));
+    if (!st.engine.installed) {
+      if (ej) { cls = 'run'; txt = t('chat.st.engine', { p: ej.total ? Math.floor(ej.done * 100 / ej.total) : 0 }); }
+      else {
+        cls = 'err'; txt = t('chat.st.noengine');
+        note = ['err', st.engine.error || t('chat.engine.missing'), st.engine.error ? t('common.retry') : t('lib.engine.install'), () => installEngine()];
+      }
+    } else if (r.modelId === S.chat.model) {
       if (r.state === 'ready') { cls = 'fast'; txt = t('chat.st.ready'); }
-      else if (r.state === 'loading') { cls = 'run'; txt = t('chat.st.loading'); }
-      else if (r.state === 'failed') { cls = 'err'; txt = t('chat.st.failed'); }
+      else if (r.state === 'loading') { cls = 'run'; txt = t('lib.loading', { s: Math.max(0, Math.round((Date.now() - new Date(r.since).getTime()) / 1000)) }); }
+      else if (r.state === 'failed') {
+        cls = 'err'; txt = t('chat.st.failed');
+        note = ['err', t('chat.failed') + ' ' + (explain(r.error) || r.error || ''), t('common.retry'), () => startModel(S.chat.model)];
+      }
     }
     this.status.className = 'badge ' + cls;
     this.status.title = r.modelId === S.chat.model && r.error ? r.error : '';
     this.status.textContent = txt;
+    const noteSig = note ? note[0] + note[1] : '';
+    if (this.note && noteSig !== this.noteSig) {
+      this.noteSig = noteSig;
+      this.note.replaceChildren();
+      this.note.hidden = !note;
+      if (note) {
+        this.note.className = 'banner ' + note[0];
+        this.note.append(h('div', { class: 'text' }, h('span', { class: 'small', text: note[1] })),
+          h('button', { class: 'btn sm', onclick: note[3] }, note[2]),
+          h('button', { class: 'btn sm ghost', onclick: () => showLogs() }, t('st.logs')));
+      }
+    }
+    // The engine finished installing while this page was open: load the model.
+    if (st.engine.installed && this.engineWas === false && r.state !== 'loading' && r.modelId !== S.chat.model && S.chat.model) startModel(S.chat.model);
+    this.engineWas = st.engine.installed;
     if (this.input) this.input.placeholder = t('chat.placeholder', { name: this.modelName() });
   },
   drawMessages() {
@@ -1251,6 +1298,13 @@ function driveName(dr) {
   return dr.label || dr.path;
 }
 
+async function moveModels() {
+  try {
+    await api('/ivme/models/move', {});
+    toast(t('st.loc.move.started'));
+  } catch (e) { fail(e); }
+}
+
 // chooseStorage lets people pick the disk (C:, D:, a USB disk…) or a folder
 // that new models are downloaded to.
 function chooseStorage() {
@@ -1286,6 +1340,7 @@ function chooseStorage() {
         if (dr.removable) tags.push(h('span', { class: 'tag', text: t('st.loc.removable') }));
         if (dr.network) tags.push(h('span', { class: 'tag', text: t('st.loc.network') }));
         if (dr.readOnly) tags.push(h('span', { class: 'badge err', text: t('st.loc.readonly') }));
+        else if (/^(fat|fat16|fat32|vfat|msdos)$/i.test(dr.fs || '')) tags.push(h('span', { class: 'badge slow', text: t('st.loc.fat') }));
         const el = h('label', { class: 'opt' + (radio.checked ? ' sel' : ''), title: dr.target, style: dr.readOnly ? { opacity: '0.55', cursor: 'not-allowed' } : null }, radio,
           h('div', { class: 'grow' },
             h('div', null, h('strong', { text: driveName(dr) }), ' ', tags),
@@ -1336,7 +1391,7 @@ const Settings = {
         field(t('st.hf.token'), t('st.hf.token.help'), h('div', { class: 'control' }, token,
           s.hfTokenSet ? h('button', { class: 'btn sm ghost', onclick: () => saveSettings({ hfToken: '' }) }, t('st.hf.token.clear')) : null))),
       h('h2', { text: t('st.storage') }),
-      h('div', { class: 'list', id: 'storage-box' }, this.storage()),
+      h('div', { class: 'list', id: 'storage-box' }, ...this.storage()),
       h('div', { class: 'list', style: { marginTop: '8px' } },
         field(t('st.data'), (st.portable ? t('st.data.portable') : t('st.data.user')) + ' ' + t('st.used', { s: fmtSize(st.used) }) + '.',
           h('div', { class: 'control' }, h('code', { style: { overflowWrap: 'anywhere' }, text: st.dataDir }),
@@ -1352,11 +1407,19 @@ const Settings = {
   },
   storage() {
     const sv = S.state.storage;
-    return field(t('st.loc'), t('st.loc.help'), h('div', { class: 'control' },
+    const fat = /^(fat|fat16|fat32|vfat|msdos)$/i.test(sv.fs || '');
+    const rows = [field(t('st.loc'), t('st.loc.help'), h('div', { class: 'control' },
       h('code', { style: { overflowWrap: 'anywhere' }, text: sv.path }),
       sv.available ? null : h('span', { class: 'badge err', text: t('st.loc.missing') }),
+      fat ? h('span', { class: 'badge slow', text: t('st.loc.fat') }) : null,
       h('button', { class: 'btn sm primary', onclick: chooseStorage }, t('st.loc.change')),
-      sv.available ? h('button', { class: 'btn sm', onclick: () => api('/ivme/open', { what: 'models' }).catch(fail) }, icon('folder'), t('st.open')) : null));
+      sv.available ? h('button', { class: 'btn sm', onclick: () => api('/ivme/open', { what: 'models' }).catch(fail) }, icon('folder'), t('st.open')) : null))];
+    const moving = (S.state.downloads || []).some((d) => d.kind === 'move' && (d.state === 'running' || d.state === 'queued'));
+    if (sv.available && (sv.elsewhere > 0 || moving)) {
+      rows.push(field(moving ? t('st.loc.moving') : t('st.loc.elsewhere', { n: sv.elsewhere, s: fmtSize(sv.elsewhereSize) }), t('st.loc.move.sub'),
+        h('div', { class: 'control' }, h('button', { class: 'btn sm', disabled: moving, onclick: moveModels }, moving ? h('span', { class: 'spin' }) : icon('folder'), t('st.loc.move')))));
+    }
+    return rows;
   },
   engine() {
     const st = S.state;
@@ -1379,9 +1442,10 @@ const Settings = {
   },
   update(prev) {
     const a = prev, b = S.state;
-    if (a && JSON.stringify(a.storage) !== JSON.stringify(b.storage)) {
+    const moveSig = (x) => JSON.stringify((x.downloads || []).filter((d) => d.kind === 'move').map((d) => d.state));
+    if (a && (JSON.stringify(a.storage) !== JSON.stringify(b.storage) || moveSig(a) !== moveSig(b))) {
       const sbox = document.getElementById('storage-box');
-      if (sbox) sbox.replaceChildren(this.storage());
+      if (sbox) sbox.replaceChildren(...this.storage());
     }
     if (!a || a.engine.tag !== b.engine.tag || a.engine.installed !== b.engine.installed || JSON.stringify(a.profile.gpus) !== JSON.stringify(b.profile.gpus) ||
         JSON.stringify(activeDownloads(a).filter((d) => d.kind === 'engine').map((d) => d.state)) !== JSON.stringify(activeDownloads(b).filter((d) => d.kind === 'engine').map((d) => d.state))) {

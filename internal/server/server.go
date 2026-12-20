@@ -45,7 +45,10 @@ type App struct {
 	UI       fs.FS
 
 	// Endpoints that tests point at local fakes.
-	GitHubAPI string
+	GitHubAPI      string
+	GitHubReleases string // web page used when the API refuses (rate limit)
+
+	engineErr atomic.Value // string: why the engine could not be installed
 
 	catalog atomic.Value // catalog.Catalog
 
@@ -133,6 +136,11 @@ func (a *App) Background(ctx context.Context) {
 	go a.updateCatalog(ctx)
 	go a.exitWatcher(ctx)
 	go func() { a.Profile(false) }() // warm the cache
+	// Models but no engine: an earlier install failed (offline, GitHub
+	// busy). Try again now so the models can run.
+	if len(a.Lib.List()) > 0 {
+		go a.ensureEngineQueued(ctx)
+	}
 }
 
 // exitWatcher closes the app when the window is gone and nothing else needs it.

@@ -14,9 +14,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 )
 
@@ -56,6 +58,11 @@ type Job struct {
 	OnDone func(*Job) error `json:"-"`
 	// OnCancel runs when the user cancels (to remove leftovers).
 	OnCancel func(*Job) `json:"-"`
+	// Work replaces the downloading for jobs that are not downloads (for
+	// example moving models to another drive). It reports bytes done
+	// through progress. Total is then taken from WorkSize.
+	Work     func(ctx context.Context, j *Job, progress func(int64)) error `json:"-"`
+	WorkSize int64                                                         `json:"-"`
 
 	total   int64
 	done    atomic.Int64
@@ -105,8 +112,11 @@ func New() *Manager {
 			DialContext:           (&net.Dialer{Timeout: 20 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
 			TLSHandshakeTimeout:   20 * time.Second,
 			ResponseHeaderTimeout: 60 * time.Second,
-			MaxIdleConns:          4,
+			MaxIdleConns:          16,
+			MaxIdleConnsPerHost:   8,
 			IdleConnTimeout:       90 * time.Second,
+			// HTTP/1.1 on purpose: large files use several connections at
+			// once, and HTTP/2 would squeeze them into one.
 		}},
 	}
 	go m.worker()
@@ -133,7 +143,7 @@ func (m *Manager) add(j *Job, st State) string {
 	}
 	j.state = st
 	j.created = time.Now()
-	j.total = 0
+	j.total = j.WorkSize
 	for _, t := range j.Tasks {
 		j.total += t.Size
 	}
@@ -152,12 +162,12 @@ func onDisk(j *Job) (have, need int64) {
 			have += fi.Size()
 			continue
 		}
-		if fi, err := os.Stat(t.Dest + ".part"); err == nil {
-			have += fi.Size()
-			need += t.Size - fi.Size()
-		} else {
-			need += t.Size
+		n := partHave(t)
+		have += n
+		if runtime.GOOS == "windows" && loadSegments(t.Dest, t.Size) != nil {
+			continue // the full size was reserved when the download started
 		}
+		need += t.Size - n
 	}
 	return have, need
 }
@@ -248,7 +258,7 @@ func (m *Manager) Dismiss(id string) {
 
 func (m *Manager) cleanup(j *Job) {
 	for _, t := range j.Tasks {
-		os.Remove(t.Dest + ".part")
+		removePart(t.Dest)
 	}
 	if j.OnCancel != nil {
 		j.OnCancel(j)
@@ -280,6 +290,9 @@ func (m *Manager) snapshot(j *Job) Snapshot {
 	phase, _ := j.phase.Load().(string)
 	s := Snapshot{ID: j.ID, Title: j.Title, Kind: j.Kind, Meta: j.Meta, State: j.state, Phase: phase,
 		Total: j.total, Done: j.done.Load(), Error: j.err, Created: j.created, Ended: j.ended}
+	if j.state == Done && s.Total > 0 {
+		s.Done = s.Total // nothing is missing, whatever the last progress tick said
+	}
 	if j.state == Running {
 		s.Speed = j.speed.rate()
 		if s.Speed > 0 && s.Total > s.Done {
@@ -363,6 +376,17 @@ func (m *Manager) worker() {
 }
 
 func (m *Manager) run(ctx context.Context, j *Job) error {
+	if j.Work != nil {
+		j.done.Store(0)
+		j.phase.Store(j.Kind)
+		err := j.Work(ctx, j, func(n int64) {
+			j.done.Store(n)
+			j.speed.add(n)
+		})
+		if err != nil {
+			return err
+		}
+	}
 	// Count what is already on disk and check free space for the rest.
 	have, need := onDisk(j)
 	j.done.Store(have)
@@ -380,17 +404,22 @@ func (m *Manager) run(ctx context.Context, j *Job) error {
 		if fi, err := os.Stat(t.Dest); err == nil && (t.Size == 0 || fi.Size() == t.Size) {
 			continue
 		}
-		var before int64
-		if fi, err := os.Stat(t.Dest + ".part"); err == nil {
-			before = fi.Size()
+		base := j.done.Load() - partHave(t)
+		report := func(pos int64) {
+			j.done.Store(base + pos)
+			j.speed.add(base + pos)
 		}
-		base := j.done.Load() - before
-		err := retry(ctx, 6, func() error {
+		phase := func(p string) { j.phase.Store(p) }
+		err := retry(ctx, 6, j.done.Load, func() error {
 			j.phase.Store("download")
-			return Fetch(ctx, m.client, t, func(pos int64) {
-				j.done.Store(base + pos)
-				j.speed.add(base + pos)
-			}, func(p string) { j.phase.Store(p) })
+			if useParallel(t) {
+				err := FetchParallel(ctx, m.client, t, report, phase)
+				if !errors.Is(err, errNoRanges) {
+					return err
+				}
+				report(0)
+			}
+			return Fetch(ctx, m.client, t, report, phase)
 		})
 		if err != nil {
 			return err
@@ -405,11 +434,17 @@ func (m *Manager) run(ctx context.Context, j *Job) error {
 	return nil
 }
 
-func retry(ctx context.Context, attempts int, fn func() error) error {
+// retry runs fn until it succeeds. The attempts only count failures in a
+// row without progress: a long download over a flaky line keeps going.
+func retry(ctx context.Context, attempts int, progress func() int64, fn func() error) error {
 	var err error
 	for i := 0; i < attempts; i++ {
+		before := progress()
 		if err = fn(); err == nil || ctx.Err() != nil || !transient(err) {
 			return err
+		}
+		if progress() > before {
+			i = 0
 		}
 		select {
 		case <-ctx.Done():
@@ -431,7 +466,19 @@ func transient(err error) bool {
 	if errors.As(err, &he) {
 		return he.code == 429 || he.code >= 500
 	}
-	return !errors.Is(err, ErrNoSpace) && !errors.Is(err, errChecksum)
+	return !errors.Is(err, ErrNoSpace) && !errors.Is(err, errChecksum) && !diskFull(err)
+}
+
+// diskFull recognizes "no space left on device" from the OS.
+func diskFull(err error) bool {
+	var errno syscall.Errno
+	if !errors.As(err, &errno) {
+		return false
+	}
+	if runtime.GOOS == "windows" {
+		return errno == 112 || errno == 39 // ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL
+	}
+	return errno == syscall.ENOSPC
 }
 
 var errChecksum = errors.New("checksum mismatch, the file was damaged during download")

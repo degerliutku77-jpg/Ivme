@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -139,6 +140,9 @@ func (a *App) modelJob(p pullPlan) *download.Job {
 			}
 			a.forgetPull(p.ModelID)
 			a.Log.Printf("installed %s (%s)", p.ModelID, humanBytes(size))
+			// The model is useless without the engine: if installing it
+			// failed earlier (offline, GitHub busy), try again now.
+			go a.ensureEngineQueued(context.Background())
 			return nil
 		},
 		OnCancel: func(*download.Job) {

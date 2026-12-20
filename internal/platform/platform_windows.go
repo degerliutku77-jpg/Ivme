@@ -33,7 +33,17 @@ var (
 	procAttachConsole      = kernel32.NewProc("AttachConsole")
 	shell32                = syscall.NewLazyDLL("shell32.dll")
 	procShellExecute       = shell32.NewProc("ShellExecuteW")
+	user32                 = syscall.NewLazyDLL("user32.dll")
+	procMessageBox         = user32.NewProc("MessageBoxW")
 )
+
+// ShowError shows a message box: the GUI build has no console to print to.
+func ShowError(title, msg string) {
+	t, _ := syscall.UTF16PtrFromString(title)
+	m, _ := syscall.UTF16PtrFromString(msg)
+	const mbIconError, mbSetForeground = 0x10, 0x10000
+	procMessageBox.Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), mbIconError|mbSetForeground)
+}
 
 // HideWindow keeps console programs from flashing a window.
 func HideWindow(cmd *exec.Cmd) {
