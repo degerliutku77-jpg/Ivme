@@ -26,6 +26,8 @@ type Settings struct {
 	CatalogURL     string   `json:"catalogUrl"`     // optional remote catalog
 	EngineBackend  string   `json:"engineBackend"`  // "auto", "vulkan", "cpu", "cuda"
 	ExtraModelDirs []string `json:"extraModelDirs"` // Ollama folders found or added by the user
+	ModelsDir      string   `json:"modelsDir"`      // where new models are downloaded, "" = <data>/models
+	PastModelsDirs []string `json:"pastModelsDirs"` // earlier choices, still listed in the library
 }
 
 // Defaults returns the settings used on first start.

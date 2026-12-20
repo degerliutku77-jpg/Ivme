@@ -101,38 +101,26 @@ func (m Model) Missing() []string {
 // Library is safe for concurrent use.
 type Library struct {
 	mu     sync.RWMutex
-	root   string // <data>/models
-	refs   string // <data>/references.json
+	def    string   // <data>/models
+	root   string   // where new models go: def or a folder the user chose
+	roots  []string // every models folder that was scanned
+	refs   string   // <data>/references.json
 	models map[string]*Model
 }
 
 // Open loads the library under dataDir.
 func Open(dataDir string) (*Library, error) {
+	def := filepath.Join(dataDir, "models")
 	l := &Library{
-		root:   filepath.Join(dataDir, "models"),
+		def:    def,
+		root:   def,
 		refs:   filepath.Join(dataDir, "references.json"),
 		models: map[string]*Model{},
 	}
 	if err := os.MkdirAll(l.root, 0o755); err != nil {
 		return nil, err
 	}
-	entries, _ := os.ReadDir(l.root)
-	for _, e := range entries {
-		if !e.IsDir() {
-			continue
-		}
-		dir := filepath.Join(l.root, e.Name())
-		b, err := os.ReadFile(filepath.Join(dir, "model.json"))
-		if err != nil {
-			continue // unfinished download
-		}
-		var m Model
-		if json.Unmarshal(b, &m) != nil || m.ID == "" || len(m.Files) == 0 {
-			continue
-		}
-		m.Dir = dir
-		l.models[m.ID] = &m
-	}
+	l.scanLocked(def)
 	if b, err := os.ReadFile(l.refs); err == nil {
 		var refs []Model
 		if json.Unmarshal(b, &refs) == nil {
@@ -147,8 +135,79 @@ func Open(dataDir string) (*Library, error) {
 	return l, nil
 }
 
-// Root is the folder that holds owned models.
-func (l *Library) Root() string { return l.root }
+// scanLocked loads the models in a models folder. Models already known
+// keep their entry. The caller holds l.mu (or has the only reference).
+func (l *Library) scanLocked(root string) {
+	for _, r := range l.roots {
+		if sameDir(r, root) {
+			return
+		}
+	}
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return // a drive that is not connected: look again next time
+	}
+	l.roots = append(l.roots, root)
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		dir := filepath.Join(root, e.Name())
+		b, err := os.ReadFile(filepath.Join(dir, "model.json"))
+		if err != nil {
+			continue // unfinished download
+		}
+		var m Model
+		if json.Unmarshal(b, &m) != nil || m.ID == "" || len(m.Files) == 0 {
+			continue
+		}
+		if _, known := l.models[m.ID]; known {
+			continue
+		}
+		m.Dir = dir
+		l.models[m.ID] = &m
+	}
+}
+
+func sameDir(a, b string) bool {
+	a, b = filepath.Clean(a), filepath.Clean(b)
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
+}
+
+// Root is the folder new models are downloaded to.
+func (l *Library) Root() string {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	return l.root
+}
+
+// DefaultRoot is the models folder inside the data folder.
+func (l *Library) DefaultRoot() string { return l.def }
+
+// AddRoot also lists the models kept in dir (a folder used before).
+func (l *Library) AddRoot(dir string) {
+	l.mu.Lock()
+	l.scanLocked(dir)
+	l.mu.Unlock()
+}
+
+// UseRoot makes dir the folder for new models and lists what it holds.
+// dir may be on a drive that is not connected right now.
+func (l *Library) UseRoot(dir string) {
+	l.mu.Lock()
+	l.root = filepath.Clean(dir)
+	l.scanLocked(l.root)
+	l.mu.Unlock()
+}
+
+// RootAvailable reports whether the folder for new models can be reached.
+func (l *Library) RootAvailable() bool {
+	fi, err := os.Stat(l.Root())
+	return err == nil && fi.IsDir()
+}
 
 // List returns all models sorted by name.
 func (l *Library) List() []Model {
@@ -194,7 +253,7 @@ func (l *Library) Get(id string) (Model, bool) {
 
 // ModelDir returns (and creates) the folder for a new owned model.
 func (l *Library) ModelDir(id string) string {
-	return filepath.Join(l.root, DirName(id))
+	return filepath.Join(l.Root(), DirName(id))
 }
 
 // Add stores m. Owned models (Dir set) get a model.json; others go to references.json.
@@ -265,12 +324,25 @@ func (l *Library) Remove(id string) error {
 		return os.ErrNotExist
 	}
 	if m.Owned() {
-		if !strings.HasPrefix(filepath.Clean(m.Dir), filepath.Clean(l.root)+string(filepath.Separator)) {
+		if !l.insideRoot(m.Dir) {
 			return errors.New("refusing to delete a folder outside the models directory")
 		}
 		return os.RemoveAll(m.Dir)
 	}
 	return l.saveRefs()
+}
+
+// insideRoot reports whether dir is a model folder inside a models folder.
+func (l *Library) insideRoot(dir string) bool {
+	l.mu.RLock()
+	defer l.mu.RUnlock()
+	parent := filepath.Dir(filepath.Clean(dir))
+	for _, r := range append([]string{l.root}, l.roots...) {
+		if sameDir(parent, r) {
+			return true
+		}
+	}
+	return false
 }
 
 // UniqueID returns base, or base with a number appended when taken.

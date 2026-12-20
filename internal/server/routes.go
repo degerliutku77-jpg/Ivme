@@ -61,6 +61,8 @@ func (a *App) routes(mux *http.ServeMux) {
 		writeJSON(w, 200, a.Profile(true))
 	})
 	mux.HandleFunc("POST /ivme/settings", a.handleSettings)
+	mux.HandleFunc("GET /ivme/drives", a.handleDrives)
+	mux.HandleFunc("POST /ivme/storage", a.handleStorage)
 	mux.HandleFunc("POST /ivme/open", a.handleOpen)
 	mux.HandleFunc("GET /ivme/logs", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"engine": a.Run.Logs(400), "app": tailFile(filepath.Join(a.DataDir, "logs", "ivme.log"), 200)})
@@ -141,6 +143,7 @@ type StateView struct {
 	APIBase   string              `json:"apiBase"`
 	LAN       []string            `json:"lan,omitempty"`
 	Used      int64               `json:"used"`
+	Storage   StorageView         `json:"storage"`
 }
 
 // State builds the UI state.
@@ -154,6 +157,7 @@ func (a *App) State() StateView {
 		Downloads: a.DL.List(),
 		Library:   []ModelView{},
 		APIBase:   fmt.Sprintf("http://127.0.0.1:%d/v1", s.Port),
+		Storage:   a.storageView(),
 	}
 	st.Settings.Settings.HFToken = ""
 	in, ok := a.Eng.Current()

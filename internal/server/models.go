@@ -210,10 +210,16 @@ func (a *App) Pull(ctx context.Context, req PullRequest) (jobID, modelID string,
 			return s.ID, modelID, nil
 		}
 	}
+	if !a.Lib.RootAvailable() {
+		return "", "", fmt.Errorf("the models folder %s cannot be reached; connect that drive or choose another place in Settings", a.Lib.Root())
+	}
 	a.ensureEngineQueued(ctx)
 
 	client := a.hfClient()
 	plan := pullPlan{ModelID: modelID, Name: name, Repo: repo, Quant: q.Tag, Source: source}
+	if root := a.Lib.Root(); root != a.Lib.DefaultRoot() {
+		plan.Root = root
+	}
 	if inCatalog {
 		plan.CatalogID = cm.ID
 	}

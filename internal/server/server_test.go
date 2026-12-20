@@ -408,3 +408,91 @@ func TestResolveAgentModelNames(t *testing.T) {
 		t.Fatal("unknown names should still fail")
 	}
 }
+
+// Models can be kept on another drive: new downloads go there, and models
+// stay listed after switching back and after a restart.
+func TestModelsOnAnotherDrive(t *testing.T) {
+	up := fakeUpstream(t)
+	data, ext := t.TempDir(), t.TempDir()
+	cfg, _ := config.Open(data)
+	cfg.Update(func(s *config.Settings) { s.HFEndpoint = up.URL })
+	app, err := New("test", data, true, cfg, web.Files(), log.New(io.Discard, "", 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	app.GitHubAPI = up.URL + "/gh/releases"
+	srv := httptest.NewServer(app.Handler())
+	defer srv.Close()
+	c := client{t, srv.URL}
+
+	resp, b := c.do("GET", "/ivme/drives", nil, nil)
+	if resp.StatusCode != 200 || !strings.Contains(string(b), `"target"`) {
+		t.Fatalf("drives: %d %s", resp.StatusCode, b)
+	}
+	if resp, _ := c.do("POST", "/ivme/storage", map[string]string{"path": "not/absolute"}, nil); resp.StatusCode != 400 {
+		t.Fatalf("relative path: %d", resp.StatusCode)
+	}
+	resp, b = c.do("POST", "/ivme/storage", map[string]string{"path": ext}, nil)
+	if resp.StatusCode != 200 || !strings.Contains(string(b), strconv.Quote(ext)) {
+		t.Fatalf("choose folder: %d %s", resp.StatusCode, b)
+	}
+	if got := app.State().Storage; got.Path != ext || got.Default || !got.Available {
+		t.Fatalf("state: %+v", got)
+	}
+
+	resp, b = c.do("POST", "/ivme/pull", map[string]any{"repo": "test/Tiny-GGUF", "quant": "Q4_K_M"}, nil)
+	if resp.StatusCode != 200 {
+		t.Fatalf("pull: %d %s", resp.StatusCode, b)
+	}
+	deadline := time.Now().Add(30 * time.Second)
+	for app.DL.Busy() && time.Now().Before(deadline) {
+		time.Sleep(100 * time.Millisecond)
+	}
+	m, ok := app.Lib.Get("tiny:q4_k_m")
+	if !ok || filepath.Dir(m.Dir) != ext {
+		t.Fatalf("model should be in %s: %+v %v", ext, m.Dir, ok)
+	}
+
+	// Back to the data folder: the model on the other drive stays listed.
+	resp, b = c.do("POST", "/ivme/storage", map[string]string{"path": ""}, nil)
+	if resp.StatusCode != 200 || app.Lib.Root() != app.Lib.DefaultRoot() {
+		t.Fatalf("default: %d %s", resp.StatusCode, b)
+	}
+	if _, ok := app.Lib.Get("tiny:q4_k_m"); !ok {
+		t.Fatal("model disappeared after switching back")
+	}
+
+	// After a restart too, and it can still be removed.
+	cfg2, _ := config.Open(data)
+	app2, err := New("test", data, true, cfg2, web.Files(), log.New(io.Discard, "", 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := app2.Lib.Get("tiny:q4_k_m"); !ok {
+		t.Fatal("model not listed after restart")
+	}
+	if err := app2.Lib.Remove("tiny:q4_k_m"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(m.Dir); !os.IsNotExist(err) {
+		t.Fatal("model folder still exists")
+	}
+
+	// A chosen drive that is unplugged: downloads explain why they cannot start.
+	gone := filepath.Join(t.TempDir(), "usb")
+	os.MkdirAll(gone, 0o755)
+	srv2 := httptest.NewServer(app2.Handler())
+	defer srv2.Close()
+	c2 := client{t, srv2.URL}
+	if resp, b := c2.do("POST", "/ivme/storage", map[string]string{"path": gone}, nil); resp.StatusCode != 200 {
+		t.Fatalf("choose: %d %s", resp.StatusCode, b)
+	}
+	os.RemoveAll(gone)
+	if st := app2.State().Storage; st.Available {
+		t.Fatal("unplugged drive reported as available")
+	}
+	resp, b = c2.do("POST", "/ivme/pull", map[string]any{"repo": "test/Tiny-GGUF", "quant": "Q4_K_M"}, nil)
+	if resp.StatusCode != 400 || !strings.Contains(string(b), "cannot be reached") {
+		t.Fatalf("pull to unplugged drive: %d %s", resp.StatusCode, b)
+	}
+}

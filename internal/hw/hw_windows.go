@@ -38,17 +38,23 @@ func memory() (total, avail uint64) {
 }
 
 func diskFree(path string) uint64 {
+	free, _ := diskSpace(path)
+	return free
+}
+
+// diskSpace returns the space available to this user and the drive's size.
+func diskSpace(path string) (free, total uint64) {
 	p, err := syscall.UTF16PtrFromString(path)
 	if err != nil {
-		return 0
+		return 0, 0
 	}
-	var freeAvail, total, totalFree uint64
+	var freeAvail, size, totalFree uint64
 	r, _, _ := procGetDiskFreeSpace.Call(uintptr(unsafe.Pointer(p)),
-		uintptr(unsafe.Pointer(&freeAvail)), uintptr(unsafe.Pointer(&total)), uintptr(unsafe.Pointer(&totalFree)))
+		uintptr(unsafe.Pointer(&freeAvail)), uintptr(unsafe.Pointer(&size)), uintptr(unsafe.Pointer(&totalFree)))
 	if r == 0 {
-		return 0
+		return 0, 0
 	}
-	return freeAvail
+	return freeAvail, size
 }
 
 func cpuName() string {

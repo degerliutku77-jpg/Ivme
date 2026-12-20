@@ -74,6 +74,13 @@ func New(version, dataDir string, portable bool, cfg *config.Store, ui fs.FS, lo
 	if err != nil {
 		return nil, err
 	}
+	s := cfg.Get()
+	for _, d := range s.PastModelsDirs {
+		lib.AddRoot(d)
+	}
+	if s.ModelsDir != "" {
+		lib.UseRoot(s.ModelsDir)
+	}
 	a := &App{
 		Version: version, DataDir: dataDir, Portable: portable, Cfg: cfg, Lib: lib, UI: ui, Log: logger,
 		Eng:     engine.New(dataDir),
@@ -203,7 +210,7 @@ func (a *App) Profile(refresh bool) hw.Profile {
 	if !refresh && !a.profAt.IsZero() && time.Since(a.profAt) < time.Minute {
 		return a.profile
 	}
-	p := hw.Detect(a.DataDir)
+	p := hw.Detect(a.Lib.Root()) // free space where models go
 	if _, ok := a.Eng.Current(); ok {
 		if devs, err := a.Eng.Devices(context.Background()); err == nil {
 			p.ApplyEngineDevices(devs)

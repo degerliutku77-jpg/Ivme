@@ -26,7 +26,8 @@ type pullPlan struct {
 	CatalogID string          `json:"catalogId,omitempty"`
 	Files     []string        `json:"files"`
 	MMProj    string          `json:"mmproj,omitempty"`
-	Tasks     []download.Task `json:"tasks"` // Dest is a file name inside the model folder
+	Root      string          `json:"root,omitempty"` // models folder chosen by the user; "" = inside the data folder
+	Tasks     []download.Task `json:"tasks"`          // Dest is a file name inside the model folder
 }
 
 func (a *App) plansPath() string { return filepath.Join(a.DataDir, "downloads.json") }
@@ -97,7 +98,12 @@ func (a *App) restorePulls() {
 // modelJob turns a plan into a download job that installs the model when done.
 func (a *App) modelJob(p pullPlan) *download.Job {
 	// Paths are rebuilt every time: a portable drive can get another letter.
-	dir := a.Lib.ModelDir(p.ModelID)
+	// A download keeps the folder it started in, even if the setting changes.
+	root := a.Lib.DefaultRoot()
+	if p.Root != "" {
+		root = p.Root
+	}
+	dir := filepath.Join(root, library.DirName(p.ModelID))
 	s := a.Cfg.Get()
 	tasks := make([]download.Task, len(p.Tasks))
 	for i, t := range p.Tasks {
