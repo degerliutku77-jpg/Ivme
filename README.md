@@ -31,6 +31,7 @@ The first model download also fetches the llama.cpp engine: Vulkan on Windows an
 - Picks the quantization that fits and says why.
 - Downloads from Hugging Face with resume and checksum verification. Unfinished downloads come back after a restart.
 - Uses models you already have in Ollama, or any GGUF file, without copying them.
+- Lets you choose the disk models are saved to (C:, D:, an external drive) in Settings. Models already downloaded stay listed.
 - Starts the engine with settings that fit the machine and falls back to safer ones if loading fails.
 - Frees the graphics card when a model has been idle for a while.
 - Chat window, speed test and per-model engine settings.

@@ -87,6 +87,12 @@ const I18N = {
     'st.devices': 'Detected devices', 'st.devices.none': 'No graphics devices detected', 'st.rescan': 'Rescan hardware',
     'st.hf': 'Hugging Face', 'st.hf.endpoint': 'Download server', 'st.hf.endpoint.help': 'Change only if you use a mirror.',
     'st.hf.token': 'Access token', 'st.hf.token.help': 'Needed for gated models only. Stored on this computer.', 'st.hf.token.set': 'A token is saved', 'st.hf.token.clear': 'Remove',
+    'st.loc': 'Models location', 'st.loc.help': 'New downloads are saved here. Pick an external disk for large models. Models you already downloaded stay where they are.',
+    'st.loc.change': 'Change', 'st.loc.missing': 'Drive not connected', 'st.loc.title': 'Where should models be saved?', 'st.loc.sub': 'Disks connected to this computer:',
+    'st.loc.free': '{f} free of {t}', 'st.loc.system': 'System disk', 'st.loc.local': 'Local disk', 'st.loc.removable': 'External', 'st.loc.network': 'Network',
+    'st.loc.readonly': 'Read-only', 'st.loc.current': 'In use', 'st.loc.custom': 'Or enter a folder', 'st.loc.use': 'Use this place', 'st.loc.default': 'Back to default',
+    'st.loc.done': 'New models will be saved to {p}', 'st.loc.none': 'No disks found.',
+    'lib.loc.missing': 'The disk for new models is not connected', 'lib.loc.missing.sub': 'Connect it, or choose another place in Settings.',
     'st.storage': 'Storage', 'st.data': 'Data folder', 'st.data.portable': 'Portable mode: everything is stored next to the program, so you can carry it on a drive.',
     'st.data.user': 'Stored in your user folder.', 'st.open': 'Open folder', 'st.used': 'Downloaded models use {s}',
     'st.app': 'Application', 'st.version': 'Version', 'st.logs': 'Show logs', 'st.quit': 'Quit Ivme', 'st.quit.done': 'Ivme has been closed. You can close this window.',
@@ -182,6 +188,12 @@ const I18N = {
     'st.devices': 'Bulunan cihazlar', 'st.devices.none': 'Ekran kartı bulunamadı', 'st.rescan': 'Donanımı yeniden tara',
     'st.hf': 'Hugging Face', 'st.hf.endpoint': 'İndirme sunucusu', 'st.hf.endpoint.help': 'Sadece bir ayna sunucu kullanıyorsan değiştir.',
     'st.hf.token': 'Erişim anahtarı', 'st.hf.token.help': 'Sadece izin gerektiren modeller için. Bu bilgisayarda saklanır.', 'st.hf.token.set': 'Bir anahtar kayıtlı', 'st.hf.token.clear': 'Kaldır',
+    'st.loc': 'Modellerin konumu', 'st.loc.help': 'Yeni indirilen modeller buraya kaydedilir. Büyük modeller için harici bir disk seçebilirsin. Daha önce indirdiklerin yerinde kalır.',
+    'st.loc.change': 'Değiştir', 'st.loc.missing': 'Disk bağlı değil', 'st.loc.title': 'Modeller nereye kaydedilsin?', 'st.loc.sub': 'Bu bilgisayara bağlı diskler:',
+    'st.loc.free': '{t} diskte {f} boş', 'st.loc.system': 'Sistem diski', 'st.loc.local': 'Yerel disk', 'st.loc.removable': 'Harici', 'st.loc.network': 'Ağ',
+    'st.loc.readonly': 'Salt okunur', 'st.loc.current': 'Kullanılıyor', 'st.loc.custom': 'Ya da bir klasör yaz', 'st.loc.use': 'Burayı kullan', 'st.loc.default': 'Varsayılana dön',
+    'st.loc.done': 'Yeni modeller artık şuraya kaydedilecek: {p}', 'st.loc.none': 'Disk bulunamadı.',
+    'lib.loc.missing': 'Yeni modellerin kaydedileceği disk bağlı değil', 'lib.loc.missing.sub': 'Diski tak ya da Ayarlar\'dan başka bir yer seç.',
     'st.storage': 'Depolama', 'st.data': 'Veri klasörü', 'st.data.portable': 'Taşınabilir mod: her şey programın yanında durur, harici diskte taşıyabilirsin.',
     'st.data.user': 'Kullanıcı klasöründe saklanıyor.', 'st.open': 'Klasörü aç', 'st.used': 'İndirilen modeller {s} yer kaplıyor',
     'st.app': 'Uygulama', 'st.version': 'Sürüm', 'st.logs': 'Günlükleri göster', 'st.quit': 'Ivme\'yi kapat', 'st.quit.done': 'Ivme kapatıldı. Bu pencereyi kapatabilirsin.',
@@ -428,6 +440,7 @@ function libSig(st) {
     (st.library || []).map((m) => [m.id, m.missing, m.bench && m.bench.generate, m.settings]),
     (st.downloads || []).map((d) => [d.id, d.state, d.phase]),
     st.runner.state, st.runner.modelId, st.runner.error, st.engine.installed, st.engine.tag,
+    st.storage && st.storage.available,
   ]);
 }
 
@@ -478,7 +491,7 @@ const Discover = {
     box.append(cell(t('disc.cpu'), cleanName(p.cpu) || '—', t('disc.cores', { n: p.cores })));
     const rescan = h('button', { class: 'btn ghost sm', style: { height: '20px', padding: '0 6px' }, title: t('disc.rescan'),
       onclick: async () => { await api('/ivme/profile/refresh', {}); this.load(true); } }, icon('refresh'));
-    box.append(cell(t('disc.disk'), fmtSize(p.diskFree), S.state.portable ? t('disc.portable') + ' · ' + S.state.dataDir : S.state.dataDir, rescan));
+    box.append(cell(t('disc.disk'), fmtSize(p.diskFree), (S.state.portable ? t('disc.portable') + ' · ' : '') + S.state.storage.path, rescan));
     return box;
   },
   renderBody() {
@@ -699,6 +712,11 @@ const Library = {
           h('div', { class: 'text' }, h('strong', { text: t('lib.engine.missing') }), h('span', { class: 'small', text: t('lib.engine.missing.sub') })),
           h('button', { class: 'btn primary', onclick: installEngine }, t('lib.engine.install'))));
       }
+    }
+    if (st.storage && !st.storage.available) {
+      root.append(h('div', { class: 'banner warn' },
+        h('div', { class: 'text' }, h('strong', { text: t('lib.loc.missing') }), h('span', { class: 'small', text: st.storage.path + ' · ' + t('lib.loc.missing.sub') })),
+        h('button', { class: 'btn', onclick: chooseStorage }, t('st.loc.change'))));
     }
     const fresh = (S.ollama || []).filter((m) => !m.imported);
     if (fresh.length) {
@@ -1227,6 +1245,67 @@ function showLogs(which) {
   });
 }
 
+function driveName(dr) {
+  if (/^[A-Za-z]:\\$/.test(dr.path)) return dr.path.slice(0, 2) + ' ' + (dr.label || (dr.removable ? t('st.loc.removable') : t('st.loc.local')));
+  if (dr.path === '/') return t('st.loc.system');
+  return dr.label || dr.path;
+}
+
+// chooseStorage lets people pick the disk (C:, D:, a USB disk…) or a folder
+// that new models are downloaded to.
+function chooseStorage() {
+  openDialog(async (d) => {
+    const body = h('div', { class: 'dlg-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
+    const ok = h('button', { class: 'btn primary', disabled: true }, t('st.loc.use'));
+    const back = S.state.storage.default ? null : h('button', { class: 'btn ghost', onclick: () => apply('') }, t('st.loc.default'));
+    d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('st.loc.title') }), h('p', { text: t('st.loc.help') })), body,
+      h('div', { class: 'dlg-foot' }, back, h('span', { class: 'spacer' }), h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')), ok));
+    async function apply(path) {
+      ok.disabled = true;
+      try {
+        const res = await api('/ivme/storage', { path });
+        closeDialog();
+        toast(t('st.loc.done', { p: res.path }));
+      } catch (e) { ok.disabled = false; fail(e); }
+    }
+    let res;
+    try { res = await api('/ivme/drives'); } catch (e) { body.replaceChildren(h('div', { class: 'banner err' }, h('div', { class: 'text', text: e.message }))); return; }
+    const drives = res.drives || [];
+    let chosen = (drives.find((x) => x.current) || {}).path || '';
+    const custom = h('input', { class: 'input', style: { width: '100%' }, placeholder: S.state.os === 'windows' ? 'D:\\AI\\Modeller' : '/media/' });
+    const opts = h('div');
+    const draw = () => {
+      opts.replaceChildren();
+      if (!drives.length) opts.append(h('div', { class: 'empty', text: t('st.loc.none') }));
+      for (const dr of drives) {
+        const radio = h('input', { type: 'radio', name: 'drive', value: dr.path, disabled: !!dr.readOnly });
+        radio.checked = !custom.value.trim() && dr.path === chosen;
+        const used = dr.total ? (1 - dr.free / dr.total) * 100 : 0;
+        const tags = [];
+        if (dr.current) tags.push(h('span', { class: 'badge run', text: t('st.loc.current') }));
+        if (dr.removable) tags.push(h('span', { class: 'tag', text: t('st.loc.removable') }));
+        if (dr.network) tags.push(h('span', { class: 'tag', text: t('st.loc.network') }));
+        if (dr.readOnly) tags.push(h('span', { class: 'badge err', text: t('st.loc.readonly') }));
+        const el = h('label', { class: 'opt' + (radio.checked ? ' sel' : ''), title: dr.target, style: dr.readOnly ? { opacity: '0.55', cursor: 'not-allowed' } : null }, radio,
+          h('div', { class: 'grow' },
+            h('div', null, h('strong', { text: driveName(dr) }), ' ', tags),
+            h('div', { class: 'small muted', text: t('st.loc.free', { f: fmtSize(dr.free), t: fmtSize(dr.total) }) }),
+            h('div', { class: 'progress', style: { marginTop: '6px' } }, h('div', { style: { width: used.toFixed(1) + '%' } })),
+            h('div', { class: 'small muted mono', style: { marginTop: '4px', overflowWrap: 'anywhere' }, text: '→ ' + dr.target })));
+        radio.addEventListener('change', () => { chosen = dr.path; custom.value = ''; draw(); });
+        opts.append(el);
+      }
+      ok.disabled = !custom.value.trim() && !chosen;
+    };
+    custom.addEventListener('input', draw);
+    custom.addEventListener('keydown', (e) => { if (e.key === 'Enter' && custom.value.trim()) apply(custom.value.trim()); });
+    ok.addEventListener('click', () => apply(custom.value.trim() || chosen));
+    body.replaceChildren(h('p', { class: 'small muted', style: { marginTop: '0' }, text: t('st.loc.sub') }), opts,
+      h('div', { class: 'label', style: { margin: '14px 0 6px' }, text: t('st.loc.custom') }), custom);
+    draw();
+  });
+}
+
 const Settings = {
   render(root) {
     const st = S.state;
@@ -1257,7 +1336,8 @@ const Settings = {
         field(t('st.hf.token'), t('st.hf.token.help'), h('div', { class: 'control' }, token,
           s.hfTokenSet ? h('button', { class: 'btn sm ghost', onclick: () => saveSettings({ hfToken: '' }) }, t('st.hf.token.clear')) : null))),
       h('h2', { text: t('st.storage') }),
-      h('div', { class: 'list' },
+      h('div', { class: 'list', id: 'storage-box' }, this.storage()),
+      h('div', { class: 'list', style: { marginTop: '8px' } },
         field(t('st.data'), (st.portable ? t('st.data.portable') : t('st.data.user')) + ' ' + t('st.used', { s: fmtSize(st.used) }) + '.',
           h('div', { class: 'control' }, h('code', { style: { overflowWrap: 'anywhere' }, text: st.dataDir }),
             h('button', { class: 'btn sm', onclick: () => api('/ivme/open', { what: 'data' }).catch(fail) }, icon('folder'), t('st.open'))))),
@@ -1269,6 +1349,14 @@ const Settings = {
             try { await api('/ivme/quit', {}); } catch (_) { /* closing */ }
             document.getElementById('view').replaceChildren(h('div', { class: 'empty', text: t('st.quit.done') }));
           } }, t('st.quit'))))));
+  },
+  storage() {
+    const sv = S.state.storage;
+    return field(t('st.loc'), t('st.loc.help'), h('div', { class: 'control' },
+      h('code', { style: { overflowWrap: 'anywhere' }, text: sv.path }),
+      sv.available ? null : h('span', { class: 'badge err', text: t('st.loc.missing') }),
+      h('button', { class: 'btn sm primary', onclick: chooseStorage }, t('st.loc.change')),
+      sv.available ? h('button', { class: 'btn sm', onclick: () => api('/ivme/open', { what: 'models' }).catch(fail) }, icon('folder'), t('st.open')) : null));
   },
   engine() {
     const st = S.state;
@@ -1291,6 +1379,10 @@ const Settings = {
   },
   update(prev) {
     const a = prev, b = S.state;
+    if (a && JSON.stringify(a.storage) !== JSON.stringify(b.storage)) {
+      const sbox = document.getElementById('storage-box');
+      if (sbox) sbox.replaceChildren(this.storage());
+    }
     if (!a || a.engine.tag !== b.engine.tag || a.engine.installed !== b.engine.installed || JSON.stringify(a.profile.gpus) !== JSON.stringify(b.profile.gpus) ||
         JSON.stringify(activeDownloads(a).filter((d) => d.kind === 'engine').map((d) => d.state)) !== JSON.stringify(activeDownloads(b).filter((d) => d.kind === 'engine').map((d) => d.state))) {
       const box = document.getElementById('engine-box');
