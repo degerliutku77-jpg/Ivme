@@ -27,6 +27,7 @@ func fakeAnthropic(t *testing.T, got *map[string]any, header *http.Header) *http
 		"capabilities": map[string]any{
 			"image_input": map[string]any{"supported": true}, "pdf_input": map[string]any{"supported": true},
 			"thinking": map[string]any{"supported": true, "types": map[string]any{"adaptive": map[string]any{"supported": true}}},
+			"effort":   map[string]any{"supported": true, "low": map[string]any{"supported": true}},
 		},
 	}
 	mux := http.NewServeMux()
@@ -95,7 +96,7 @@ func TestClaudeThroughSDK(t *testing.T) {
 		{Role: "assistant", Content: json.RawMessage(`"Selam!"`)},
 		{Role: "user", Content: json.RawMessage(`[{"type":"text","text":"Bu ne?"},{"type":"image_url","image_url":{"url":"` + img + `"}}]`)},
 	}
-	out, err := collect(t, func(w *Writer) error { return c.Chat(context.Background(), acc, "claude-opus-5-5", msgs, w) })
+	out, err := collect(t, func(w *Writer) error { return c.Chat(context.Background(), acc, "claude-opus-5-5", msgs, w, Options{}) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,6 +128,17 @@ func TestClaudeThroughSDK(t *testing.T) {
 	src := last[0].(map[string]any)["source"].(map[string]any)
 	if src["media_type"] != "image/png" || src["data"] != "iVBORw0KGgo=" {
 		t.Fatalf("image source: %v", src)
+	}
+
+	// A title request: small, low effort, no thinking shown.
+	got = nil
+	if _, err := collect(t, func(w *Writer) error {
+		return c.Chat(context.Background(), acc, "claude-opus-5-5", msgs[:2], w, Options{Short: true})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if oc, _ := got["output_config"].(map[string]any); oc["effort"] != "low" || got["max_tokens"] != float64(2048) || got["thinking"] != nil {
+		t.Fatalf("short request: %v", got)
 	}
 }
 
@@ -171,7 +183,7 @@ func TestOpenAICompatible(t *testing.T) {
 		t.Fatalf("capabilities: %+v", byID)
 	}
 	out, err := collect(t, func(w *Writer) error {
-		return c.Chat(context.Background(), acc, "llama-3.3-70b", []Message{{Role: "user", Content: json.RawMessage(`"hi"`)}}, w)
+		return c.Chat(context.Background(), acc, "llama-3.3-70b", []Message{{Role: "user", Content: json.RawMessage(`"hi"`)}}, w, Options{})
 	})
 	if err != nil || !strings.Contains(out, `"reasoning_content":"düşün"`) || !strings.Contains(out, `"content":"Selam"`) {
 		t.Fatalf("stream %v: %s", err, out)
@@ -181,7 +193,7 @@ func TestOpenAICompatible(t *testing.T) {
 	}
 	acc.Key = "x"
 	_, err = collect(t, func(w *Writer) error {
-		return c.Chat(context.Background(), acc, "m", []Message{{Role: "user", Content: json.RawMessage(`"hi"`)}}, w)
+		return c.Chat(context.Background(), acc, "m", []Message{{Role: "user", Content: json.RawMessage(`"hi"`)}}, w, Options{})
 	})
 	var ce *Error
 	if err == nil || !strings.Contains(err.Error(), "rate limited") {

@@ -99,21 +99,32 @@ func (s *Writer) Done() {
 // Chat streams an answer from model. It returns an error without writing
 // anything when the provider refuses at once (bad key, unknown model), so
 // the caller can answer with a proper HTTP status.
-func (c *Client) Chat(ctx context.Context, acc Account, model string, msgs []Message, out *Writer) error {
+// Options change how a request is made.
+type Options struct {
+	// Short asks for a few words (a chat title): a small output limit and,
+	// where the model allows it, little thinking.
+	Short bool
+}
+
+func (c *Client) Chat(ctx context.Context, acc Account, model string, msgs []Message, out *Writer, opt Options) error {
 	if len(msgs) == 0 {
 		return errors.New("no messages")
 	}
 	if acc.Provider.Kind == "anthropic" {
-		return c.anthropicChat(ctx, acc, model, msgs, out)
+		return c.anthropicChat(ctx, acc, model, msgs, out, opt)
 	}
-	return c.openaiChat(ctx, acc, model, msgs, out)
+	return c.openaiChat(ctx, acc, model, msgs, out, opt)
 }
 
-func (c *Client) openaiChat(ctx context.Context, acc Account, model string, msgs []Message, out *Writer) error {
+func (c *Client) openaiChat(ctx context.Context, acc Account, model string, msgs []Message, out *Writer, opt Options) error {
 	if acc.base() == "" {
 		return errors.New("enter the server address first")
 	}
-	body, _ := json.Marshal(map[string]any{"model": model, "messages": msgs, "stream": true})
+	req0 := map[string]any{"model": model, "messages": msgs, "stream": true}
+	if opt.Short {
+		req0["max_tokens"] = 1024 // room for models that think first
+	}
+	body, _ := json.Marshal(req0)
 	req, err := http.NewRequestWithContext(ctx, "POST", acc.base()+"/chat/completions", bytes.NewReader(body))
 	if err != nil {
 		return err

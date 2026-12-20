@@ -103,6 +103,16 @@ const I18N = {
     'chat.att.big': '{name} is too large to attach.', 'chat.att.unsupported': '{name}: this file type is not supported. Text, code, images and PDF work.',
     'chat.att.file': 'File', 'chat.cloud.privacy': 'messages are sent to {p}', 'chat.st.cloud': 'Cloud', 'chat.empty.cloud': 'Runs on {p} servers, nothing to load.',
     'chat.regenerate': 'Answer again',
+    'chat.edit': 'Edit', 'chat.edit.send': 'Send', 'chat.speak': 'Read aloud', 'chat.speak.stop': 'Stop reading', 'chat.export': 'Save as file',
+    'chat.rename': 'Rename', 'chat.rename.title': 'Rename chat', 'chat.image': 'Add image', 'chat.image.no': '{name} cannot see images',
+    'chat.you': 'You', 'chat.copyCode': 'Copy code',
+    'chat.title.prompt': 'Give this conversation a short title of 2 to 5 words that says what it is about, in the language the conversation is in. Reply with the title only: no quotes, no period, no emoji.',
+    'chat.sug.explain': 'Explain something', 'chat.sug.explain.t': 'Explain this simply: ',
+    'chat.sug.sum': 'Summarize', 'chat.sug.sum.t': 'Summarize this text in a few sentences:\n',
+    'chat.sug.code': 'Write code', 'chat.sug.code.t': 'Write code that ',
+    'chat.sug.tr': 'Translate', 'chat.sug.tr.t': 'Translate into Turkish: ',
+    'chat.sug.mail': 'Write an email', 'chat.sug.mail.t': 'Write a polite email about ',
+    'chat.sug.idea': 'Ideas', 'chat.sug.idea.t': 'Give me 5 ideas for ',
     'cloud.title': 'Cloud models', 'cloud.intro': 'Too big for this computer? Run it in the cloud.',
     'cloud.intro.sub': 'Cloud models run on the provider\'s servers, so they need internet and your messages go to that company. You use your own API key: some have a free tier, the others charge for what you use.',
     'cloud.desc.anthropic': 'Claude models. Strong at writing, code and reading PDFs and images. Paid by use.',
@@ -230,6 +240,16 @@ const I18N = {
     'chat.att.big': '{name} eklemek için çok büyük.', 'chat.att.unsupported': '{name}: bu dosya türü desteklenmiyor. Metin, kod, resim ve PDF olur.',
     'chat.att.file': 'Dosya', 'chat.cloud.privacy': 'mesajlar buluta gider: {p}', 'chat.st.cloud': 'Bulut', 'chat.empty.cloud': 'Bulutta çalışır ({p}), yüklemeye gerek yok.',
     'chat.regenerate': 'Yeniden cevapla',
+    'chat.edit': 'Düzenle', 'chat.edit.send': 'Gönder', 'chat.speak': 'Sesli oku', 'chat.speak.stop': 'Okumayı durdur', 'chat.export': 'Dosya olarak kaydet',
+    'chat.rename': 'Yeniden adlandır', 'chat.rename.title': 'Sohbeti yeniden adlandır', 'chat.image': 'Resim ekle', 'chat.image.no': '{name} resim göremiyor',
+    'chat.you': 'Sen', 'chat.copyCode': 'Kodu kopyala',
+    'chat.title.prompt': 'Bu sohbete ne hakkında olduğunu anlatan 2-5 kelimelik kısa bir başlık ver. Başlık sohbetin dilinde olsun. Sadece başlığı yaz: tırnak, nokta ve emoji koyma.',
+    'chat.sug.explain': 'Bir şeyi açıkla', 'chat.sug.explain.t': 'Bana şunu basitçe açıkla: ',
+    'chat.sug.sum': 'Özetle', 'chat.sug.sum.t': 'Şu metni birkaç cümleyle özetle:\n',
+    'chat.sug.code': 'Kod yaz', 'chat.sug.code.t': 'Şunu yapan bir kod yaz: ',
+    'chat.sug.tr': 'Çevir', 'chat.sug.tr.t': 'Şunu İngilizceye çevir: ',
+    'chat.sug.mail': 'E-posta yaz', 'chat.sug.mail.t': 'Şu konuda kibar bir e-posta yaz: ',
+    'chat.sug.idea': 'Fikir ver', 'chat.sug.idea.t': 'Şu konuda 5 fikir ver: ',
     'cloud.title': 'Bulut modelleri', 'cloud.intro': 'Bilgisayarına sığmıyor mu? Bulutta çalıştır.',
     'cloud.intro.sub': 'Bulut modelleri şirketin sunucularında çalışır: internet gerekir ve mesajların o şirkete gider. Kendi API anahtarını kullanırsın; bazılarının ücretsiz kotası var, diğerleri kullandıkça ücret alır.',
     'cloud.desc.anthropic': 'Claude modelleri. Yazı, kod, PDF ve resim okumada çok güçlü. Kullandıkça ücretli.',
@@ -307,6 +327,11 @@ const ICONS = {
   cloud: 'M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z',
   file: 'M6 3h8l4 4v14H6zM14 3v4h4',
   list: 'M4 6h16M4 12h16M4 18h10',
+  check: 'M5 12l5 5L20 7',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  speak: 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -398,9 +423,11 @@ async function copyText(text, btn) {
     ta.remove();
   }
   if (btn) {
-    const old = btn.textContent;
-    btn.textContent = t('common.copied');
-    setTimeout(() => { btn.textContent = old; }, 1200);
+    const old = [...btn.childNodes];
+    const title = btn.title;
+    btn.replaceChildren(btn.classList.contains('icon') ? icon('check') : t('common.copied'));
+    btn.title = t('common.copied');
+    setTimeout(() => { btn.replaceChildren(...old); btn.title = title; }, 1200);
   } else {
     toast(t('common.copied'));
   }
@@ -659,7 +686,7 @@ function openHFDialog() {
   openDialog((d) => {
     const input = h('input', { class: 'input', style: { width: '100%' }, placeholder: t('hf.placeholder') });
     const next = () => { const v = input.value.trim(); if (v) openDownload(v, null); };
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') next(); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
     d.append(
       h('div', { class: 'dlg-head' }, h('h3', { text: t('hf.title') }), h('p', { text: t('hf.sub') })),
       h('div', { class: 'dlg-body' }, input),
@@ -930,7 +957,7 @@ function openFileDialog() {
         toast(t('lib.file.done', { n: res.ids.length }));
       } catch (e) { fail(e); }
     };
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
     d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('lib.file.title') }), h('p', { text: t('lib.file.sub') })),
       h('div', { class: 'dlg-body' }, input),
       h('div', { class: 'dlg-foot' }, h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')), h('button', { class: 'btn primary', onclick: add }, t('lib.file.add'))));
@@ -1122,7 +1149,9 @@ const Chat = {
       side.classList.toggle('closed', !S.chat.sideOpen);
     } }, icon('list'));
     this.closeSide = () => { if (narrow()) { S.chat.sideOpen = false; side.classList.add('closed'); } };
-    const top = h('div', { class: 'chat-top' }, toggleSide, this.select, this.status, h('span', { class: 'spacer' }), sys);
+    const newBtn = h('button', { class: 'btn ghost sm icon', title: t('chat.new'), onclick: () => this.newChat() }, icon('plus'));
+    this.exportBtn = h('button', { class: 'btn ghost sm icon', title: t('chat.export'), onclick: () => this.exportChat() }, icon('download'));
+    const top = h('div', { class: 'chat-top' }, toggleSide, this.select, this.status, h('span', { class: 'spacer' }), newBtn, this.exportBtn, sys);
 
     this.note = h('div', { class: 'banner', hidden: true, style: { margin: '8px 24px 0' } });
     this.noteSig = null;
@@ -1142,12 +1171,18 @@ const Chat = {
     });
     this.fileInput = h('input', { type: 'file', multiple: true, hidden: true });
     this.fileInput.addEventListener('change', () => { this.addFiles([...this.fileInput.files]); this.fileInput.value = ''; });
-    this.clip = h('button', { class: 'btn ghost icon attach', title: t('chat.attach'), onclick: () => this.fileInput.click() }, icon('clip'));
+    this.clip = h('button', { class: 'btn ghost icon attach', title: t('chat.attach'), onclick: () => { this.fileInput.accept = ''; this.fileInput.click(); } }, icon('clip'));
+    this.imgBtn = h('button', { class: 'btn ghost icon attach', title: t('chat.image'), onclick: () => {
+      const m = this.current();
+      if (m && !m.vision) { toast(t('chat.att.noimage', { name: m.short }), true); return; }
+      this.fileInput.accept = 'image/*';
+      this.fileInput.click();
+    } }, icon('image'));
     this.btn = h('button', { class: 'btn primary', style: { height: '42px' }, onclick: () => (S.chat.busy ? S.chat.ctrl && S.chat.ctrl.abort() : this.send()) }, S.chat.busy ? t('chat.stop') : t('chat.send'));
     this.attachRow = h('div', { class: 'attach-row' });
     this.hint = h('div', { class: 'chat-hint' });
     const main = h('div', { class: 'chat-main' }, top, this.note, this.scroll,
-      h('div', { class: 'chat-input' }, this.attachRow, h('div', { class: 'composer' }, this.clip, this.fileInput, this.input, this.btn), this.hint));
+      h('div', { class: 'chat-input' }, this.attachRow, h('div', { class: 'composer' }, this.clip, this.imgBtn, this.fileInput, this.input, this.btn), this.hint));
 
     // Drop files anywhere on the chat.
     main.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); main.classList.add('drop'); } });
@@ -1197,15 +1232,19 @@ const Chat = {
         if (S.chat.id === c.id) this.newChat(true);
         this.loadList();
       } }, icon('trash'));
+      const ren = h('button', { class: 'btn sm ghost icon', title: t('chat.rename'), onclick: (e) => { e.stopPropagation(); this.rename(c); } }, icon('edit'));
       this.list.append(h('div', { class: 'chat-item' + (c.id === S.chat.id ? ' on' : ''), title: c.title, onclick: () => this.open(c.id) },
-        h('div', { class: 'grow' }, h('div', { class: 'title', text: c.title || t('chat.untitled') }), h('div', { class: 'when', text: fmtWhen(c.updated) })), del));
+        h('div', { class: 'grow' }, h('div', { class: 'title', text: c.title || t('chat.untitled') }), h('div', { class: 'when', text: fmtWhen(c.updated) })), ren, del));
     }
   },
   newChat(keepModel) {
     if (S.chat.busy && S.chat.ctrl) S.chat.ctrl.abort();
     S.chat.id = '';
+    S.chat.title = '';
+    S.chat.titleManual = false;
     S.chat.messages = [];
     S.chat.attach = [];
+    stopSpeaking();
     if (!keepModel) { /* the picked model stays: people usually keep talking to the same one */ }
     this.drawMessages();
     this.drawAttach();
@@ -1217,7 +1256,10 @@ const Chat = {
     if (S.chat.busy) return;
     try {
       const c = await api('/ivme/chats/' + id);
+      stopSpeaking();
       S.chat.id = c.id;
+      S.chat.title = c.title || '';
+      S.chat.titleManual = !!c.titleManual;
       S.chat.messages = (c.messages || []).map((m) => Object.assign({}, m, { streaming: false }));
       S.chat.attach = [];
       if (c.model && chatModels().find((m) => m.key === c.model)) { S.chat.model = c.model; if (this.select) this.select.value = c.model; }
@@ -1234,10 +1276,11 @@ const Chat = {
     if (!msgs.length) return;
     if (!S.chat.id) S.chat.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const first = msgs.find((m) => m.role === 'user');
-    const title = first ? (first.content || (first.attachments || []).map((a) => a.name).join(', ')).replace(/\s+/g, ' ').slice(0, 70) : '';
+    // Until the model names the chat, its first words do.
+    const title = S.chat.title || (first ? (first.content || (first.attachments || []).map((a) => a.name).join(', ')).replace(/\s+/g, ' ').slice(0, 70) : '');
     const m = this.current();
     try {
-      await api('/ivme/chats/' + S.chat.id, { title, model: S.chat.model, provider: m && !m.local ? m.provider : '', system: S.chat.system || '',
+      await api('/ivme/chats/' + S.chat.id, { title, titleManual: S.chat.titleManual || undefined, model: S.chat.model, provider: m && !m.local ? m.provider : '', system: S.chat.system || '',
         messages: msgs.map((x) => ({ role: x.role, content: x.content, reasoning: x.reasoning || undefined, attachments: x.attachments, stats: x.stats, error: x.error, model: x.model })) }, 'PUT');
       this.loadList();
     } catch (_) { /* keep chatting even if saving failed */ }
@@ -1279,6 +1322,10 @@ const Chat = {
       if (m && m.vision) can.push(t('chat.att.images'));
       if (m && m.pdf) can.push('PDF');
       this.clip.title = t('chat.attach') + ' (' + can.join(', ') + ')';
+    }
+    if (this.imgBtn) {
+      this.imgBtn.classList.toggle('off', !(m && m.vision));
+      this.imgBtn.title = m && !m.vision ? t('chat.image.no', { name: m.short }) : t('chat.image');
     }
     if (this.hint) {
       this.hint.replaceChildren(t('chat.hint'));
@@ -1338,10 +1385,19 @@ const Chat = {
     this.msgs.replaceChildren();
     if (!S.chat.messages.length) {
       const m = this.current();
+      const sugs = [['💡', 'explain'], ['📝', 'sum'], ['💻', 'code'], ['🌍', 'tr'], ['✉️', 'mail'], ['🎯', 'idea']];
       this.msgs.append(h('div', { class: 'chat-empty' }, h('div', { class: 'big', text: t('chat.empty') }),
-        h('div', { text: m && !m.local ? t('chat.empty.cloud', { p: m.providerName }) : t('chat.empty.sub') })));
+        h('div', { text: m && !m.local ? t('chat.empty.cloud', { p: m.providerName }) : t('chat.empty.sub') }),
+        h('div', { class: 'sugs' }, sugs.map(([e, k]) => h('button', { class: 'btn sm sug', onclick: () => {
+          this.input.value = t('chat.sug.' + k + '.t');
+          this.grow();
+          this.input.focus();
+          this.input.setSelectionRange(this.input.value.length, this.input.value.length);
+        } }, e + ' ' + t('chat.sug.' + k))))));
+      if (this.exportBtn) this.exportBtn.disabled = true;
       return;
     }
+    if (this.exportBtn) this.exportBtn.disabled = false;
     S.chat.messages.forEach((m, i) => this.msgs.append(this.msgEl(m, i)));
     this.toBottom();
   },
@@ -1355,7 +1411,15 @@ const Chat = {
           : h('span', { class: 'att-chip' }, icon('file'), a.name))));
       }
       if (m.content) el.append(h('div', { text: m.content }));
-      return el;
+      const idx = i === undefined ? S.chat.messages.indexOf(m) : i;
+      const acts = h('div', { class: 'msg-actions user-acts' });
+      if (!S.chat.busy) acts.append(h('button', { class: 'btn sm ghost icon', title: t('chat.edit'), onclick: () => this.editMsg(el, idx) }, icon('edit')));
+      if (m.content) {
+        const cp = h('button', { class: 'btn sm ghost icon', title: t('common.copy') }, icon('copy'));
+        cp.addEventListener('click', () => copyText(m.content, cp));
+        acts.append(cp);
+      }
+      return h('div', { class: 'user-wrap' }, el, acts);
     }
     const el = h('div', { class: 'msg assistant' + (m.error ? ' err' : '') });
     this.fill(el, m, i);
@@ -1377,6 +1441,13 @@ const Chat = {
       if (m.content) body.innerHTML = markdown(m.content);
       else if (m.streaming && !m.reasoning) body.append(h('span', { class: 'faint', text: m.waitText || t('chat.thinking') + '…' }));
       if (m.streaming && m.content) body.classList.add('cursor');
+      if (!m.streaming) {
+        for (const pre of body.querySelectorAll('pre')) {
+          const b = h('button', { class: 'btn sm ghost icon code-copy', title: t('chat.copyCode') }, icon('copy'));
+          b.addEventListener('click', () => copyText(pre.querySelector('code').textContent, b));
+          pre.append(b);
+        }
+      }
       el.append(body);
     }
     if (m.streaming) return;
@@ -1386,6 +1457,11 @@ const Chat = {
       const cp = h('button', { class: 'btn sm ghost icon', title: t('common.copy') }, icon('copy'));
       cp.addEventListener('click', () => copyText(m.content, cp));
       acts.append(cp);
+      if ('speechSynthesis' in window) {
+        const sp = h('button', { class: 'btn sm ghost icon', title: t('chat.speak') }, icon('speak'));
+        sp.addEventListener('click', () => speak(m.content, sp));
+        acts.append(sp);
+      }
     }
     if (last && !S.chat.busy) acts.append(h('button', { class: 'btn sm ghost icon', title: t('chat.regenerate'), onclick: () => this.regenerate() }, icon('refresh')));
     const info = [m.model, m.stats].filter(Boolean).join(' · ');
@@ -1499,13 +1575,158 @@ const Chat = {
     S.chat.ctrl = null;
     this.btn.textContent = t('chat.send');
     this.drawMessages();
-    this.save();
+    await this.save();
+    if (!reply.error && reply.content) this.autoTitle(m);
+  },
+
+  /* Editing, titles, export */
+  editMsg(el, i) {
+    if (S.chat.busy) return;
+    const m = S.chat.messages[i];
+    const ta = h('textarea', { class: 'input', rows: '3' });
+    ta.value = m.content || '';
+    const done = () => this.drawMessages();
+    const sendIt = () => {
+      const text = ta.value.trim();
+      if (!text && !(m.attachments || []).length) return;
+      S.chat.messages = S.chat.messages.slice(0, i);
+      S.chat.messages.push({ role: 'user', content: text, attachments: m.attachments });
+      this.drawMessages();
+      this.reply();
+    };
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendIt(); }
+      if (e.key === 'Escape') done();
+    });
+    const box = h('div', { class: 'msg user editing' }, ta, h('div', { class: 'edit-foot' },
+      h('button', { class: 'btn sm', onclick: done }, t('common.cancel')),
+      h('button', { class: 'btn sm primary', onclick: sendIt }, t('chat.edit.send'))));
+    el.replaceWith(box);
+    const wrap = box.parentElement;
+    if (wrap) { const a = wrap.querySelector('.user-acts'); if (a) a.remove(); }
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  },
+  // autoTitle asks the model for a short name that follows the topic: after
+  // the first answer, and again as the chat goes on.
+  async autoTitle(m) {
+    if (S.chat.titleManual || !m) return;
+    const n = S.chat.messages.filter((x) => x.role === 'user').length;
+    if (!(n === 1 || n === 3 || n === 6 || n % 10 === 0)) return;
+    if (m.local) {
+      const r = S.state.runner;
+      if (r.modelId !== m.id || r.state !== 'ready') return;
+    }
+    const id = S.chat.id;
+    const lines = S.chat.messages.filter((x) => !x.error).slice(-8).map((x) => {
+      let c = (x.content || '').replace(/\s+/g, ' ').slice(0, 700);
+      const att = (x.attachments || []).map((a) => a.name).join(', ');
+      if (att) c += ' [' + att + ']';
+      return (x.role === 'user' ? 'User' : 'Assistant') + ': ' + c;
+    });
+    const msgs = [{ role: 'user', content: t('chat.title.prompt') + '\n\n' + lines.join('\n') }];
+    let text = '';
+    try {
+      if (m.local) {
+        const res = await fetch('/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: m.id, messages: msgs, stream: false, max_tokens: 48, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } }) });
+        if (!res.ok) return;
+        const j = await res.json();
+        text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+      } else {
+        const res = await fetch('/ivme/cloud/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Ivme': '1' },
+          body: JSON.stringify({ provider: m.provider, model: m.id, messages: msgs, short: true }) });
+        if (!res.ok) return;
+        for (const line of (await res.text()).split('\n')) {
+          if (!line.startsWith('data:')) continue;
+          try { const j = JSON.parse(line.slice(5)); const d = j.choices && j.choices[0] && j.choices[0].delta; if (d && d.content) text += d.content; } catch (_) { /* [DONE] */ }
+        }
+      }
+    } catch (_) { return; }
+    const title = cleanTitle(text);
+    if (!title) return;
+    if (S.chat.id === id && !S.chat.titleManual) { S.chat.title = title; this.save(); }
+  },
+  rename(c) {
+    openDialog((d) => {
+      const inp = h('input', { class: 'input', style: { width: '100%' }, value: c.title || '' });
+      const ok = async () => {
+        const title = inp.value.trim().slice(0, 80);
+        if (!title) return;
+        closeDialog();
+        if (c.id === S.chat.id) { S.chat.title = title; S.chat.titleManual = true; await this.save(); return; }
+        try {
+          const full = await api('/ivme/chats/' + c.id);
+          full.title = title;
+          full.titleManual = true;
+          await api('/ivme/chats/' + c.id, full, 'PUT');
+          this.loadList();
+        } catch (e) { fail(e); }
+      };
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+      d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('chat.rename.title') })), h('div', { class: 'dlg-body' }, inp),
+        h('div', { class: 'dlg-foot' }, h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')),
+          h('button', { class: 'btn primary', onclick: ok }, t('common.save'))));
+      setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    });
+  },
+  exportChat() {
+    const msgs = S.chat.messages.filter((m) => !m.streaming);
+    if (!msgs.length) return;
+    const first = msgs.find((m) => m.role === 'user');
+    const title = S.chat.title || (first && first.content || 'Ivme').replace(/\s+/g, ' ').slice(0, 70);
+    let md = '# ' + title + '\n\n';
+    for (const m of msgs) {
+      md += '**' + (m.role === 'user' ? t('chat.you') : (m.model || 'AI')) + ':**\n\n';
+      const att = (m.attachments || []).map((a) => a.name);
+      if (att.length) md += '📎 ' + att.join(', ') + '\n\n';
+      md += (m.error ? '⚠️ ' + m.error : m.content || '') + '\n\n---\n\n';
+    }
+    const a = h('a', { href: URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), download: title.replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) + '.md' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   },
   update() {
     if (this.modelSig() !== this.sig) { if (!S.chat.busy) this.render(this.root); return; }
     this.updateStatus();
   },
 };
+
+// cleanTitle turns what a model wrote into a chat title, or '' if it is not one.
+function cleanTitle(s) {
+  s = (s || '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '');
+  const line = s.split('\n').map((x) => x.trim()).find((x) => x) || '';
+  let out = line.replace(/[*_#`"“”‘’«»]/g, '').trim().replace(/^(title|başlık|baslik)\s*:\s*/i, '').replace(/^['\s]+|['\s.,:;!]+$/g, '').replace(/\s+/g, ' ').trim();
+  if (!out || out.length > 90) return '';
+  const words = out.split(' ');
+  if (words.length > 7) out = words.slice(0, 7).join(' ');
+  return out;
+}
+
+// Reading answers aloud with the voices of the computer.
+let speaking = null;
+function stopSpeaking() {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  if (speaking) { speaking.replaceChildren(icon('speak')); speaking.title = t('chat.speak'); speaking = null; }
+}
+function speak(text, btn) {
+  const again = speaking === btn;
+  stopSpeaking();
+  if (again) return;
+  const plain = text.replace(/```[\s\S]*?```/g, ' ').replace(/[*_#`>|]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  const u = new SpeechSynthesisUtterance(plain);
+  u.lang = lang === 'tr' ? 'tr-TR' : 'en-US';
+  const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith(lang));
+  if (v) u.voice = v;
+  u.onend = u.onerror = () => { if (speaking === btn) { speaking = null; btn.replaceChildren(icon('speak')); btn.title = t('chat.speak'); } };
+  speaking = btn;
+  btn.replaceChildren(icon('stop'));
+  btn.title = t('chat.speak.stop');
+  speechSynthesis.speak(u);
+}
 
 function goCloud() {
   S.scrollTo = 'cloud-box';

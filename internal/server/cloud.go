@@ -164,6 +164,7 @@ func (a *App) handleCloudChat(w http.ResponseWriter, r *http.Request) {
 		Provider string          `json:"provider"`
 		Model    string          `json:"model"`
 		Messages []cloud.Message `json:"messages"`
+		Short    bool            `json:"short"`
 	}
 	// Images and PDFs make big requests.
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<20)).Decode(&req); err != nil {
@@ -197,7 +198,7 @@ func (a *App) handleCloudChat(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Accel-Buffering", "no")
 	a.lastAPI.Store(time.Now().UnixNano())
-	if err := a.Cloud.Chat(r.Context(), acc, req.Model, req.Messages, out); err != nil {
+	if err := a.Cloud.Chat(r.Context(), acc, req.Model, req.Messages, out, cloud.Options{Short: req.Short}); err != nil {
 		if started {
 			out.Fail(err)
 			out.Done()
