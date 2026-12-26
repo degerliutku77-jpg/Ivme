@@ -32,9 +32,11 @@ The first model download also fetches the llama.cpp engine: Vulkan on Windows an
 - Downloads from Hugging Face over several connections at once, with resume and checksum verification. Unfinished downloads come back after a restart.
 - Uses models you already have in Ollama, or any GGUF file, without copying them.
 - Lets you choose the disk models are saved to (C:, D:, an external drive) in Settings, and move the models you already have there with one click. FAT32 drives, which cannot hold files over 4 GB, are pointed out.
+- Spreads a model over the graphics card, RAM and SSD. For mixture-of-experts models the shared layers, the cache and as many experts as fit go to the graphics card; the other experts stay memory-mapped, so the system keeps the busy ones in RAM and reads the rest from the SSD. Models bigger than the memory can still run this way, and every model shows where it will live.
 - Starts the engine with settings that fit the machine and falls back to safer ones if loading fails.
 - Frees the graphics card when a model has been idle for a while.
 - Chat window with saved conversations, attachments (text and code files; images and PDFs for models that can read them), copy and regenerate, plus a speed test and per-model engine settings.
+- Translate page: type, paste or open a text file and translate it between Turkish, English and 18 other languages. A model on this computer does it offline and the text never leaves the machine; long texts are split into parts so small models keep up. The default language and model are in Settings → Translate, and any chat answer can be sent to the translator.
 - Cloud models for when a model is too large for this computer: connect your own key for Claude (Anthropic), Google Gemini, OpenAI, OpenRouter, Groq or Hugging Face, or any OpenAI compatible server, in Settings → Cloud models. Picked models appear in the chat next to the local ones. Keys stay in Ivme's settings file on this computer; messages sent to a cloud model go to that provider.
 - OpenAI compatible API at `http://127.0.0.1:11500/v1` and Anthropic compatible API at `http://127.0.0.1:11500`. Editors and coding agents such as Continue, Cline, Open WebUI or Claude Code can use local models this way; a model loads on its first request.
 

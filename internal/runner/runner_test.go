@@ -14,6 +14,7 @@ import (
 	"ivme/internal/engine"
 	"ivme/internal/gguf"
 	"ivme/internal/library"
+	"ivme/internal/tiers"
 )
 
 // setup builds the fake server into a temporary engine folder.
@@ -198,5 +199,31 @@ func TestStopWhileLoading(t *testing.T) {
 	time.Sleep(200 * time.Millisecond)
 	if st := r.Status(); st.State != Stopped {
 		t.Fatalf("status: %+v", st)
+	}
+}
+
+func TestTieredPlan(t *testing.T) {
+	m := library.Model{ID: "big", Files: []string{"/big.gguf"}, Size: 60 << 30,
+		Info: gguf.Info{Layers: 48, HeadCount: 32, HeadCountKV: 4, KeyLength: 128, Experts: 128, ExpertShare: 0.92, ExpertLayers: 48}}
+	o := Options{Machine: tiers.Machine{VRAM: 22 << 30, RAM: 30 << 30}}
+	p := Plans(m, o)
+	if p[0].Name != "tiered" {
+		t.Fatalf("first plan: %s", p[0].Name)
+	}
+	args := strings.Join(p[0].Args, " ")
+	for _, want := range []string{"-ngl 999", "--n-cpu-moe ", "-fa on", "-c 32768"} {
+		if !strings.Contains(args, want) {
+			t.Errorf("tiered plan %q lacks %q", args, want)
+		}
+	}
+	// A manual setting wins, and a model that fits needs no tiers.
+	m.Settings.CPUMoE = 10
+	if Plans(m, o)[0].Name == "tiered" {
+		t.Error("tiered plan ignores the manual setting")
+	}
+	m.Settings.CPUMoE = 0
+	m.Size = 8 << 30
+	if Plans(m, o)[0].Name == "tiered" {
+		t.Error("tiered plan for a model that fits")
 	}
 }

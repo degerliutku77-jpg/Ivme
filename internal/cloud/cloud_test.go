@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func collect(t *testing.T, fn func(*Writer) error) (string, error) {
@@ -201,5 +202,34 @@ func TestOpenAICompatible(t *testing.T) {
 	}
 	if e, ok := err.(*Error); !ok || e.Status != 429 {
 		t.Fatalf("status: %#v %v", err, ce)
+	}
+}
+
+// Gemini answers "high demand" with a 503 and its error inside a list.
+func TestBusyProviderIsRetried(t *testing.T) {
+	RetryDelay = time.Millisecond
+	calls, failFirst := 0, 2
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if calls <= failFirst {
+			w.WriteHeader(503)
+			io.WriteString(w, `[{"error":{"code":503,"message":"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.","status":"UNAVAILABLE"}}]`)
+			return
+		}
+		io.WriteString(w, "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n")
+	}))
+	defer srv.Close()
+	p, _ := Find("custom")
+	acc := Account{Provider: p, Key: "k", BaseURL: srv.URL}
+	msgs := []Message{{Role: "user", Content: json.RawMessage(`"hi"`)}}
+	out, err := collect(t, func(w *Writer) error { return New().Chat(context.Background(), acc, "m", msgs, w, Options{}) })
+	if err != nil || !strings.Contains(out, `"content":"ok"`) || calls != 3 {
+		t.Fatalf("retry: %d calls, %v, %s", calls, err, out)
+	}
+	calls, failFirst = 0, 99
+	_, err = collect(t, func(w *Writer) error { return New().Chat(context.Background(), acc, "m", msgs, w, Options{}) })
+	e, ok := err.(*Error)
+	if !ok || e.Status != 503 || e.Message != "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later." || calls != 3 {
+		t.Fatalf("busy: %d calls, %#v", calls, err)
 	}
 }

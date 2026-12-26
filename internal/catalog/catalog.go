@@ -5,6 +5,7 @@ package catalog
 import (
 	_ "embed"
 	"encoding/json"
+	"ivme/internal/tiers"
 	"sort"
 	"strings"
 
@@ -126,6 +127,11 @@ type Fit struct {
 	Tight     bool   `json:"tight,omitempty"`
 	DiskSpill bool   `json:"diskSpill,omitempty"` // relies on reading part of the model from disk
 	DiskTable bool   `json:"diskTable,omitempty"` // a lookup table (Qwen4's n-gram table) is read from disk as needed
+	// Stream: a mixture-of-experts model bigger than memory, whose experts
+	// are read from the SSD as tokens need them.
+	Stream bool `json:"stream,omitempty"`
+	// Split is where the weights go: graphics card, RAM and SSD.
+	Split tiers.Split `json:"split"`
 }
 
 // Options tunes the estimate.
@@ -174,6 +180,20 @@ func Estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB fl
 	}
 
 	f := Fit{Need: need}
+	// Where the weights go. For catalog models the expert part is estimated
+	// from the active parameters: what is not active is mostly experts.
+	share := 0.0
+	if moe && paramsB > 0 && activeB > 0 && activeB < paramsB {
+		share = 1 - activeB/paramsB
+	}
+	mc := tiers.Machine{RAM: ram}
+	if gpu > 0 {
+		mc.VRAM = gpu
+	}
+	if g, ok := p.MainGPU(); ok && g.Shared && g.Vendor == "apple" {
+		mc = tiers.Machine{RAM: gpu}
+	}
+	f.Split = tiers.Plan(tiers.Model{Size: size, ExpertShare: share, KV: uint64(kvPerTok * float64(ctx))}, mc)
 	if size > p.DiskFree && p.DiskFree > 0 {
 		f.Level, f.Where = NoSpace, "disk"
 		return f
@@ -219,10 +239,40 @@ func Estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB fl
 		f.Level, f.Where, f.Tight = Slow, pick(gpu > 0, "split", "cpu"), true
 	case diskOnly > 0 && need-diskOnly <= gpu+ramTotal:
 		f.Level, f.Where, f.DiskSpill = Slow, pick(gpu > 0, "split", "cpu"), true
+	case moe && share > 0 && streamable(size, share, gpu, ram) && streamSpeed(size, paramsB, activeB, f.Split) >= 1.5:
+		// Bigger than memory, but only a few experts work per token: the
+		// rest is read from the SSD. Slow, yet it runs.
+		f.Level, f.Where, f.Stream = Slow, pick(gpu > 0, "split", "cpu"), true
 	default:
 		f.Level, f.Where = TooBig, pick(gpu > 0, "split", "cpu")
 	}
 	return f
+}
+
+// SSDSpeed is the read speed assumed for streaming experts: a common NVMe
+// drive doing the small, scattered reads expert loading needs.
+const SSDSpeed = 2.5e9
+
+// streamSpeed estimates words per second when part of the experts comes from
+// the SSD: the active weights of one token, in the share kept on the disk.
+// The system's cache keeps popular experts in RAM, so it is pessimistic.
+func streamSpeed(size uint64, paramsB, activeB float64, sp tiers.Split) float64 {
+	if sp.SSD == 0 || paramsB <= 0 {
+		return 100
+	}
+	perToken := float64(size) * activeB / paramsB * float64(sp.SSD) / float64(size)
+	return SSDSpeed / perToken
+}
+
+// streamable reports whether the shared part of an MoE model fits in fast
+// memory, so that only experts have to come from the disk.
+func streamable(size uint64, share float64, gpu, ram uint64) bool {
+	shared := uint64(float64(size) * (1 - share))
+	hot := shared + uint64(float64(size)*share*0.15) // the experts in use most
+	if gpu > 0 {
+		return shared+512*hw.MiB <= gpu && hot <= gpu+ram
+	}
+	return hot <= ram
 }
 
 func pick2(c bool, a, b Level) Level {

@@ -28,6 +28,8 @@ type Settings struct {
 	ExtraModelDirs []string `json:"extraModelDirs"` // Ollama folders found or added by the user
 	ModelsDir      string   `json:"modelsDir"`      // where new models are downloaded, "" = <data>/models
 	PastModelsDirs []string `json:"pastModelsDirs"` // earlier choices, still listed in the library
+	TranslateTo    string   `json:"translateTo"`    // default target language of the translator, "" = the other of tr/en
+	TranslateModel string   `json:"translateModel"` // model key the translator uses, "" = the chat's model
 
 	// Cloud providers the user connected, by provider id. The keys stay
 	// on this computer and are never sent to the UI.

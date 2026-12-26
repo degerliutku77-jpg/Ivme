@@ -8,8 +8,24 @@ import (
 // Builder writes minimal GGUF headers. It is used by tests and by the
 // development tools that create placeholder models.
 type Builder struct {
-	n  uint64
-	kv bytes.Buffer
+	n       uint64
+	kv      bytes.Buffer
+	tensors bytes.Buffer
+	nt      uint64
+	off     uint64
+}
+
+// Tensor lists a tensor of size bytes (its data is not written).
+func (b *Builder) Tensor(name string, size uint64) *Builder {
+	binary.Write(&b.tensors, binary.LittleEndian, uint64(len(name)))
+	b.tensors.WriteString(name)
+	binary.Write(&b.tensors, binary.LittleEndian, uint32(1)) // dimensions
+	binary.Write(&b.tensors, binary.LittleEndian, size)
+	binary.Write(&b.tensors, binary.LittleEndian, uint32(0)) // f32
+	binary.Write(&b.tensors, binary.LittleEndian, b.off)
+	b.off += size
+	b.nt++
+	return b
 }
 
 func (b *Builder) key(k string, t uint32) {
@@ -57,8 +73,9 @@ func (b *Builder) Bytes() []byte {
 	var out bytes.Buffer
 	out.WriteString("GGUF")
 	binary.Write(&out, binary.LittleEndian, uint32(3))
-	binary.Write(&out, binary.LittleEndian, uint64(0))
+	binary.Write(&out, binary.LittleEndian, b.nt)
 	binary.Write(&out, binary.LittleEndian, b.n)
 	out.Write(b.kv.Bytes())
+	out.Write(b.tensors.Bytes())
 	return out.Bytes()
 }
