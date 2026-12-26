@@ -5,6 +5,18 @@
 
 const I18N = {
   en: {
+    'nav.images': 'Images',
+    'think.done': 'Thought for {n} s', 'think.brief': 'Thought for a moment', 'think.secs': '{n} s', 'think.show': 'Show the thinking', 'think.hide': 'Hide the thinking',
+    'chat.noanswer': 'The model stopped without an answer.', 'chat.stopped': 'You stopped this answer.', 'chat.retry': 'Try again',
+    'img.title': 'Images', 'img.sub': 'Describe a picture and a cloud model makes it. Finished pictures are kept on this computer.', 'img.folder': 'Open folder',
+    'img.placeholder': 'What should the picture show? For example: an orange cat in a space suit, walking on the moon', 'img.go': 'Create', 'img.working': 'Drawing…', 'img.done': 'Your picture is ready', 'img.none': 'Your pictures will show up here.',
+    'img.connect': 'Connect Google Gemini or OpenAI first', 'img.connect.sub': 'Pictures are made by a cloud model with your own API key. Add one in Settings and come back.', 'img.connect.btn': 'Connect',
+    'img.note': 'Your description is sent to {p}. Pictures may cost money on your account there.',
+    'img.source': 'Add a picture', 'img.source.help': 'Change a picture of yours: add it and write what should be different', 'img.source.remove': 'Remove the picture',
+    'img.save': 'Download', 'img.again': 'Use this description again', 'img.change': 'Change this picture', 'img.delete': 'Delete', 'img.delete.sub': 'The picture is deleted from this computer.',
+    'img.err.limit': '{why} Free Gemini keys may not include pictures: that can need billing turned on in Google AI Studio.', 'img.err.other': '{why}',
+    'img.style.none': 'No style', 'img.style.photo': 'Photo', 'img.style.anime': 'Anime', 'img.style.cartoon': 'Cartoon', 'img.style.3d': '3D', 'img.style.water': 'Watercolor', 'img.style.pixel': 'Pixel art', 'img.style.logo': 'Logo',
+    'img.aspect.1:1': 'Square', 'img.aspect.3:2': 'Landscape', 'img.aspect.2:3': 'Portrait', 'img.aspect.16:9': 'Wide', 'img.aspect.9:16': 'Phone screen',
     'nav.translate': 'Translate',
     'tr.title': 'Translate', 'tr.sub': 'Translate text with the AI models in Ivme. With a model on this computer it works without internet.',
     'tr.detect': 'Detect language', 'tr.from': 'From', 'tr.to': 'To', 'tr.swap': 'Swap languages', 'tr.model': 'Model',
@@ -119,7 +131,7 @@ const I18N = {
     'chat.nomodels.sub2': 'Download a model to this computer, or connect a cloud model for the big ones.', 'chat.addCloud': 'Add a cloud model',
     'chat.group.local': 'On this computer', 'chat.group.cloud': 'Cloud · {p}', 'chat.history': 'Chats', 'chat.history.empty': 'No saved chats yet.',
     'chat.untitled': 'New chat', 'common.delete': 'Delete', 'chat.attach': 'Attach files', 'chat.att.text': 'text and code files', 'chat.att.images': 'images',
-    'chat.att.noimage': '{name} cannot see images. Pick a model marked 🖼 in the list.', 'chat.att.nopdf': '{name} cannot read PDF files. Pick a model marked 📄 (Claude and Gemini can).', 'cloud.name.custom': 'OpenAI-compatible server',
+    'chat.att.noimage': '{name} cannot see images. Pick a model marked 📷 in the list.', 'chat.att.nopdf': '{name} cannot read PDF files. Pick a model marked 📄 (Claude and Gemini can).', 'cloud.name.custom': 'OpenAI-compatible server',
     'chat.att.big': '{name} is too large to attach.', 'chat.att.unsupported': '{name}: this file type is not supported. Text, code, images and PDF work.',
     'chat.att.file': 'File', 'chat.cloud.privacy': 'messages are sent to {p}', 'chat.st.cloud': 'Cloud', 'chat.empty.cloud': 'Runs on {p} servers, nothing to load.',
     'chat.regenerate': 'Answer again',
@@ -162,6 +174,18 @@ const I18N = {
     'why.file': 'A model file is missing or was moved.',
   },
   tr: {
+    'nav.images': 'Görsel',
+    'think.done': '{n} saniye düşündü', 'think.brief': 'Kısaca düşündü', 'think.secs': '{n} sn', 'think.show': 'Ne düşündüğünü göster', 'think.hide': 'Düşünceyi gizle',
+    'chat.noanswer': 'Model cevap yazmadan bitirdi.', 'chat.stopped': 'Bu cevabı durdurdun.', 'chat.retry': 'Tekrar dene',
+    'img.title': 'Görsel oluştur', 'img.sub': 'Ne istediğini yaz, bulut modeli çizsin. Biten görseller bu bilgisayarda saklanır.', 'img.folder': 'Klasörü aç',
+    'img.placeholder': 'Görselde ne olsun? Örneğin: ayda yürüyen, uzay kıyafetli turuncu bir kedi', 'img.go': 'Oluştur', 'img.working': 'Çiziyor…', 'img.done': 'Görselin hazır', 'img.none': 'Oluşturduğun görseller burada görünecek.',
+    'img.connect': 'Önce Google Gemini ya da OpenAI bağla', 'img.connect.sub': 'Görselleri, kendi API anahtarınla bir bulut modeli oluşturur. Ayarlar\'dan anahtarını ekleyip geri gel.', 'img.connect.btn': 'Bağla',
+    'img.note': 'Yazdığın tarif {p} sağlayıcısına gönderilir. Görseller oradaki hesabında ücretli olabilir.',
+    'img.source': 'Resim ekle', 'img.source.help': 'Kendi resmini değiştir: resmi ekle, neyin farklı olacağını yaz', 'img.source.remove': 'Resmi kaldır',
+    'img.save': 'İndir', 'img.again': 'Bu tarifi tekrar kullan', 'img.change': 'Bu görseli değiştir', 'img.delete': 'Sil', 'img.delete.sub': 'Görsel bu bilgisayardan silinir.',
+    'img.err.limit': '{why} Ücretsiz Gemini anahtarı görsel oluşturmayı kapsamıyor olabilir: Google AI Studio\'da faturalandırmayı açmak gerekebilir.', 'img.err.other': '{why}',
+    'img.style.none': 'Stil yok', 'img.style.photo': 'Fotoğraf', 'img.style.anime': 'Anime', 'img.style.cartoon': 'Çizgi film', 'img.style.3d': '3B', 'img.style.water': 'Suluboya', 'img.style.pixel': 'Piksel', 'img.style.logo': 'Logo',
+    'img.aspect.1:1': 'Kare', 'img.aspect.3:2': 'Yatay', 'img.aspect.2:3': 'Dikey', 'img.aspect.16:9': 'Geniş', 'img.aspect.9:16': 'Telefon ekranı',
     'nav.translate': 'Çeviri',
     'tr.title': 'Çeviri', 'tr.sub': 'Metinleri Ivme\'deki yapay zeka modelleriyle çevir. Bu bilgisayardaki bir modelle internetsiz çalışır.',
     'tr.detect': 'Dili algıla', 'tr.from': 'Kaynak dil', 'tr.to': 'Hedef dil', 'tr.swap': 'Dilleri değiştir', 'tr.model': 'Model',
@@ -276,7 +300,7 @@ const I18N = {
     'chat.nomodels.sub2': 'Bu bilgisayara bir model indir ya da büyük modeller için bir bulut modeli bağla.', 'chat.addCloud': 'Bulut modeli ekle',
     'chat.group.local': 'Bu bilgisayarda', 'chat.group.cloud': 'Bulut · {p}', 'chat.history': 'Sohbetler', 'chat.history.empty': 'Henüz kayıtlı sohbet yok.',
     'chat.untitled': 'Yeni sohbet', 'common.delete': 'Sil', 'chat.attach': 'Dosya ekle', 'chat.att.text': 'metin ve kod dosyaları', 'chat.att.images': 'resimler',
-    'chat.att.noimage': '{name} resim göremiyor. Listede 🖼 işaretli bir model seç.', 'chat.att.nopdf': '{name} PDF okuyamıyor. 📄 işaretli bir model seç (Claude ve Gemini okuyabilir).', 'cloud.name.custom': 'OpenAI uyumlu sunucu',
+    'chat.att.noimage': '{name} resim göremiyor. Listede 📷 işaretli bir model seç.', 'chat.att.nopdf': '{name} PDF okuyamıyor. 📄 işaretli bir model seç (Claude ve Gemini okuyabilir).', 'cloud.name.custom': 'OpenAI uyumlu sunucu',
     'chat.att.big': '{name} eklemek için çok büyük.', 'chat.att.unsupported': '{name}: bu dosya türü desteklenmiyor. Metin, kod, resim ve PDF olur.',
     'chat.att.file': 'Dosya', 'chat.cloud.privacy': 'mesajlar buluta gider: {p}', 'chat.st.cloud': 'Bulut', 'chat.empty.cloud': 'Bulutta çalışır ({p}), yüklemeye gerek yok.',
     'chat.regenerate': 'Yeniden cevapla',
@@ -372,6 +396,7 @@ const ICONS = {
   speak: 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+  chev: 'M9 6l6 6-6 6',
   swap: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z',
 };
@@ -574,6 +599,7 @@ const S = {
   benching: {},
   chat: { id: '', model: '', messages: [], system: '', ctrl: null, busy: false, attach: [], list: [] },
   tr: Object.assign({ src: 'auto', dst: '', model: '', text: '', out: '', error: '', busy: false, ctrl: null }, (() => { try { return JSON.parse(localStorage.getItem('ivme.tr')) || {}; } catch (_) { return {}; } })()),
+  img: { prompt: '', style: '', aspect: '1:1', model: '', source: null, models: [], failed: [], list: [], busy: null, ctrl: null, error: '' },
   scrollTo: '',
 };
 
@@ -1190,7 +1216,7 @@ const Chat = {
     for (const m of models) {
       const g = m.local ? t('chat.group.local') : t('chat.group.cloud', { p: m.providerName });
       if (!groups[g]) { groups[g] = h('optgroup', { label: g }); this.select.append(groups[g]); }
-      const o = h('option', { value: m.key, text: m.name + (m.vision ? '  🖼' : '') + (m.pdf ? ' 📄' : '') });
+      const o = h('option', { value: m.key, text: m.name + (m.vision ? '  📷' : '') + (m.pdf ? ' 📄' : '') });
       if (m.key === S.chat.model) o.selected = true;
       groups[g].append(o);
     }
@@ -1343,7 +1369,7 @@ const Chat = {
     const m = this.current();
     try {
       await api('/ivme/chats/' + S.chat.id, { title, titleManual: S.chat.titleManual || undefined, model: S.chat.model, provider: m && !m.local ? m.provider : '', system: S.chat.system || '',
-        messages: msgs.map((x) => ({ role: x.role, content: x.content, reasoning: x.reasoning || undefined, attachments: x.attachments, stats: x.stats, error: x.error, errorKind: x.errorKind, provider: x.provider, model: x.model })) }, 'PUT');
+        messages: msgs.map((x) => ({ role: x.role, content: x.content, reasoning: x.reasoning || undefined, thinkMs: x.thinkMs, stopped: x.stopped, attachments: x.attachments, stats: x.stats, error: x.error, errorKind: x.errorKind, provider: x.provider, model: x.model })) }, 'PUT');
       this.loadList();
     } catch (_) { /* keep chatting even if saving failed */ }
   },
@@ -1491,11 +1517,15 @@ const Chat = {
     return el;
   },
   fill(el, m, i) {
-    el.replaceChildren();
-    if (m.reasoning) {
-      const det = h('details', { class: 'think' }, h('summary', { text: m.content ? t('chat.thought') : t('chat.thinking') + '…' }), h('div', { text: m.reasoning }));
-      if (!m.content && m.streaming) det.open = true;
-      el.append(det);
+    // The thinking line stays in place while the answer streams in: that keeps
+    // its animation smooth and lets it be opened at any moment.
+    const thinking = m.streaming && !m.content;
+    if ((m.reasoning || thinking) && !el.think) el.think = thinkLine(m);
+    if (el.think && !m.reasoning && !thinking) el.think = null;
+    for (const c of [...el.childNodes]) if (!el.think || c !== el.think.box) c.remove();
+    if (el.think) {
+      if (!el.think.box.parentNode) el.append(el.think.box);
+      el.think.draw();
     }
     if (m.error) {
       const why = m.errorKind ? t('why.cloud.' + m.errorKind, { p: m.provider || '' }) : explain(m.error);
@@ -1504,7 +1534,11 @@ const Chat = {
     } else {
       const body = h('div');
       if (m.content) body.innerHTML = markdown(m.content);
-      else if (m.streaming && !m.reasoning) body.append(h('span', { class: 'faint', text: m.waitText || t('chat.thinking') + '…' }));
+      else if (!m.streaming) {
+        const again = i === undefined ? S.chat.messages.indexOf(m) === S.chat.messages.length - 1 : i === S.chat.messages.length - 1;
+        body.append(h('div', { class: 'no-answer' }, h('span', { text: m.stopped ? t('chat.stopped') : t('chat.noanswer') }),
+          again && !S.chat.busy ? h('button', { class: 'btn sm', onclick: () => this.regenerate() }, icon('refresh'), t('chat.retry')) : null));
+      }
       if (m.streaming && m.content) body.classList.add('cursor');
       if (!m.streaming) {
         for (const pre of body.querySelectorAll('pre')) {
@@ -1531,12 +1565,33 @@ const Chat = {
       tb.addEventListener('click', () => { S.tr.text = m.content; S.tr.out = ''; S.tr.error = ''; S.tr.pending = true; go('translate'); });
       acts.append(tb);
     }
-    if (last && !S.chat.busy) acts.append(h('button', { class: 'btn sm ghost icon', title: t('chat.regenerate'), onclick: () => this.regenerate() }, icon('refresh')));
+    if (last && !S.chat.busy && (m.content || m.error)) acts.append(h('button', { class: 'btn sm ghost icon', title: t('chat.regenerate'), onclick: () => this.regenerate() }, icon('refresh')));
     const info = [m.model, m.stats].filter(Boolean).join(' · ');
     if (info) acts.append(h('span', { class: 'stats', text: info }));
     el.append(acts);
   },
   toBottom() { this.scroll.scrollTop = this.scroll.scrollHeight; },
+  // follow keeps the end in view, unless the user scrolled up to read.
+  follow(change) {
+    const near = this.scroll.scrollHeight - this.scroll.scrollTop - this.scroll.clientHeight < 60;
+    change();
+    if (near) this.toBottom();
+  },
+  // history is what the model gets to see. Failed and empty answers are left
+  // out, and the questions around them joined: many models want strict turns.
+  history(skip) {
+    const out = [];
+    for (const x of S.chat.messages) {
+      if (x === skip || x.error || (x.role === 'assistant' && !x.content)) continue;
+      const w = this.wire(x);
+      const prev = out[out.length - 1];
+      if (prev && prev.role === 'user' && w.role === 'user') {
+        const parts = (c) => (typeof c === 'string' ? [{ type: 'text', text: c }] : c);
+        prev.content = typeof prev.content === 'string' && typeof w.content === 'string' ? prev.content + '\n\n' + w.content : [...parts(prev.content), ...parts(w.content)];
+      } else out.push(w);
+    }
+    return out;
+  },
   regenerate() {
     if (S.chat.busy) return;
     const msgs = S.chat.messages;
@@ -1580,14 +1635,16 @@ const Chat = {
     const el = this.msgEl(reply);
     this.msgs.append(el);
     this.toBottom();
-    const history = S.chat.messages.filter((x) => x !== reply && !x.error).map((x) => this.wire(x));
+    const history = this.history(reply);
     if (S.chat.system) history.unshift({ role: 'system', content: S.chat.system });
     S.chat.busy = true;
     S.chat.ctrl = new AbortController();
     this.btn.textContent = t('chat.stop');
     const r = S.state.runner;
     if (m.local && (r.modelId !== m.id || r.state !== 'ready')) { reply.waitText = t('chat.loadingModel'); this.fill(el, reply); }
-    let first = 0, tokens = 0, timings = null;
+    let first = 0, tokens = 0, timings = null, thinkFrom = 0;
+    const thought = () => { if (thinkFrom && !reply.thinkMs) reply.thinkMs = Math.max(1, Math.round(performance.now() - thinkFrom)); };
+    const tick = setInterval(() => { if (el.think) el.think.draw(); }, 500);
     try {
       const res = m.local
         ? await fetch('/v1/chat/completions', {
@@ -1631,10 +1688,10 @@ const Chat = {
           const delta = j.choices && j.choices[0] && j.choices[0].delta;
           if (!delta) continue;
           const think = delta.reasoning_content || delta.reasoning;
-          if (think) { reply.reasoning += think; tokens++; }
-          if (delta.content) { reply.content += delta.content; tokens++; if (!first) first = performance.now(); }
+          if (think) { if (!thinkFrom) { thinkFrom = performance.now(); delete reply.waitText; } reply.reasoning += think; tokens++; }
+          if (delta.content) { thought(); reply.content += delta.content; tokens++; if (!first) first = performance.now(); }
           const now = performance.now();
-          if (now - last > 50) { last = now; this.fill(el, reply); this.toBottom(); }
+          if (now - last > 50) { last = now; this.follow(() => this.fill(el, reply)); }
         }
       }
     } catch (e) {
@@ -1643,8 +1700,10 @@ const Chat = {
         if (!m.local) reply.errorKind = cloudErrorKind(e.status, e.message);
         reply.provider = m.providerName;
         el.classList.add('err');
-      }
+      } else if (!reply.content) reply.stopped = true;
     }
+    clearInterval(tick);
+    thought();
     reply.streaming = false;
     delete reply.waitText;
     const tps = timings && timings.predicted_per_second ? timings.predicted_per_second : (first && m.local ? tokens / ((performance.now() - first) / 1000) : 0);
@@ -2269,6 +2328,48 @@ const Settings = {
   },
 };
 
+// thinkMark is the little spark that turns while a model works.
+function thinkMark() {
+  const m = h('span', { class: 'mark', 'aria-hidden': 'true' });
+  for (let i = 0; i < 8; i++) m.append(h('i', { style: { transform: 'rotate(' + i * 45 + 'deg)' } }));
+  return h('span', { class: 'mark-wrap' }, m);
+}
+
+// thinkLine is the one-line "Thinking…" of an answer. A click opens what the
+// model thought; it never opens by itself.
+function thinkLine(m) {
+  const mark = thinkMark();
+  const label = h('span', { class: 'think-label' });
+  const dots = h('span', { class: 'think-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+  const secs = h('span', { class: 'think-secs' });
+  const chev = h('span', { class: 'think-chev' }, icon('chev'));
+  const text = h('div', { class: 'think-text' });
+  const inner = h('div', { class: 'think-inner' }, text);
+  const head = h('button', { class: 'think-head', type: 'button' }, mark, label, dots, secs, chev);
+  const box = h('div', { class: 'think' }, head, h('div', { class: 'think-body' }, inner));
+  const from = performance.now();
+  head.addEventListener('click', () => { if (!m.reasoning) return; m.thinkOpen = !m.thinkOpen; draw(); if (m.thinkOpen) inner.scrollTop = m.streaming ? inner.scrollHeight : 0; });
+  const set = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+  function draw() {
+    const live = !!m.streaming && !m.content;
+    const n = Math.round((m.thinkMs || 0) / 1000);
+    set(label, live ? m.waitText || t('chat.thinking') : m.thinkMs ? (n < 1 ? t('think.brief') : t('think.done', { n })) : t('chat.thought'));
+    const s = Math.floor((performance.now() - from) / 1000);
+    set(secs, live && s > 2 ? t('think.secs', { n: s }) : '');
+    box.classList.toggle('live', live);
+    box.classList.toggle('open', !!m.thinkOpen && !!m.reasoning);
+    head.disabled = !m.reasoning;
+    head.setAttribute('aria-expanded', String(!!m.thinkOpen));
+    head.title = m.reasoning ? t(m.thinkOpen ? 'think.hide' : 'think.show') : '';
+    if (m.thinkOpen && text.textContent !== m.reasoning) {
+      const end = inner.scrollHeight - inner.scrollTop - inner.clientHeight < 40;
+      text.textContent = m.reasoning;
+      if (live && end) inner.scrollTop = inner.scrollHeight;
+    }
+  }
+  return { box, draw };
+}
+
 /* ---------- Translate ---------- */
 
 // LANGS are the languages the translator offers: code, the name the prompt
@@ -2611,9 +2712,167 @@ const Translate = {
   },
 };
 
+/* ---------- Images ---------- */
+
+// Styles add a few words to the prompt; the user only sees the name.
+const IMG_STYLES = [
+  ['', '✨', ''],
+  ['photo', '📷', 'Style: realistic photograph, natural light, fine detail.'],
+  ['anime', '🌸', 'Style: anime illustration, clean lines, vivid colors.'],
+  ['cartoon', '🎈', 'Style: playful cartoon, bold outlines, bright flat colors.'],
+  ['3d', '🧊', 'Style: polished 3D render, soft studio light.'],
+  ['water', '🎨', 'Style: watercolor painting on textured paper.'],
+  ['pixel', '👾', 'Style: retro pixel art, limited palette.'],
+  ['logo', '🔷', 'Style: simple flat vector logo, centered on a plain background.'],
+];
+const IMG_ASPECTS = ['1:1', '3:2', '2:3', '16:9', '9:16'];
+
+const Images = {
+  async render(root) {
+    this.root = root;
+    root.replaceChildren(h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('img.title') }), h('p', { text: t('img.sub') })),
+      h('button', { class: 'btn', onclick: () => api('/ivme/open', { what: 'images' }).catch(fail) }, icon('folder'), t('img.folder'))));
+    const I = S.img;
+    this.form = h('div', { class: 'img-form' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
+    this.grid = h('div', { class: 'img-grid' });
+    root.append(this.form, this.grid);
+    const [models, list] = await Promise.all([
+      api('/ivme/image-models').catch((e) => ({ models: [], failed: [{ provider: '', providerName: '', error: e.message }] })),
+      api('/ivme/images').catch(() => ({ images: [] }))]);
+    if (this.root !== root || S.page !== this) return;
+    I.models = models.models;
+    I.failed = models.failed;
+    I.list = list.images;
+    this.drawForm();
+    this.drawGrid();
+  },
+  model() {
+    const I = S.img;
+    return I.models.find((m) => m.provider + '|' + m.id === I.model) || I.models[0];
+  },
+  drawForm() {
+    const I = S.img;
+    const failed = I.failed.map((f) => h('div', { class: 'banner err' }, h('div', { class: 'text', text: (f.provider ? pname(f.provider, f.providerName) + ': ' : '') + f.error })));
+    if (!I.models.length) {
+      this.form.replaceChildren(...failed, h('div', { class: 'img-empty' }, h('div', { class: 'big', text: t('img.connect') }), h('p', { class: 'muted', text: t('img.connect.sub') }),
+        h('button', { class: 'btn primary', onclick: goCloud }, icon('cloud'), t('img.connect.btn'))));
+      return;
+    }
+    this.prompt = h('textarea', { class: 'input img-prompt', rows: '3', placeholder: t('img.placeholder'), maxlength: '8000' });
+    this.prompt.value = I.prompt;
+    this.prompt.addEventListener('input', () => { I.prompt = this.prompt.value; });
+    this.prompt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!I.busy) this.make(); }
+    });
+    const styles = h('div', { class: 'img-chips' }, IMG_STYLES.map(([id, emoji]) => h('button', { class: 'btn sm' + (I.style === id ? ' on' : ''), 'aria-pressed': String(I.style === id),
+      onclick: () => { I.style = id; this.drawForm(); } }, emoji + ' ' + t('img.style.' + (id || 'none')))));
+    const shape = h('div', { class: 'img-chips' }, IMG_ASPECTS.map((a) => {
+      const [x, y] = a.split(':').map(Number);
+      const k = 14 / Math.max(x, y);
+      return h('button', { class: 'btn sm' + (I.aspect === a ? ' on' : ''), 'aria-pressed': String(I.aspect === a), title: t('img.aspect.' + a), onclick: () => { I.aspect = a; this.drawForm(); } },
+        h('i', { class: 'ratio', style: { width: x * k + 'px', height: y * k + 'px' } }), a);
+    }));
+    const m = this.model();
+    const msel = h('select', { class: 'input', 'aria-label': t('tr.model') });
+    for (const x of I.models) {
+      const o = h('option', { value: x.provider + '|' + x.id, text: (x.name || x.id) + ' · ' + pname(x.provider, x.providerName) });
+      if (x === m) o.selected = true;
+      msel.append(o);
+    }
+    msel.addEventListener('change', () => { I.model = msel.value; if (!this.model().edit) I.source = null; this.drawForm(); });
+    const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true });
+    file.addEventListener('change', async () => {
+      const f = file.files[0];
+      if (!f) return;
+      try { I.source = await shrinkImage(await readFile(f), f.type); this.drawForm(); } catch (e) { fail(e); }
+    });
+    const src = !m.edit ? null : I.source
+      ? h('span', { class: 'img-src' }, h('img', { src: I.source, alt: '' }), h('button', { class: 'btn sm ghost icon', title: t('img.source.remove'), onclick: () => { I.source = null; this.drawForm(); } }, icon('x')))
+      : h('button', { class: 'btn', title: t('img.source.help'), onclick: () => file.click() }, icon('image'), t('img.source'));
+    this.btn = h('button', { class: 'btn primary img-go', onclick: () => (I.busy ? I.ctrl.abort() : this.make()) },
+      I.busy ? icon('stop') : icon('image'), I.busy ? t('chat.stop') : t('img.go'));
+    this.form.replaceChildren(...failed, this.prompt, styles, shape,
+      h('div', { class: 'img-bar' }, src, file, msel, h('span', { class: 'spacer' }), this.btn),
+      h('div', { class: 'small muted', text: '☁️ ' + t('img.note', { p: pname(m.provider, m.providerName) }) }));
+  },
+  async make() {
+    const I = S.img;
+    const prompt = I.prompt.trim();
+    if (!prompt) { this.prompt.focus(); return; }
+    const m = this.model();
+    I.busy = { prompt, aspect: I.aspect, t0: performance.now() };
+    I.ctrl = new AbortController();
+    I.error = '';
+    this.drawForm();
+    this.drawGrid();
+    const tick = setInterval(() => { if (this.clock) this.clock.textContent = t('think.secs', { n: Math.floor((performance.now() - I.busy.t0) / 1000) }); }, 500);
+    try {
+      const res = await fetch('/ivme/images', { method: 'POST', signal: I.ctrl.signal, headers: { 'Content-Type': 'application/json', 'X-Ivme': '1' },
+        body: JSON.stringify({ provider: m.provider, model: m.id, prompt, style: I.style, extra: (IMG_STYLES.find((s) => s[0] === I.style) || IMG_STYLES[0])[2], aspect: I.aspect, source: (m.edit && I.source) || '' }) });
+      const j = await res.json();
+      if (!res.ok) { const e = new Error(j.error || res.statusText); e.status = res.status; throw e; }
+      I.list.unshift(j);
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        const kind = cloudErrorKind(e.status, e.message);
+        I.error = kind ? t('img.err.' + (kind === 'limit' && m.provider === 'gemini' ? 'limit' : 'other'), { why: t('why.cloud.' + kind, { p: pname(m.provider, m.providerName) }) }) + '\n' + e.message : e.message;
+      }
+    }
+    clearInterval(tick);
+    I.busy = null;
+    I.ctrl = null;
+    if (S.page !== this) { toast(I.error || t('img.done'), !!I.error); return; }
+    this.drawForm();
+    this.drawGrid();
+  },
+  drawGrid() {
+    const I = S.img;
+    const out = [];
+    this.clock = null;
+    if (I.busy) {
+      this.clock = h('span', { class: 'muted small', text: '' });
+      out.push(h('div', { class: 'img-card' }, h('div', { class: 'img-wait', style: { aspectRatio: I.busy.aspect.replace(':', '/') } }, thinkMark(), h('span', { class: 'shimmer', text: t('img.working') }), this.clock),
+        h('div', { class: 'img-cap', text: I.busy.prompt })));
+    }
+    if (I.error) out.push(h('div', { class: 'banner err img-wide' }, h('div', { class: 'text', style: { whiteSpace: 'pre-wrap' }, text: I.error })));
+    for (const v of I.list) {
+      const url = '/ivme/images/' + v.id;
+      const edit = I.models.some((m) => m.edit);
+      out.push(h('div', { class: 'img-card' },
+        h('button', { class: 'img-open', title: v.prompt, onclick: () => openImage(url) }, h('img', { src: url, alt: v.prompt, loading: 'lazy', style: { aspectRatio: (v.aspect || '1:1').replace(':', '/') } })),
+        h('div', { class: 'img-cap', title: v.prompt, text: v.prompt }),
+        h('div', { class: 'img-acts' },
+          h('a', { class: 'btn sm ghost icon', title: t('img.save'), 'aria-label': t('img.save'), href: url, download: 'ivme-' + v.file }, icon('download')),
+          h('button', { class: 'btn sm ghost icon', title: t('img.again'), onclick: () => { I.prompt = v.prompt; I.style = v.style || ''; I.aspect = v.aspect || '1:1'; this.focusForm(); } }, icon('refresh')),
+          edit ? h('button', { class: 'btn sm ghost icon', title: t('img.change'), onclick: async () => {
+            try {
+              const b = await (await fetch(url)).blob();
+              I.source = await shrinkImage(await readFile(b), b.type);
+              if (!this.model().edit) { const m = I.models.find((x) => x.edit); I.model = m.provider + '|' + m.id; }
+              I.prompt = ''; I.style = ''; I.aspect = v.aspect || '1:1';
+              this.focusForm();
+            } catch (e) { fail(e); }
+          } }, icon('edit')) : null,
+          h('span', { class: 'spacer' }),
+          h('button', { class: 'btn sm ghost icon', title: t('img.delete'), onclick: async () => {
+            if (!await confirmDialog(t('img.delete'), t('img.delete.sub'), t('img.delete'), true)) return;
+            try { await api('/ivme/images/' + v.id, undefined, 'DELETE'); I.list = I.list.filter((x) => x !== v); this.drawGrid(); } catch (e) { fail(e); }
+          } }, icon('trash')))));
+    }
+    if (!out.length && I.models.length) out.push(h('div', { class: 'empty img-wide', text: t('img.none') }));
+    this.grid.replaceChildren(...out);
+  },
+  focusForm() {
+    if (!S.img.models.length) return;
+    this.drawForm();
+    document.querySelector('.main').scrollTop = 0;
+    this.prompt.focus();
+  },
+};
+
 /* ---------- Shell ---------- */
 
-const PAGES = { discover: Discover, library: Library, chat: Chat, translate: Translate, connect: Connect, settings: Settings };
+const PAGES = { discover: Discover, library: Library, chat: Chat, translate: Translate, images: Images, connect: Connect, settings: Settings };
 
 function go(name) { location.hash = '#/' + name; }
 

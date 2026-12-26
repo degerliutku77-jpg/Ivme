@@ -69,6 +69,11 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /ivme/cloud", a.handleCloudSave)
 	mux.HandleFunc("GET /ivme/cloud/models", a.handleCloudModels)
 	mux.HandleFunc("POST /ivme/cloud/chat", a.handleCloudChat)
+	mux.HandleFunc("GET /ivme/images", a.handleImages)
+	mux.HandleFunc("POST /ivme/images", a.handleImageMake)
+	mux.HandleFunc("GET /ivme/image-models", a.handleImageModels)
+	mux.HandleFunc("GET /ivme/images/{id}", a.handleImageFile)
+	mux.HandleFunc("DELETE /ivme/images/{id}", a.handleImageDelete)
 	mux.HandleFunc("GET /ivme/chats", a.handleChats)
 	mux.HandleFunc("GET /ivme/chats/{id}", a.handleChatGet)
 	mux.HandleFunc("PUT /ivme/chats/{id}", a.handleChatPut)
@@ -505,6 +510,9 @@ func (a *App) handleOpen(w http.ResponseWriter, r *http.Request) {
 	switch req.What {
 	case "models":
 		p = a.Lib.Root()
+	case "images":
+		p = a.imagesDir()
+		os.MkdirAll(p, 0o755)
 	case "logs":
 		p = filepath.Join(a.DataDir, "logs")
 	case "engine":
