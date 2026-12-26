@@ -329,3 +329,32 @@ dialog::backdrop { background: rgba(15,17,21,.38); }
 .tier-legend { display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
 .tier-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .tier-legend .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+/* Translate */
+.tr-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.tr-bar select.input { min-width: 150px; max-width: 240px; }
+.tr-bar .tr-model { max-width: 260px; }
+.tr-bar .btn.icon svg { width: 17px; height: 17px; }
+.tr-go { min-width: 104px; }
+.tr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tr-pane { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); min-height: 320px; min-width: 0; }
+.tr-pane:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-weak); }
+.tr-pane.out { background: var(--sunk); }
+.tr-pane.out:focus-within { border-color: var(--border); box-shadow: none; }
+textarea.tr-text { flex: 1; border: 0 !important; box-shadow: none !important; background: transparent; resize: none; font-size: 16px; line-height: 1.55; padding: 14px 16px; min-height: 260px; }
+.tr-out { flex: 1; padding: 14px 16px; font-size: 16px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; max-height: 60vh; }
+.tr-out.empty { color: var(--muted); }
+.tr-out.err { color: var(--bad); font-size: 14px; }
+.tr-foot { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--border); min-height: 41px; }
+.tr-count, .tr-status { font-size: 12.5px; padding: 0 6px; white-space: nowrap; }
+.tr-note { font-size: 13px; margin-top: 10px; }
+@media (max-width: 760px) {
+  .tr-grid { grid-template-columns: 1fr; }
+  .tr-pane { min-height: 200px; }
+  textarea.tr-text { min-height: 160px; }
+  .tr-bar select.input { flex: 1 1 120px; min-width: 0; max-width: none; }
+  .tr-bar .spacer { display: none; }
+  .tr-bar .tr-model { flex: 1 1 100%; max-width: none; order: 5; }
+  .tr-go { flex: 1 1 100%; order: 6; }
+}
+.tr-out .typing { display: inline-flex; align-items: center; gap: 8px; }

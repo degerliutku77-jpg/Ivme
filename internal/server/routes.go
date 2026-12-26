@@ -482,6 +482,8 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 		set("catalogUrl", &s.CatalogURL)
 		set("engineBackend", &s.EngineBackend)
 		set("extraModelDirs", &s.ExtraModelDirs)
+		set("translateTo", &s.TranslateTo)
+		set("translateModel", &s.TranslateModel)
 	})
 	if firstErr != nil {
 		fail(w, 400, firstErr)
