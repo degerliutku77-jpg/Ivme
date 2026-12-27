@@ -7,7 +7,7 @@ import (
 	"io/fs"
 )
 
-//go:embed index.html app.css app.js icon.svg
+//go:embed index.html app.css app.js icon.svg lang logos
 var files embed.FS
 
 // Files returns the UI file system.

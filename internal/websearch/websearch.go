@@ -93,8 +93,9 @@ func (c *Client) get(ctx context.Context, u, agent string) (*http.Response, erro
 
 func (c *Client) duckDuckGo(ctx context.Context, query, lang string) ([]Result, error) {
 	region := "wt-wt"
-	if lang == "tr" {
-		region = "tr-tr"
+	switch lang {
+	case "tr", "de", "es", "fr":
+		region = lang + "-" + lang
 	}
 	resp, err := c.get(ctx, c.DuckDuckGo+"?"+url.Values{"q": {query}, "kl": {region}}.Encode(), agent)
 	if err != nil {
@@ -170,7 +171,9 @@ func site(s string) string {
 }
 
 func (c *Client) wikipedia(ctx context.Context, query, lang string) ([]Result, error) {
-	if lang != "tr" {
+	switch lang {
+	case "tr", "de", "es", "fr":
+	default:
 		lang = "en"
 	}
 	api := c.Wikipedia
