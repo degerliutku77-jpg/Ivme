@@ -98,6 +98,18 @@ func (m Model) Missing() []string {
 	return out
 }
 
+// Complete reports whether every file is there, the vision file included.
+func (m Model) Complete() bool {
+	if len(m.Missing()) > 0 {
+		return false
+	}
+	if m.MMProj == "" {
+		return true
+	}
+	_, err := os.Stat(m.abs(m.MMProj))
+	return err == nil
+}
+
 // Library is safe for concurrent use.
 type Library struct {
 	mu     sync.RWMutex

@@ -87,7 +87,7 @@ func (a *App) restorePulls() {
 		if p.ModelID == "" || len(p.Tasks) == 0 || len(p.Files) == 0 {
 			continue
 		}
-		if m, ok := a.Lib.Get(p.ModelID); ok && m.ID == p.ModelID {
+		if m, ok := a.Lib.Get(p.ModelID); ok && m.ID == p.ModelID && m.Complete() {
 			continue // finished after all
 		}
 		a.plans[p.ModelID] = p

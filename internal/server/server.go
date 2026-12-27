@@ -185,9 +185,7 @@ func (a *App) machine() tiers.Machine {
 			mc.VRAM = v/100*92 - 600*hw.MiB
 		}
 	}
-	if p.RAMAvail > 1536*hw.MiB {
-		mc.RAM = p.RAMAvail - 1536*hw.MiB
-	}
+	mc.RAM = p.FreeRAM()
 	return mc
 }
 
