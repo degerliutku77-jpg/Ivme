@@ -109,6 +109,8 @@ type Runner struct {
 	gen     int
 
 	switchMu sync.Mutex
+	held     map[string]int     // requests waiting for a model, by model ID
+	drop     context.CancelFunc // gives up the last Switch
 	active   atomic.Int32
 	lastUse  atomic.Int64
 	logs     ring
@@ -119,6 +121,79 @@ func New(eng *engine.Engine, opts func() Options) *Runner {
 	r := &Runner{eng: eng, opts: opts, state: Stopped, since: time.Now()}
 	r.lastUse.Store(time.Now().UnixNano())
 	return r
+}
+
+// Hold says a request is about to use the model, so that a switch does not
+// take the model away between loading and the request. The returned function
+// ends it.
+func (r *Runner) Hold(id string) func() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.held == nil {
+		r.held = map[string]int{}
+	}
+	r.held[id]++
+	return sync.OnceFunc(func() {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		if r.held[id]--; r.held[id] == 0 {
+			delete(r.held, id)
+		}
+	})
+}
+
+// Switch loads the model the user picked. The newest pick wins: earlier ones
+// that still wait are given up, and a load nobody waits for is cut short
+// instead of being finished first.
+func (r *Runner) Switch(m library.Model) error {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	r.mu.Lock()
+	if r.drop != nil {
+		r.drop()
+	}
+	r.drop = cancel
+	cut := r.state == Loading && r.model.ID != m.ID && r.held[r.model.ID] == 0
+	r.mu.Unlock()
+	if cut {
+		r.Stop()
+	}
+	err := r.Ensure(ctx, m)
+	if ctx.Err() != nil {
+		return ErrReplaced
+	}
+	return err
+}
+
+// ErrReplaced is returned by Switch when the user picked something else.
+var ErrReplaced = errors.New("another model was picked")
+
+// Halt stops the model and forgets a pick that has not started loading.
+func (r *Runner) Halt() {
+	r.mu.Lock()
+	if r.drop != nil {
+		r.drop()
+	}
+	r.mu.Unlock()
+	r.Stop()
+}
+
+// Busy reports whether loading m now would disturb something: another model
+// that is loading, answering or about to answer.
+func (r *Runner) Busy(id string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.model.ID == id {
+		return false
+	}
+	return r.state == Loading || r.state == Ready && (r.active.Load() > 0 || r.held[r.model.ID] > 0)
+}
+
+// wanted reports whether requests use the loaded model or are about to.
+func (r *Runner) wanted() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.active.Load() > 0 || r.state == Ready && r.held[r.model.ID] > 0
 }
 
 // Status returns the current state.
@@ -187,8 +262,8 @@ func (r *Runner) Ensure(ctx context.Context, m library.Model) error {
 		}
 		// Let requests for the previous model finish before switching.
 		deadline := time.Now().Add(2 * time.Minute)
-		for r.active.Load() > 0 && time.Now().Before(deadline) && ctx.Err() == nil {
-			time.Sleep(200 * time.Millisecond)
+		for r.wanted() && time.Now().Before(deadline) && ctx.Err() == nil {
+			time.Sleep(50 * time.Millisecond)
 		}
 		if err := ctx.Err(); err != nil {
 			r.switchMu.Unlock()
@@ -409,7 +484,7 @@ func (r *Runner) launch(gen int, exe string, prefix []string, dir string, planAr
 	health := "http://127.0.0.1:" + strconv.Itoa(port) + "/health"
 	timeout := time.NewTimer(wait)
 	defer timeout.Stop()
-	tick := time.NewTicker(400 * time.Millisecond)
+	tick := time.NewTicker(60 * time.Millisecond)
 	defer tick.Stop()
 	for {
 		select {

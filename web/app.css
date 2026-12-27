@@ -372,21 +372,37 @@ textarea.tr-text { flex: 1; border: 0 !important; box-shadow: none !important; b
 .think-inner { min-height: 0; max-height: 300px; overflow: auto; }
 .think:not(.open) .think-inner { overflow: hidden; }
 .think-text { margin: 6px 0 8px; padding-left: 14px; border-left: 2px solid var(--border-strong); color: var(--muted); font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
-.think.live .think-label, .shimmer { background: linear-gradient(90deg, var(--muted) 35%, var(--accent) 50%, var(--muted) 65%) 100% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2s linear infinite; }
+.think.live .think-label, .shimmer { display: inline-block; background: linear-gradient(90deg, var(--muted) 35%, var(--accent) 50%, var(--muted) 65%) 100% 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2s linear infinite; }
 @keyframes shimmer { to { background-position: -50% 0; } }
-.mark-wrap { display: inline-flex; width: 16px; height: 16px; flex: none; }
-.mark { position: relative; width: 16px; height: 16px; animation: spin 5s linear infinite; }
-.mark i { position: absolute; left: 7px; top: 0; width: 2px; height: 16px; }
-.mark i::before { content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 6px; border-radius: 1px; background: var(--accent); transform-origin: 50% 100%; animation: ray 1.4s ease-in-out infinite; }
-.mark i:nth-child(even)::before { animation-delay: -.7s; }
-@keyframes ray { 50% { transform: scaleY(.35); opacity: .5; } }
+.mark-wrap { --orb: 26px; position: relative; display: inline-block; width: var(--orb); height: var(--orb); flex: none; }
+.mark-wrap i { position: absolute; border-radius: 50%; }
+.orb-glow { inset: -25%; background: radial-gradient(circle, var(--accent) 0%, transparent 65%); opacity: .3; animation: orb-glow 1.8s ease-in-out infinite; }
+.orb-ring { inset: 0; background: conic-gradient(from 0deg, transparent 15%, var(--accent) 95%, transparent 95%); -webkit-mask: radial-gradient(closest-side, transparent 80%, #000 84%); mask: radial-gradient(closest-side, transparent 80%, #000 84%); animation: spin 1s linear infinite; }
+.orb-ring.in { inset: 17%; background: conic-gradient(from 180deg, transparent 30%, #a855f7 95%, transparent 95%); -webkit-mask: radial-gradient(closest-side, transparent 74%, #000 79%); mask: radial-gradient(closest-side, transparent 74%, #000 79%); animation: spin 1.5s linear infinite reverse; }
+.orb-core { inset: 36%; background: linear-gradient(135deg, var(--accent), #a855f7); animation: orb-core 1.8s ease-in-out infinite; }
+.orb-moon { inset: -8%; animation: spin 2.4s linear infinite; }
+.orb-moon.b { animation-duration: 3.4s; animation-direction: reverse; }
+.orb-moon::before { content: ""; position: absolute; left: calc(50% - 1.5px); top: 0; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
+.orb-moon.b::before { background: #a855f7; }
+@keyframes orb-glow { 50% { transform: scale(1.25); opacity: .12; } }
+@keyframes orb-core { 50% { transform: scale(1.45); } }
+.think.live .think-head { gap: 11px; font-size: 14.5px; padding: 7px 8px; }
+.think-label.swap { animation: shimmer 2s linear infinite, label-in .35s ease-out !important; }
+@keyframes label-in { from { transform: translateY(7px); opacity: 0; } }
+.think-bar { display: none; position: relative; width: min(260px, 70%); height: 3px; margin: 2px 0 8px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.think.loading .think-bar { display: block; }
+.think-bar i { position: absolute; inset: 0 60% 0 0; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), #a855f7); animation: bar-run 1.3s ease-in-out infinite; }
+@keyframes bar-run { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+.img-wait .mark-wrap { --orb: 46px; margin-bottom: 6px; }
 .think-dots { display: inline-flex; gap: 3px; margin-left: -3px; padding-top: 5px; }
 .think-dots i { width: 3px; height: 3px; border-radius: 50%; background: var(--accent); animation: dot 1.2s ease-in-out infinite; }
 .think-dots i:nth-child(2) { animation-delay: .15s; }
 .think-dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes dot { 0%, 60%, 100% { transform: none; opacity: .35; } 30% { transform: translateY(-3px); opacity: 1; } }
 .no-answer { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13.5px; }
-@media (prefers-reduced-motion: reduce) { .mark, .mark i::before, .think-dots i, .think.live .think-label, .shimmer { animation: none; } .think.live .think-label, .shimmer { background: none; color: var(--muted); } }
+/* With animations turned off in the system, one ring still turns, calmly:
+   it is the only sign that something is going on. */
+@media (prefers-reduced-motion: reduce) { .orb-ring { animation-duration: 3s; } .orb-ring.in, .orb-glow, .orb-core, .orb-moon, .think-bar i, .think-label.swap, .think-dots i, .think.live .think-label, .shimmer { animation: none !important; } .think.live .think-label, .shimmer { background: none; color: var(--muted); } }
 
 /* Images */
 .img-form { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -456,3 +472,4 @@ textarea.img-prompt { font-size: 16px; line-height: 1.5; resize: vertical; min-h
 .img-wait.has-pic .mark-wrap { display: none; }
 .img-wait.has-pic .shimmer, .img-wait.has-pic .small { background: rgba(0, 0, 0, .62); color: #fff; animation: none; padding: 3px 10px; border-radius: 9px; }
 @media (max-width: 560px) { .img-model { flex-wrap: wrap; gap: 8px; } .img-model .grow { flex-basis: 100%; } }
+@media (max-width: 560px) { .composer .attach { width: 34px; min-width: 0; padding: 0; justify-content: center; } }

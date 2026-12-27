@@ -44,7 +44,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /ivme/download", a.handleDownload)
 	mux.HandleFunc("POST /ivme/model/start", a.handleStart)
 	mux.HandleFunc("POST /ivme/model/stop", func(w http.ResponseWriter, r *http.Request) {
-		a.Run.Stop()
+		a.Run.Halt()
 		writeJSON(w, 200, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc("POST /ivme/model/bench", a.handleBench)
@@ -128,9 +128,10 @@ func (a *App) static() http.Handler {
 // ModelView is a library entry as the UI sees it.
 type ModelView struct {
 	library.Model
-	Path    string `json:"path"`
-	Missing bool   `json:"missing"`
-	Owned   bool   `json:"owned"`
+	Path            string `json:"path"`
+	Missing         bool   `json:"missing"`
+	Owned           bool   `json:"owned"`
+	CanSkipThinking bool   `json:"canSkipThinking"`
 	// Split is where the weights go: graphics card, RAM and SSD.
 	Split tiers.Split `json:"split"`
 }
@@ -196,7 +197,7 @@ func (a *App) State() StateView {
 	opts := runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory, Machine: a.machine()}
 	for _, m := range a.Lib.List() {
 		m = a.withExperts(m)
-		mv := ModelView{Model: m, Path: m.Main(), Missing: len(m.Missing()) > 0, Owned: m.Owned(), Split: runner.Tiers(m, opts)}
+		mv := ModelView{Model: m, Path: m.Main(), Missing: len(m.Missing()) > 0, Owned: m.Owned(), CanSkipThinking: a.canSkipThinking(m), Split: runner.Tiers(m, opts)}
 		if m.Owned() {
 			st.Used += m.Size
 		}
@@ -222,10 +223,11 @@ func (a *App) handleEvents(w http.ResponseWriter, r *http.Request) {
 		a.clients.Add(-1)
 		a.lastSeen.Store(time.Now().UnixNano())
 	}()
-	t := time.NewTicker(time.Second)
+	t := time.NewTicker(100 * time.Millisecond)
 	defer t.Stop()
 	var last []byte
 	for {
+		cur, state := a.Run.Current()
 		b, _ := json.Marshal(a.State())
 		if !bytes.Equal(b, last) {
 			fmt.Fprintf(w, "event: state\ndata: %s\n\n", b)
@@ -234,12 +236,18 @@ func (a *App) handleEvents(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprint(w, ": ping\n\n")
 		}
 		fl.Flush()
-		select {
-		case <-r.Context().Done():
-			return
-		case <-a.quit:
-			return
-		case <-t.C:
+		// Once a second, and right away when a model starts or is ready.
+		for i := 0; i < 10; i++ {
+			select {
+			case <-r.Context().Done():
+				return
+			case <-a.quit:
+				return
+			case <-t.C:
+			}
+			if m, st := a.Run.Current(); m.ID != cur.ID || st != state {
+				break
+			}
 		}
 	}
 }
@@ -336,6 +344,9 @@ func (a *App) model(w http.ResponseWriter, r *http.Request) (library.Model, bool
 	return m, ok
 }
 
+// handleStart loads a model. With ?auto=open or ?auto=type the page only gets
+// the model ready ahead of time, which must never take away one that is loading
+// or in use; "open" also leaves a loaded model alone.
 func (a *App) handleStart(w http.ResponseWriter, r *http.Request) {
 	m, ok := a.model(w, r)
 	if !ok {
@@ -346,8 +357,15 @@ func (a *App) handleStart(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, errors.New("the engine is still being installed"))
 		return
 	}
+	if auto := r.URL.Query().Get("auto"); auto != "" {
+		cur, st := a.Run.Current()
+		if a.Run.Busy(m.ID) || a.Img.Progress().Busy || auto == "open" && st == runner.Ready && cur.ID != m.ID {
+			writeJSON(w, 200, map[string]any{"modelId": m.ID, "skipped": true})
+			return
+		}
+	}
 	go func() {
-		if err := a.Run.Ensure(context.Background(), a.prepare(m)); err != nil {
+		if err := a.Run.Switch(a.prepare(m)); err != nil && !errors.Is(err, runner.ErrReplaced) {
 			a.Log.Printf("start %s: %v", m.ID, err)
 		}
 	}()
@@ -361,6 +379,7 @@ func (a *App) handleBench(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Minute)
 	defer cancel()
+	defer a.Run.Hold(m.ID)()
 	if err := a.Run.Ensure(ctx, a.prepare(m)); err != nil {
 		fail(w, 500, err)
 		return
@@ -596,6 +615,8 @@ func (a *App) handleProxy(w http.ResponseWriter, r *http.Request) {
 		apiError(w, 503, "the inference engine is not installed yet, open Ivme to finish setup")
 		return
 	}
+	unhold := a.Run.Hold(m.ID)
+	defer unhold()
 	for i := 0; ; i++ {
 		if err := a.Run.Ensure(r.Context(), a.prepare(m)); err != nil {
 			apiError(w, 503, "could not load "+m.ID+": "+err.Error())
@@ -611,6 +632,7 @@ func (a *App) handleProxy(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	unhold()
 	defer a.Run.Release()
 	target, ok := a.Run.Target()
 	if !ok {
