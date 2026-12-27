@@ -61,6 +61,9 @@ func main() {
 		fmt.Fprintln(os.Stderr, "ggml_vulkan: shader module creation failed for mul_f32_f32_f32: vk::Device::createShaderModule: ErrorInitializationFailed")
 		os.Exit(9)
 	}
+	if os.Getenv("FAKE_BAD_DRIVER") == "hang" && os.Getenv("GGML_VK_VISIBLE_DEVICES") != "," {
+		time.Sleep(time.Hour) // only reached without the new features
+	}
 	model := get("-m")
 	b := make([]byte, 4)
 	f, err := os.Open(model)

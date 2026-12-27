@@ -404,7 +404,11 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 		r.attempt, r.profile = i+1, p.Name
 		r.mu.Unlock()
 		r.logs.add(fmt.Sprintf("[ivme] attempt %d (%s): %s", i+1, p.Name, strings.Join(p.Args, " ")))
-		err := r.launch(gen, exe, prefix, dir, p, loadTimeout(m.Size))
+		wait := loadTimeout(m.Size)
+		if p.GPU == GPUBasic {
+			wait = min(wait, basicTimeout)
+		}
+		err := r.launch(gen, exe, prefix, dir, p, wait)
 		if err == nil {
 			r.logs.add(fmt.Sprintf("[ivme] %s is ready", m.ID))
 			finish(Ready, "")
@@ -416,7 +420,7 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 			return
 		}
 		r.logs.add(fmt.Sprintf("[ivme] start %d (%s) failed: %v", i+1, p.Name, err))
-		if p.GPU < GPUNone && engine.DriverFailed(err.Error()) {
+		if p.GPU == GPUBasic || p.GPU == GPUFull && engine.DriverFailed(err.Error()) {
 			if use == GPUFull {
 				plans = driverPlans(m, opts)
 			}
@@ -433,6 +437,10 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 	}
 	finish(Failed, msg)
 }
+
+// basicTimeout is short: this start is only tried with a driver that already
+// failed once, and such a driver can also hang.
+var basicTimeout = 40 * time.Second
 
 var errStopped = errors.New("stopped")
 
@@ -524,7 +532,7 @@ func (r *Runner) launch(gen int, exe string, prefix []string, dir string, plan P
 			return fmt.Errorf("the engine exited while loading%s: %s", exitCode(cmd), r.logs.reason())
 		case <-timeout.C:
 			r.kill()
-			return fmt.Errorf("the engine did not finish loading in %d minutes", int(wait.Minutes()))
+			return fmt.Errorf("the engine did not finish loading in %v", wait.Round(time.Second))
 		case <-tick.C:
 			resp, err := client.Get(health)
 			if err != nil {

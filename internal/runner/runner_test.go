@@ -293,11 +293,13 @@ func TestSwitchKeepsModelARequestWaitsFor(t *testing.T) {
 // A broken graphics driver must not keep a model from starting, and the next
 // model should not run into it again.
 func TestBrokenDriverFallsBack(t *testing.T) {
+	defer func(d time.Duration) { basicTimeout = d }(basicTimeout)
+	basicTimeout = 2 * time.Second
 	for _, c := range []struct {
 		bad, profile string
 		attempts     int
 		noGPU        bool
-	}{{"new", "basic", 2, false}, {"all", "nogpu", 3, true}} {
+	}{{"new", "basic", 2, false}, {"all", "nogpu", 3, true}, {"hang", "nogpu", 3, true}} {
 		t.Run(c.bad, func(t *testing.T) {
 			eng, data := setup(t)
 			t.Setenv("FAKE_BAD_DRIVER", c.bad)
