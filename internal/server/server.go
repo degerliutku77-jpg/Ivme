@@ -74,6 +74,7 @@ type App struct {
 	lastAPI  atomic.Int64
 	quit     chan struct{}
 	quitOnce sync.Once
+	usage    usageLog
 	planMu   sync.Mutex
 	plans    map[string]pullPlan // unfinished model downloads, by model id
 }
@@ -106,6 +107,7 @@ func New(version, dataDir string, portable bool, cfg *config.Store, ui fs.FS, lo
 		hfCache: map[string]hfEntry{},
 		quit:    make(chan struct{}),
 		plans:   map[string]pullPlan{},
+		usage:   usageLog{path: usagePath(dataDir)},
 	}
 	a.DL.DiskFree = hw.DiskFree
 	a.Run = runner.New(a.Eng, func() runner.Options {

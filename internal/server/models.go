@@ -350,6 +350,12 @@ func (a *App) ImportLocal(p string) ([]string, error) {
 	} else {
 		files = []string{p}
 	}
+	return a.addFiles(files, "local")
+}
+
+// addFiles registers GGUF files where they are; the parts of one model and
+// its vision file belong together.
+func (a *App) addFiles(files []string, source string) ([]string, error) {
 	var proj string
 	var models []string
 	for _, f := range files {
@@ -388,7 +394,7 @@ func (a *App) ImportLocal(p string) ([]string, error) {
 			}
 		}
 		name := strings.TrimSuffix(filepath.Base(key), filepath.Ext(key))
-		id := a.Lib.UniqueID("local/" + library.Slug(name))
+		id := a.Lib.UniqueID(source + "/" + library.Slug(name))
 		m := library.Model{ID: id, Name: name, Quant: hf.QuantTag(g[0]), Source: "local", Files: g, MMProj: proj, Size: size, Info: info}
 		if err := a.Lib.Add(m); err != nil {
 			return ids, err

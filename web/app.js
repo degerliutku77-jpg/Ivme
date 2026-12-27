@@ -5,6 +5,20 @@
 
 const I18N = {
   en: {
+    'nav.models': 'Models', 'side.toggle': 'Show or hide the sidebar', 'side.stop': 'Unload the model',
+    'mod.sub': 'Everything here runs on this computer.', 'mod.mine': 'My models', 'mod.explore': 'Discover',
+    'mc.title': 'This computer', 'mc.gpu': 'Graphics card', 'mc.ram': 'RAM', 'mc.disk': 'Disk', 'mc.model': 'Model', 'mc.other': 'Other programs', 'mc.models': 'Your models', 'mc.free': 'Free', 'mc.of': '{v} free of {t}', 'mc.idle': 'No model in memory', 'mc.shared': 'shares the RAM', 'mc.none': 'No graphics card found, models run on the processor', 'mc.est': 'Model sizes in memory are estimates.',
+    'ex.title': 'Every open model', 'ex.sub': 'Live from Hugging Face, where the world shares open models.', 'ex.search': 'Search all open models or paste a link', 'ex.fits': 'Runs well here',
+    'ex.k.all': 'All', 'ex.k.picks': "Ivme's picks", 'ex.k.tr': 'Turkish', 'ex.k.coding': 'Coding', 'ex.k.vision': 'Sees pictures',
+    'ex.s.trend': 'Popular now', 'ex.s.downloads': 'Most downloaded', 'ex.s.likes': 'Most liked', 'ex.s.new': 'Newest',
+    'ex.more': 'Show more', 'ex.none': 'No model found. Try a shorter name.', 'ex.fail': 'Hugging Face cannot be reached', 'ex.fail.sub': "Until you are online, you can look at Ivme's picks.",
+    'ex.dl': '{n} downloads', 'ex.gated': 'Needs permission', 'ex.est': 'Estimated for the usual 4-bit file. You see the exact sizes before downloading.', 'ex.unknown': 'Size unknown', 'ex.note': 'Files other than chat models (pictures, speech, embeddings) are left out. Very new model families may need a newer engine.',
+    'fo.found': '{n} models from other programs found', 'fo.sub': 'Use them in Ivme without downloading again.', 'fo.add': 'Add them all', 'fo.done': '{n} models added', 'fo.none': 'No other models were found on this computer.', 'fo.find': 'Find models on this computer',
+    'us.tab': 'Usage', 'us.sub': 'Counted on this computer, for local models only. No text is kept, just numbers.', 'us.all': 'All models', 'us.today': 'Today', 'us.week': '7 days', 'us.year': 'Past year', 'us.activity': 'Activity', 'us.tokens': '{n} tokens', 'us.day': '{d}: {n} tokens', 'us.streak': '{n}-day streak', 'us.less': 'Less', 'us.more': 'More',
+    'us.in': 'Tokens read', 'us.cached': 'Read from cache', 'us.out': 'Tokens written', 'us.req': 'Answers', 'us.speed': 'Writing speed', 'us.first': 'Wait for the first word', 'us.tps': '{v} tokens/s', 'us.sec': '{v} s', 'us.none': 'Nothing yet. Ask a local model something and the numbers appear here.', 'us.clear': 'Reset', 'us.clear.sub': 'All usage numbers are deleted.',
+    'st.tab.general': 'General', 'st.tab.engine': 'Running models', 'st.tab.cloud': 'Cloud models', 'st.tab.translate': 'Translate', 'st.tab.storage': 'Storage', 'st.tab.network': 'Network', 'st.tab.about': 'About',
+    'ag.title': 'Coding agents', 'ag.sub': 'Use your own models in the agent you like. Connect, copy the command and run it in your project folder.', 'ag.model': 'Model for the agents', 'ag.installed': 'Installed', 'ag.missing': 'Not found', 'ag.get': 'How to install', 'ag.connect': 'Connect', 'ag.connected': 'Connected', 'ag.refresh': 'Refresh', 'ag.stale': 'Your models changed', 'ag.off': 'Disconnect', 'ag.done': '{n} connected', 'ag.undone': '{n} disconnected', 'ag.first': 'Connect first, then the command works.', 'ag.file': 'Adds Ivme to {f}. The rest stays, and a copy of the first version is kept.', 'ag.comments': 'This settings file has comments, so Ivme does not touch it: {f}',
+    'ag.ctx': 'Agents read a lot of text. The context length is {n} tokens, 32K or more is better.', 'ag.ctx.btn': 'Make it 32K', 'ag.other': 'Other apps',
     'nav.images': 'Images',
     'think.done': 'Thought for {n} s', 'think.brief': 'Thought for a moment', 'think.secs': '{n} s', 'think.show': 'Show the thinking', 'think.hide': 'Hide the thinking',
     'chat.noanswer': 'The model stopped without an answer.', 'chat.stopped': 'You stopped this answer.', 'chat.retry': 'Try again',
@@ -81,7 +95,6 @@ const I18N = {
     'dl.start': 'Download', 'dl.started': 'Download started', 'dl.gated': 'This model needs a Hugging Face token. Add one in Settings.',
     'dl.notfound': 'Repository not found on Hugging Face.', 'dl.toobig.confirm': 'This variant is too large for this computer and probably will not start. Download anyway?',
     'dl.suggested': 'Suggested', 'dl.nogguf': 'This repository has no GGUF files. Look for a repository whose name ends in -GGUF.',
-    'hf.title': 'Add from Hugging Face', 'hf.sub': 'Paste a repository that contains GGUF files.', 'hf.placeholder': 'owner/model-GGUF or a huggingface.co link', 'hf.next': 'Show variants',
     'lib.title': 'Library', 'lib.sub': '{n} models · {s} in total', 'lib.sub0': 'Models you download or add appear here.',
     'lib.ollama': 'Find Ollama models', 'lib.addfile': 'Add file', 'lib.downloads': 'Downloads', 'lib.installed': 'Installed models',
     'lib.empty': 'No models yet', 'lib.empty.sub': 'Pick one in Discover, add a GGUF file, or import from Ollama.',
@@ -186,6 +199,20 @@ const I18N = {
     'why.file': 'A model file is missing or was moved.',
   },
   tr: {
+    'nav.models': 'Modeller', 'side.toggle': 'Kenar çubuğunu göster ya da gizle', 'side.stop': 'Modeli bellekten çıkar',
+    'mod.sub': 'Buradaki her şey bu bilgisayarda çalışır.', 'mod.mine': 'Modellerim', 'mod.explore': 'Keşfet',
+    'mc.title': 'Bu bilgisayar', 'mc.gpu': 'Ekran kartı', 'mc.ram': 'RAM', 'mc.disk': 'Disk', 'mc.model': 'Model', 'mc.other': 'Diğer programlar', 'mc.models': 'Modellerin', 'mc.free': 'Boş', 'mc.of': '{t} içinde {v} boş', 'mc.idle': 'Bellekte model yok', 'mc.shared': 'RAM\'i paylaşır', 'mc.none': 'Ekran kartı bulunamadı, modeller işlemcide çalışır', 'mc.est': 'Modellerin bellekteki boyutu tahmindir.',
+    'ex.title': 'Bütün açık modeller', 'ex.sub': 'Dünyanın açık modelleri paylaştığı Hugging Face\'ten canlı gelir.', 'ex.search': 'Bütün açık modellerde ara ya da bağlantı yapıştır', 'ex.fits': 'Burada iyi çalışanlar',
+    'ex.k.all': 'Hepsi', 'ex.k.picks': 'Ivme\'nin seçtikleri', 'ex.k.tr': 'Türkçe', 'ex.k.coding': 'Kodlama', 'ex.k.vision': 'Resim gören',
+    'ex.s.trend': 'Şu an popüler', 'ex.s.downloads': 'En çok indirilen', 'ex.s.likes': 'En beğenilen', 'ex.s.new': 'En yeni',
+    'ex.more': 'Daha fazla göster', 'ex.none': 'Model bulunamadı. Daha kısa bir ad dene.', 'ex.fail': 'Hugging Face\'e ulaşılamadı', 'ex.fail.sub': 'İnternet gelene kadar Ivme\'nin seçtiklerine bakabilirsin.',
+    'ex.dl': '{n} indirme', 'ex.gated': 'İzin ister', 'ex.est': 'Yaygın 4 bitlik dosya için tahmindir. İndirmeden önce gerçek boyutları görürsün.', 'ex.unknown': 'Boyutu bilinmiyor', 'ex.note': 'Sohbet modeli olmayan dosyalar (resim, ses, arama modelleri) gösterilmez. Çok yeni model aileleri daha yeni bir motor isteyebilir.',
+    'fo.found': 'Diğer programlardan {n} model bulundu', 'fo.sub': 'Yeniden indirmeden Ivme\'de kullanabilirsin.', 'fo.add': 'Hepsini ekle', 'fo.done': '{n} model eklendi', 'fo.none': 'Bu bilgisayarda başka model bulunamadı.', 'fo.find': 'Bilgisayardaki modelleri bul',
+    'us.tab': 'Kullanım', 'us.sub': 'Bu bilgisayarda, sadece yerel modeller için sayılır. Yazıların saklanmaz, sadece sayılar tutulur.', 'us.all': 'Tüm modeller', 'us.today': 'Bugün', 'us.week': '7 gün', 'us.year': 'Son bir yıl', 'us.activity': 'Etkinlik', 'us.tokens': '{n} token', 'us.day': '{d}: {n} token', 'us.streak': '{n} gün üst üste', 'us.less': 'Az', 'us.more': 'Çok',
+    'us.in': 'Okunan token', 'us.cached': 'Önbellekten okunan', 'us.out': 'Yazılan token', 'us.req': 'Cevap', 'us.speed': 'Yazma hızı', 'us.first': 'İlk kelimeyi bekleme', 'us.tps': 'saniyede {v} token', 'us.sec': '{v} sn', 'us.none': 'Henüz bir şey yok. Yerel bir modele soru sorunca sayılar burada görünür.', 'us.clear': 'Sıfırla', 'us.clear.sub': 'Bütün kullanım sayıları silinir.',
+    'st.tab.general': 'Genel', 'st.tab.engine': 'Çalıştırma', 'st.tab.cloud': 'Bulut modelleri', 'st.tab.translate': 'Çeviri', 'st.tab.storage': 'Depolama', 'st.tab.network': 'Ağ', 'st.tab.about': 'Hakkında',
+    'ag.title': 'Kodlama ajanları', 'ag.sub': 'Kendi modellerini sevdiğin ajanda kullan. Bağla, komutu kopyala, proje klasöründe çalıştır.', 'ag.model': 'Ajanların modeli', 'ag.installed': 'Kurulu', 'ag.missing': 'Bulunamadı', 'ag.get': 'Nasıl kurulur', 'ag.connect': 'Bağla', 'ag.connected': 'Bağlı', 'ag.refresh': 'Yenile', 'ag.stale': 'Modellerin değişti', 'ag.off': 'Bağlantıyı kes', 'ag.done': '{n} bağlandı', 'ag.undone': '{n} bağlantısı kesildi', 'ag.first': 'Önce bağla, komut sonra çalışır.', 'ag.file': 'Ivme\'yi {f} dosyasına ekler. Gerisi aynen kalır, ilk hâlinin kopyası saklanır.', 'ag.comments': 'Bu ayar dosyasında yorum satırları var, o yüzden Ivme dokunmuyor: {f}',
+    'ag.ctx': 'Ajanlar çok metin okur. Bağlam uzunluğu şu an {n} token, 32K ve üstü daha iyi olur.', 'ag.ctx.btn': '32K yap', 'ag.other': 'Diğer uygulamalar',
     'nav.images': 'Görsel',
     'think.done': '{n} saniye düşündü', 'think.brief': 'Kısaca düşündü', 'think.secs': '{n} sn', 'think.show': 'Ne düşündüğünü göster', 'think.hide': 'Düşünceyi gizle',
     'chat.noanswer': 'Model cevap yazmadan bitirdi.', 'chat.stopped': 'Bu cevabı durdurdun.', 'chat.retry': 'Tekrar dene',
@@ -262,7 +289,6 @@ const I18N = {
     'dl.start': 'İndir', 'dl.started': 'İndirme başladı', 'dl.gated': 'Bu model için Hugging Face erişim anahtarı gerekiyor. Ayarlar\'dan ekleyebilirsin.',
     'dl.notfound': 'Bu depo Hugging Face\'te bulunamadı.', 'dl.toobig.confirm': 'Bu sürüm bu bilgisayar için fazla büyük, büyük ihtimalle açılmaz. Yine de indirilsin mi?',
     'dl.suggested': 'Önerilen', 'dl.nogguf': 'Bu depoda GGUF dosyası yok. Adı -GGUF ile biten bir depo ara.',
-    'hf.title': 'Hugging Face\'ten ekle', 'hf.sub': 'GGUF dosyaları olan bir deponun adını yapıştır.', 'hf.placeholder': 'sahip/model-GGUF ya da huggingface.co bağlantısı', 'hf.next': 'Sürümleri göster',
     'lib.title': 'Modellerim', 'lib.sub': '{n} model · toplam {s}', 'lib.sub0': 'İndirdiğin ya da eklediğin modeller burada görünür.',
     'lib.ollama': 'Ollama modellerini bul', 'lib.addfile': 'Dosya ekle', 'lib.downloads': 'İndirmeler', 'lib.installed': 'Yüklü modeller',
     'lib.empty': 'Henüz model yok', 'lib.empty.sub': 'Keşfet\'ten bir model seç, bir GGUF dosyası ekle ya da Ollama\'dan içe aktar.',
@@ -385,7 +411,7 @@ function h(tag, attrs, ...kids) {
       if (k === 'class') el.className = v;
       else if (k === 'text') el.textContent = v;
       else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k === 'style' && typeof v === 'object') { for (const [n, x] of Object.entries(v)) { if (n.startsWith('--')) el.style.setProperty(n, x); else el.style[n] = x; } }
       else if (v === true) el.setAttribute(k, '');
       else el.setAttribute(k, v);
     }
@@ -621,11 +647,11 @@ const S = {
   page: null,
   pageName: '',
   ollama: null,
+  found: null,
   benching: {},
   chat: { id: '', model: '', messages: [], system: '', ctrl: null, busy: false, attach: [], list: [] },
   tr: Object.assign({ src: 'auto', dst: '', model: '', text: '', out: '', error: '', busy: false, ctrl: null }, (() => { try { return JSON.parse(localStorage.getItem('ivme.tr')) || {}; } catch (_) { return {}; } })()),
   img: { prompt: '', style: '', aspect: '1:1', model: '', source: null, models: [], cloud: [], failed: [], list: [], local: null, busy: null, ctrl: null, error: '' },
-  scrollTo: '',
 };
 
 function libSig(st) {
@@ -655,13 +681,11 @@ function jobFor(st, modelPrefix) {
 const Discover = {
   filter: 'all',
   query: '',
+  kind: 'all', sort: 'trend', fits: false, world: null, seq: 0,
   render(root) {
-    root.append(
-      h('div', { class: 'page-head' },
-        h('div', null, h('h1', { text: t('disc.title') }), h('p', { text: t('disc.sub') })),
-        h('div', { class: 'head-actions' }, h('button', { class: 'btn', onclick: openHFDialog }, icon('plus'), t('disc.hf')))),
-      this.machine(),
-      h('div', { id: 'disc-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' }))));
+    root.append(modelsHead('discover'), h('div', { id: 'machine' }), h('div', { id: 'disc-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' }))));
+    machineCard();
+    this.world = null;
     this.load();
   },
   async load(refresh) {
@@ -670,27 +694,6 @@ const Discover = {
       S.catalogKey = JSON.stringify(S.state.settings.contextSize) + S.state.settings.saveMemory;
       this.renderBody();
     } catch (e) { fail(e); }
-  },
-  machine() {
-    const p = S.state.profile;
-    const gpu = (p.gpus || [])[0];
-    const box = h('div', { class: 'panel machine', id: 'machine' });
-    const cell = (label, value, detail, extra) => h('div', null,
-      h('div', { class: 'label' }, h('span', { text: label }), extra || null),
-      h('div', { class: 'value', title: value, text: value }),
-      h('div', { class: 'detail', title: detail, text: detail }));
-    if (gpu) {
-      const vram = gpu.shared ? t('disc.shared') : t('disc.vram', { v: fmtMem(gpu.vram) });
-      box.append(cell(t('disc.gpu'), cleanName(gpu.name), vram));
-    } else {
-      box.append(cell(t('disc.gpu'), t('disc.nogpu'), t('disc.nogpu.detail')));
-    }
-    box.append(cell(t('disc.ram'), fmtMem(p.ramTotal), t('disc.available', { v: fmtMem(p.ramAvail) })));
-    box.append(cell(t('disc.cpu'), cleanName(p.cpu) || '—', t('disc.cores', { n: p.cores })));
-    const rescan = h('button', { class: 'btn ghost sm', style: { height: '20px', padding: '0 6px' }, title: t('disc.rescan'),
-      onclick: async () => { await api('/ivme/profile/refresh', {}); this.load(true); } }, icon('refresh'));
-    box.append(cell(t('disc.disk'), fmtSize(p.diskFree), (S.state.portable ? t('disc.portable') + ' · ' : '') + S.state.storage.path, rescan));
-    return box;
   },
   renderBody() {
     const body = document.getElementById('disc-body');
@@ -704,33 +707,88 @@ const Discover = {
     } else {
       body.append(h('div', { class: 'banner' }, h('div', { class: 'text', text: t('disc.norec') })));
     }
-    const chips = h('div', { class: 'chips' }, ['all', 'fits', 'coding', 'vision', 'small'].map((f) =>
-      h('button', { class: 'chip' + (this.filter === f ? ' on' : ''), onclick: () => { this.filter = f; this.renderBody(); } }, t('disc.f.' + f))));
-    const search = h('input', { class: 'input search', type: 'search', placeholder: t('disc.search'), value: this.query });
-    search.addEventListener('input', () => { this.query = search.value; this.renderList(); });
-    body.append(h('h2', null, t('disc.all'), h('span', { class: 'sub', text: S.catalog.updated })),
-      h('div', { class: 'toolbar' }, search, chips), h('div', { class: 'list', id: 'disc-list' }));
+    const search = h('input', { class: 'input search', type: 'search', placeholder: t('ex.search'), 'aria-label': t('ex.search'), value: this.query });
+    let timer;
+    const now = () => { clearTimeout(timer); this.query = search.value; this.renderList(); };
+    search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(now, 350); });
+    search.addEventListener('keydown', (e) => { if (e.key === 'Enter') now(); });
+    const chips = h('div', { class: 'chips' });
+    const drawChips = () => chips.replaceChildren(...['all', 'tr', 'coding', 'vision', 'picks'].map((k) =>
+      h('button', { class: 'chip' + (this.kind === k ? ' on' : ''), 'aria-pressed': String(this.kind === k), onclick: () => { this.kind = k; drawChips(); this.renderList(); } }, t('ex.k.' + k))));
+    drawChips();
+    const fits = h('input', { type: 'checkbox' });
+    fits.checked = this.fits;
+    fits.addEventListener('change', () => { this.fits = fits.checked; this.renderList(); });
+    const sort = select(['trend', 'downloads', 'likes', 'new'].map((k) => [k, t('ex.s.' + k)]), this.sort, (v) => { this.sort = v; this.renderList(); });
+    body.append(h('h2', null, t('ex.title')), h('p', { class: 'h2-sub', text: t('ex.sub') }),
+      h('div', { class: 'explore-bar' }, search, sort),
+      h('div', { class: 'toolbar' }, chips, h('span', { class: 'spacer' }), h('label', { class: 'check', title: t('ex.est') }, fits, t('ex.fits'))),
+      h('div', { class: 'list', id: 'disc-list' }), h('div', { id: 'disc-more' }), h('p', { class: 'small faint', text: t('ex.note') }));
     this.renderList();
   },
   renderList() {
     const list = document.getElementById('disc-list');
     if (!list) return;
+    document.getElementById('disc-more').replaceChildren();
+    if (this.kind !== 'picks') { this.browse(true); return; }
+    this.seq++;
     const q = this.query.trim().toLowerCase();
-    let items = (S.catalog.models || []).filter((m) => {
-      if (q && !(m.name + ' ' + m.publisher + ' ' + (m.tags || []).join(' ')).toLowerCase().includes(q)) return false;
-      switch (this.filter) {
-        case 'fits': return m.fit.level === 'fast' || m.fit.level === 'good';
-        case 'coding': return (m.tags || []).includes('coding');
-        case 'vision': return (m.tags || []).includes('vision');
-        case 'small': return (m.tags || []).includes('small');
-      }
-      return true;
-    });
     const out = (m) => (m.fit.level === 'toobig' || m.fit.level === 'nospace' ? 1 : 0);
-    items = items.slice().sort((a, b) => (out(a) - out(b)) || (b.score - a.score) || (b.released > a.released ? 1 : -1));
-    list.replaceChildren();
-    if (!items.length) { list.append(h('div', { class: 'empty', text: t('disc.nomatch') })); return; }
-    for (const m of items) list.append(this.row(m));
+    const items = (S.catalog.models || []).filter((m) => (!q || (m.name + ' ' + m.publisher + ' ' + (m.tags || []).join(' ')).toLowerCase().includes(q)) &&
+      (!this.fits || m.fit.level === 'fast' || m.fit.level === 'good'));
+    items.sort((a, b) => (out(a) - out(b)) || (b.score - a.score) || (b.released > a.released ? 1 : -1));
+    list.replaceChildren(...(items.length ? items.map((m) => this.row(m)) : [h('div', { class: 'empty', text: t('disc.nomatch') })]));
+  },
+  // browse shows the models of Hugging Face, one screenful at a time.
+  async browse(fresh) {
+    const list = document.getElementById('disc-list'), more = document.getElementById('disc-more');
+    const seq = ++this.seq;
+    const args = new URLSearchParams({ q: this.query.trim(), sort: this.sort, kind: this.kind === 'all' ? '' : this.kind, fits: this.fits ? '1' : '' });
+    if (!fresh) args.set('cursor', this.world.next);
+    const key = args.toString();
+    if (fresh && this.world && this.world.key === key) { list.replaceChildren(...this.world.models.map((m) => this.worldRow(m))); this.moreBtn(); return; }
+    if (fresh) list.replaceChildren(...[0, 1, 2, 3, 4, 5].map(() => h('div', { class: 'row skel' }, h('div', { class: 'main-col' }, h('i'), h('i'))))); // same height as real rows
+    else more.replaceChildren(h('span', { class: 'spin' }));
+    let res;
+    try { res = await api('/ivme/explore?' + key); } catch (e) {
+      if (seq !== this.seq || !list.isConnected) return;
+      const note = h('div', { class: 'banner err' }, h('div', { class: 'text' }, h('strong', { text: t('ex.fail') }), h('span', { class: 'small', text: t('ex.fail.sub') + ' (' + e.message + ')' })),
+        h('button', { class: 'btn sm', onclick: () => this.browse(fresh) }, t('common.retry')));
+      if (fresh) list.replaceChildren();
+      more.replaceChildren(note);
+      return;
+    }
+    if (seq !== this.seq || !list.isConnected) return;
+    const had = new Set(fresh ? [] : this.world.models.map((m) => m.repo));
+    const models = res.models.filter((m) => !had.has(m.repo));
+    this.world = { key: fresh ? key : this.world.key, next: res.next, models: fresh ? models : this.world.models.concat(models) };
+    if (fresh) list.replaceChildren();
+    list.append(...models.map((m) => this.worldRow(m)));
+    if (!this.world.models.length) list.append(h('div', { class: 'empty', text: t('ex.none') }));
+    this.moreBtn();
+  },
+  moreBtn() {
+    document.getElementById('disc-more').replaceChildren(...(this.world.next ? [h('button', { class: 'btn', onclick: () => this.browse(false) }, t('ex.more'))] : []));
+  },
+  worldRow(m) {
+    const facts = [m.owner];
+    if (m.params) facts.push(this.params({ moe: !!m.active, params: m.params, active: m.active }));
+    facts.push(t('ex.dl', { n: fmtShort(m.downloads) }), '♥ ' + fmtShort(m.likes));
+    if (m.license) facts.push(m.license);
+    return h('div', { class: 'row world' }, h('span', { class: 'avatar', style: { '--hue': hueOf(m.owner) }, text: m.owner.slice(0, 1).toUpperCase() }),
+      h('div', { class: 'main-col' },
+        h('div', { class: 'name' }, h('a', { href: 'https://huggingface.co/' + m.repo, target: '_blank', rel: 'noopener', text: m.name }), m.vision ? h('span', { class: 'tag', text: t('tag.vision') }) : null, m.gated ? h('span', { class: 'tag', text: t('ex.gated') }) : null),
+        h('div', { class: 'sub', title: facts.join(' · '), text: facts.join(' · ') })),
+      h('div', { class: 'col fit-col', title: t('ex.est') }, m.fit ? [badgeFit(m.fit), h('span', { class: 'small faint', text: '≈ ' + fmtSize(m.size) })] : h('span', { class: 'small faint', text: t('ex.unknown') })),
+      h('div', { class: 'actions', 'data-repo': m.repo }, this.worldAction(m)));
+  },
+  worldAction(m) {
+    const st = S.state;
+    const job = (st.downloads || []).find((d) => d.meta && (d.meta.repo || '').toLowerCase() === m.repo.toLowerCase() && ['running', 'queued', 'paused'].includes(d.state));
+    if (job) return h('button', { class: 'btn sm', onclick: () => go('library') }, job.state === 'running' ? h('span', { class: 'spin' }) : null, job.state === 'queued' ? t('disc.queued') : job.state === 'paused' ? t('disc.paused') : (job.total ? Math.floor(job.done * 100 / job.total) : 0) + '%');
+    const have = (st.library || []).find((x) => (x.repo || '').toLowerCase() === m.repo.toLowerCase() && !x.missing);
+    if (have) return h('button', { class: 'btn sm ghost', onclick: () => chatWith(have.id) }, icon('chat'), t('lib.chat'));
+    return h('button', { class: 'btn sm', onclick: () => openDownload(m.repo, null) }, icon('download'), t('common.download'));
   },
   params(m) {
     return m.moe ? t('disc.paramsMoe', { p: fmtNum(m.params, m.params < 10 ? 1 : 0), a: fmtNum(m.active, m.active < 10 ? 1 : 0) }) : t('disc.params', { p: fmtNum(m.params, m.params < 10 ? 1 : 0) });
@@ -776,12 +834,14 @@ const Discover = {
   },
   update(prev) {
     const st = S.state;
+    machineCard();
     if (!S.catalog) return;
+    const jobs = (x) => JSON.stringify([(x.downloads || []).map((d) => [d.id, d.state, d.total && Math.floor(d.done * 100 / d.total)]), (x.library || []).map((m) => m.id)]);
+    if (prev && jobs(prev) !== jobs(st)) document.querySelectorAll('[data-repo]').forEach((el) => el.replaceChildren(this.worldAction({ repo: el.dataset.repo })));
     const key = JSON.stringify(st.settings.contextSize) + st.settings.saveMemory;
     if (key !== S.catalogKey) { this.load(); return; }
     if (prev && JSON.stringify(prev.profile.gpus) !== JSON.stringify(st.profile.gpus)) {
-      const old = document.getElementById('machine');
-      if (old) old.replaceWith(this.machine());
+      this.world = null;
       this.load();
       return;
     }
@@ -792,20 +852,60 @@ const Discover = {
   },
 };
 
-function openHFDialog() {
-  openDialog((d) => {
-    const input = h('input', { class: 'input', style: { width: '100%' }, placeholder: t('hf.placeholder') });
-    const next = () => { const v = input.value.trim(); if (v) openDownload(v, null); };
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
-    d.append(
-      h('div', { class: 'dlg-head' }, h('h3', { text: t('hf.title') }), h('p', { text: t('hf.sub') })),
-      h('div', { class: 'dlg-body' }, input),
-      h('div', { class: 'dlg-foot' },
-        h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')),
-        h('button', { class: 'btn primary', onclick: next }, t('hf.next'))));
-    setTimeout(() => input.focus(), 30);
-  });
+// modelsHead is the top of both model pages.
+function modelsHead(page, ...actions) {
+  const tab = (name, label) => h('a', { class: 'seg' + (page === name ? ' on' : ''), href: '#/' + name, 'aria-current': page === name ? 'page' : null }, t(label));
+  return h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('nav.models') }), h('p', { text: t('mod.sub') })),
+    h('div', { class: 'head-actions' }, actions, h('div', { class: 'segs' }, tab('library', 'mod.mine'), tab('discover', 'mod.explore'))));
 }
+
+// machineCard shows the computer and what the loaded model takes of it.
+function machineCard() {
+  const box = document.getElementById('machine');
+  if (!box) return;
+  const st = S.state, p = st.profile, r = st.runner;
+  const on = r.state === 'ready' || r.state === 'loading' ? (st.library || []).find((m) => m.id === r.modelId) : null;
+  const sig = JSON.stringify([p, r.state, r.modelId, r.noGpu, st.used, st.engine.backend, lang, on && on.split]);
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  const sp = (on && on.split) || {};
+  const gpu = (p.gpus || [])[0];
+  const noGpu = r.noGpu || st.engine.backend === 'cpu' || !gpu || gpu.shared;
+  const inGpu = noGpu ? 0 : sp.gpu || 0;
+  const inRam = noGpu ? (sp.gpu || 0) + (sp.ram || 0) : sp.ram || 0;
+  const meter = (label, name, total, used, model, tone, fmt, usedLabel) => {
+    model = Math.min(model, Math.max(0, total - used));
+    const free = Math.max(0, total - used - model);
+    const part = (cls, v) => (v > 0 ? h('span', { class: cls, style: { width: (v * 100 / total).toFixed(2) + '%' } }) : null);
+    const key = (cls, text, v) => (v > 0 ? h('span', null, h('i', { class: 'key ' + cls }), text + ' ', h('b', { text: cls === 'm-other' ? fmt(v) : fmtSize(v) })) : null);
+    return h('div', { class: 'meter' }, h('div', { class: 'meter-top' }, h('strong', { text: label }), h('span', { class: 'meter-name', title: name, text: name }), h('span', { text: t('mc.of', { v: fmt(free), t: fmt(total) }) })),
+      h('div', { class: 'meter-bar' }, part(tone, model), part('m-other', used)),
+      h('div', { class: 'meter-keys' }, key(tone, t('mc.model'), model), key('m-other', usedLabel, used)));
+  };
+  const rows = [];
+  if (gpu && !gpu.shared && gpu.vram) rows.push(meter(t('mc.gpu'), cleanName(gpu.name), gpu.vram, on || !gpu.vramFree ? 0 : Math.max(0, gpu.vram - gpu.vramFree), inGpu, 'm-gpu', fmtMem, t('mc.other')));
+  else rows.push(h('div', { class: 'meter' }, h('div', { class: 'meter-top' }, h('strong', { text: t('mc.gpu') }), h('span', { class: 'meter-name', text: gpu ? cleanName(gpu.name) + ' · ' + t('mc.shared') : t('mc.none') }))));
+  rows.push(meter(t('mc.ram'), cleanName(p.cpu), p.ramTotal, Math.max(0, p.ramTotal - p.ramAvail), inRam, 'm-ram', fmtMem, t('mc.other')));
+  if (p.diskFree) rows.push(h('div', { class: 'meter' }, h('div', { class: 'meter-top' }, h('strong', { text: t('mc.disk') }), h('span', { class: 'meter-name', title: st.storage.path, text: st.storage.path }), h('span', { text: t('disc.available', { v: fmtSize(p.diskFree) }) }))));
+  const busy = r.state === 'loading';
+  box.className = 'panel machine-card';
+  box.replaceChildren(h('div', { class: 'mc-head' }, h('span', { class: 'dot ' + (on ? (busy ? 'busy' : 'on') : '') }), h('strong', { class: 'mc-model', text: on ? on.name : t('mc.idle') }),
+    on ? h('span', { class: 'badge ' + (busy ? 'run' : 'fast'), text: busy ? t('chat.st.loading') : t(r.noGpu ? 'chat.st.nogpu' : 'chat.st.ready') }) : null, h('span', { class: 'spacer' }),
+    on ? h('button', { class: 'btn sm', onclick: stopModel }, icon('stop'), t('lib.stop')) : null,
+    h('button', { class: 'btn sm ghost icon', title: t('disc.rescan'), 'aria-label': t('disc.rescan'), onclick: async () => { try { await api('/ivme/profile/refresh', {}); toast(t('common.saved')); } catch (e) { fail(e); } } }, icon('refresh'))),
+  h('div', { class: 'meters' }, rows), ...(on ? [h('div', { class: 'small faint', text: t('mc.est') })] : []));
+}
+
+// fmtShort shortens counts. Turkish writes "bin", because the usual "B" also
+// means billion next to model sizes.
+function fmtShort(n) {
+  n = n || 0;
+  const cut = (v) => Number(v).toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US', { maximumFractionDigits: v < 10 ? 1 : 0 });
+  if (n >= 1e6) return cut(n / 1e6) + (lang === 'tr' ? ' milyon' : 'M');
+  if (n >= 1e3) return cut(n / 1e3) + (lang === 'tr' ? ' bin' : 'K');
+  return String(n);
+}
+function hueOf(s) { let n = 0; for (const c of s) n = (n * 31 + c.charCodeAt(0)) % 360; return n; }
 
 function openDownload(repo, model) {
   openDialog(async (d) => {
@@ -838,7 +938,8 @@ function openDownload(repo, model) {
         const el = h('label', { class: 'opt' + (q.tag === chosen ? ' sel' : ''), title: fitWhy(q.fit) }, radio,
           h('div', { class: 'grow' },
             h('div', { class: 'mono', text: q.tag }),
-            h('div', { class: 'small muted', text: fmtSize(q.size) + (q.files > 1 ? ' · ' + t('dl.parts', { n: q.files }) : '') + (q.tag === info.suggested ? ' · ' + t('dl.suggested') : '') })),
+            h('div', { class: 'small muted', text: fmtSize(q.size) + (q.files > 1 ? ' · ' + t('dl.parts', { n: q.files }) : '') + (q.tag === info.suggested ? ' · ★ ' + t('dl.suggested') : '') }),
+            q.fit.level !== 'toobig' && q.fit.level !== 'nospace' ? tierBar(q.fit.split) : null),
           badgeFit(q.fit));
         radio.addEventListener('change', () => { chosen = q.tag; draw(); });
         opts.append(el);
@@ -878,6 +979,15 @@ const Library = {
     this.sig = '';
     this.draw();
     if (S.ollama === null) this.scanOllama(true);
+    if (S.found === null) this.scanApps();
+  },
+  async scanApps() {
+    try { S.found = (await api('/ivme/found')).models || []; if (this.root.isConnected) this.draw(true); } catch (_) { S.found = []; }
+  },
+  async findAll() {
+    S.found = S.ollama = null;
+    await Promise.all([this.scanApps(), this.scanOllama(true)]);
+    if (!(S.found || []).some((m) => !m.added) && !(S.ollama || []).some((m) => !m.imported)) toast(t('fo.none'));
   },
   async scanOllama(quiet) {
     try {
@@ -891,16 +1001,14 @@ const Library = {
   draw(force) {
     const st = S.state;
     const sig = libSig(st) + JSON.stringify((S.ollama || []).filter((m) => !m.imported).length) + JSON.stringify(S.benching);
+    machineCard();
     if (!force && sig === this.sig) { this.progress(); return; }
     this.sig = sig;
     const root = this.root;
     root.replaceChildren();
     const lib = st.library || [];
-    root.append(h('div', { class: 'page-head' },
-      h('div', null, h('h1', { text: t('lib.title') }), h('p', { text: lib.length ? t('lib.sub', { n: lib.length, s: fmtSize(lib.reduce((a, m) => a + (m.size || 0), 0)) }) : t('lib.sub0') })),
-      h('div', { class: 'head-actions' },
-        h('button', { class: 'btn', onclick: () => this.scanOllama(false) }, t('lib.ollama')),
-        h('button', { class: 'btn', onclick: openFileDialog }, icon('plus'), t('lib.addfile')))));
+    root.append(modelsHead('library'), h('div', { id: 'machine' }));
+    machineCard();
 
     const engineJob = (st.downloads || []).find((d) => d.kind === 'engine' && (d.state === 'running' || d.state === 'queued'));
     if (!st.engine.installed) {
@@ -932,7 +1040,17 @@ const Library = {
     if (jobs.length) {
       root.append(h('h2', { text: t('lib.downloads') }), h('div', { class: 'list' }, jobs.map((j) => this.jobRow(j))));
     }
-    root.append(h('h2', { text: t('lib.installed') }));
+    const others = (S.found || []).filter((m) => !m.added);
+    if (others.length) {
+      root.append(h('div', { class: 'banner info' },
+        h('div', { class: 'text' }, h('strong', { text: t('fo.found', { n: others.length }) }), h('span', { class: 'small', text: t('fo.sub') + ' ' + others.slice(0, 4).map((m) => m.name + ' (' + m.app + ')').join(', ') + (others.length > 4 ? '…' : '') })),
+        h('button', { class: 'btn primary', onclick: async () => {
+          try { toast(t('fo.done', { n: (await api('/ivme/found', { paths: others.map((m) => m.path) })).added })); this.scanApps(); } catch (e) { fail(e); }
+        } }, t('fo.add'))));
+    }
+    root.append(h('div', { class: 'h2-row' }, h('h2', null, t('lib.installed'), lib.length ? h('span', { class: 'sub', text: t('lib.sub', { n: lib.length, s: fmtSize(lib.reduce((a, m) => a + (m.size || 0), 0)) }) }) : null), h('span', { class: 'spacer' }),
+      h('button', { class: 'btn sm ghost', onclick: () => this.findAll() }, icon('search'), t('fo.find')),
+      h('button', { class: 'btn sm ghost', onclick: openFileDialog }, icon('plus'), t('lib.addfile'))));
     if (!lib.length) {
       root.append(h('div', { class: 'list' }, h('div', { class: 'empty' }, h('strong', { text: t('lib.empty') }), t('lib.empty.sub'),
         h('div', { style: { marginTop: '12px' } }, h('button', { class: 'btn primary', onclick: () => go('discover') }, t('nav.discover'))))));
@@ -1240,13 +1358,6 @@ const Chat = {
       return;
     }
 
-    // History on the left.
-    this.list = h('div', { class: 'chat-list' });
-    const narrow = () => matchMedia('(max-width: 860px)').matches;
-    const side = h('aside', { class: 'chat-side' + (S.chat.sideOpen === false || (narrow() && S.chat.sideOpen !== true) ? ' closed' : '') },
-      h('button', { class: 'btn sm primary new-chat', onclick: () => this.newChat() }, icon('plus'), t('chat.new')), this.list);
-    this.side = side;
-
     // Model picker with groups: this computer, then each cloud provider.
     this.select = h('select', { class: 'input' });
     const groups = {};
@@ -1268,12 +1379,8 @@ const Chat = {
     });
     this.status = h('span', { class: 'badge' });
     const sys = h('button', { class: 'btn ghost sm', onclick: () => this.editSystem() }, t('chat.system'));
-    const toggleSide = h('button', { class: 'btn ghost sm icon', title: t('chat.history'), onclick: () => {
-      S.chat.sideOpen = side.classList.contains('closed');
-      side.classList.toggle('closed', !S.chat.sideOpen);
-    } }, icon('list'));
-    this.closeSide = () => { if (narrow()) { S.chat.sideOpen = false; side.classList.add('closed'); } };
-    const newBtn = h('button', { class: 'btn ghost sm icon', title: t('chat.new'), onclick: () => this.newChat() }, icon('plus'));
+    const toggleSide = h('button', { class: 'btn ghost sm icon', title: t('side.toggle'), 'aria-label': t('side.toggle'), onclick: toggleSidebar }, icon('list'));
+    const newBtn = h('button', { class: 'btn ghost sm icon top-new', title: t('chat.new'), onclick: () => this.newChat() }, icon('plus'));
     this.exportBtn = h('button', { class: 'btn ghost sm icon', title: t('chat.export'), onclick: () => this.exportChat() }, icon('download'));
     const top = h('div', { class: 'chat-top' }, toggleSide, this.select, this.status, h('span', { class: 'spacer' }), newBtn, this.exportBtn, sys);
 
@@ -1327,15 +1434,16 @@ const Chat = {
     main.addEventListener('dragleave', (e) => { if (e.target === main || !main.contains(e.relatedTarget)) main.classList.remove('drop'); });
     main.addEventListener('drop', (e) => { e.preventDefault(); main.classList.remove('drop'); this.addFiles([...e.dataTransfer.files]); });
 
-    root.append(h('div', { class: 'chat-wrap' }, side, main));
+    root.append(h('div', { class: 'chat-wrap' }, main));
     this.drawMessages();
     this.drawAttach();
     this.updateStatus();
-    this.loadList();
+    this.drawList();
     // Text that was not sent yet stays when the page is drawn again.
     if (S.chat.draft) { S.chat.typed = S.chat.draft; S.chat.draft = ''; }
     if (S.chat.typed) { this.input.value = S.chat.typed; this.grow(); }
     setTimeout(() => this.input.focus(), 30);
+    if (S.chat.next) { const id = S.chat.next; S.chat.next = ''; if (id !== S.chat.id) { this.open(id); return; } }
     const m = this.current();
     if (m && m.local && st.engine.installed && st.runner.modelId !== m.id) warmModel(m.id, 'open');
   },
@@ -1370,7 +1478,7 @@ const Chat = {
     this.drawList();
   },
   drawList() {
-    if (!this.list) return;
+    this.list = document.getElementById('chat-list');
     this.list.replaceChildren();
     const list = S.chat.list || [];
     if (!list.length) { this.list.append(h('div', { class: 'small faint', style: { padding: '8px 10px' }, text: t('chat.history.empty') })); return; }
@@ -1382,7 +1490,7 @@ const Chat = {
         this.loadList();
       } }, icon('trash'));
       const ren = h('button', { class: 'btn sm ghost icon', title: t('chat.rename'), onclick: (e) => { e.stopPropagation(); this.rename(c); } }, icon('edit'));
-      this.list.append(h('div', { class: 'chat-item' + (c.id === S.chat.id ? ' on' : ''), title: c.title, onclick: () => this.open(c.id) },
+      this.list.append(h('div', { class: 'chat-item' + (c.id === S.chat.id && S.pageName === 'chat' ? ' on' : ''), title: c.title, role: 'button', tabindex: '0', onclick: () => pickChat(c.id), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) pickChat(c.id); } },
         h('div', { class: 'grow' }, h('div', { class: 'title', text: c.title || t('chat.untitled') }), h('div', { class: 'when', text: fmtWhen(c.updated) })), ren, del));
     }
   },
@@ -1395,11 +1503,11 @@ const Chat = {
     S.chat.attach = [];
     stopSpeaking();
     if (!keepModel) { /* the picked model stays: people usually keep talking to the same one */ }
+    this.drawList();
+    if (S.pageName !== 'chat' || !this.msgs) return;
     this.drawMessages();
     this.drawAttach();
-    this.drawList();
-    if (this.closeSide) this.closeSide();
-    if (this.input) this.input.focus();
+    this.input.focus();
   },
   async open(id) {
     if (S.chat.busy) return;
@@ -1417,7 +1525,6 @@ const Chat = {
       this.drawAttach();
       this.drawList();
       this.updateStatus();
-      if (this.closeSide) this.closeSide();
     } catch (e) { fail(e); }
   },
   async save() {
@@ -2052,8 +2159,7 @@ function speak(text, btn, voice) {
 }
 
 function goCloud() {
-  S.scrollTo = 'cloud-box';
-  go('settings');
+  go('settings/cloud');
 }
 
 function fmtWhen(iso) {
@@ -2212,39 +2318,79 @@ const Cloud = {
 /* ---------- Connections ---------- */
 
 const Connect = {
+  agents: null,
   render(root) {
     const st = S.state;
-    const base = st.apiBase;
-    const anth = base.replace(/\/v1$/, '');
-    const lib = st.library || [];
-    const model = (lib.find((m) => m.id === st.runner.modelId) || lib[0] || { id: 'MODEL' }).id;
+    const lib = (st.library || []).filter((m) => !m.missing);
+    if (!lib.find((m) => m.id === this.model)) this.model = (lib.find((m) => m.id === st.runner.modelId) || lib[0] || { id: '' }).id;
+    const ctx = st.settings.contextSize;
     root.replaceChildren(
       h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('conn.title') }), h('p', { text: t('conn.sub') }))),
-      h('h2', { text: t('conn.api') }),
-      h('div', { class: 'list' },
-        field(t('conn.base'), '', h('div', { class: 'control' }, copyField(base), h('button', { class: 'btn', onclick: async () => {
+      h('div', { class: 'h2-row' }, h('h2', { text: t('ag.title') }), h('span', { class: 'spacer' }),
+        lib.length ? h('label', { class: 'small muted pick-model' }, t('ag.model'), select(lib.map((m) => [m.id, m.name + (m.quant ? ' · ' + m.quant : '')]), this.model, (v) => { this.model = v; this.drawAgents(); this.drawHow(); })) : null),
+      h('p', { class: 'h2-sub', text: t('ag.sub') }),
+      ...(ctx > 0 && ctx < 32768 ? [h('div', { class: 'banner warn' }, h('div', { class: 'text', text: t('ag.ctx', { n: fmtNum(ctx, 0) }) }),
+        h('button', { class: 'btn sm', onclick: () => saveSettings({ contextSize: 32768 }) }, t('ag.ctx.btn')))] : []),
+      h('div', { class: 'agents', id: 'agents' }, this.agents ? null : h('div', { class: 'empty' }, h('span', { class: 'spin' }))),
+      h('h2', { text: t('ag.other') }), h('div', { id: 'conn-how' }),
+      h('div', { class: 'note' }, h('span', { text: t('conn.net') + ': ' + t('conn.net.help') }), h('button', { class: 'btn sm', onclick: () => go('settings/network') }, t('st.tab.network'))));
+    this.drawHow();
+    this.drawAgents();
+    this.loadAgents();
+  },
+  async loadAgents() {
+    try { this.agents = (await api('/ivme/agents')).agents; this.drawAgents(); } catch (e) { fail(e); }
+  },
+  command(id) {
+    const st = S.state, base = st.apiBase, anth = base.replace(/\/v1$/, ''), m = this.model || 'MODEL', win = st.os === 'windows';
+    switch (id) {
+      case 'claude': return win ? '$env:ANTHROPIC_BASE_URL="' + anth + '"; $env:ANTHROPIC_AUTH_TOKEN="ivme"; claude --model "' + m + '"' : 'ANTHROPIC_BASE_URL=' + anth + ' ANTHROPIC_AUTH_TOKEN=ivme claude --model "' + m + '"';
+      case 'opencode': return 'opencode --model "ivme/' + m + '"';
+      case 'codex': return 'codex -c model_provider=ivme -c model_providers.ivme.name=Ivme -c model_providers.ivme.base_url=' + base + ' -c model_providers.ivme.wire_api=responses --model "' + m + '"';
+      case 'pi': return 'pi --provider ivme --model "' + m + '"';
+    }
+    return '';
+  },
+  drawAgents() {
+    const box = document.getElementById('agents');
+    if (!box || !this.agents) return;
+    const act = (a, on) => async (e) => {
+      e.currentTarget.disabled = true;
+      try { this.agents = (await api('/ivme/agents', { id: a.id, connect: on })).agents; toast(t(on ? 'ag.done' : 'ag.undone', { n: a.name })); } catch (err) { fail(err.status === 409 ? new Error(t('ag.comments', { f: a.file })) : err); }
+      this.drawAgents();
+    };
+    box.replaceChildren(...this.agents.map((a) => {
+      const ready = !a.needsFile || a.connected;
+      return h('div', { class: 'panel agent' },
+        h('div', { class: 'agent-head' }, h('span', { class: 'avatar', style: { '--hue': hueOf(a.id + a.name) }, text: a.name.slice(0, 1) }), h('strong', { text: a.name }),
+          h('span', { class: 'badge ' + (a.connected ? 'fast' : a.installed ? 'run' : ''), text: t(a.connected ? 'ag.connected' : a.installed ? 'ag.installed' : 'ag.missing') }), h('span', { class: 'spacer' }),
+          a.installed ? null : h('a', { class: 'small', href: a.url, target: '_blank', rel: 'noopener', text: t('ag.get') }),
+          a.needsFile && !a.connected ? h('button', { class: 'btn sm primary', disabled: !this.model || !!a.error, onclick: act(a, true) }, t('ag.connect')) : null,
+          a.connected && a.stale ? h('button', { class: 'btn sm primary', title: t('ag.stale'), onclick: act(a, true) }, icon('refresh'), t('ag.refresh')) : null,
+          a.connected ? h('button', { class: 'btn sm ghost', onclick: act(a, false) }, t('ag.off')) : null),
+        ready ? copyField(this.command(a.id)) : h('div', { class: 'small muted', text: t('ag.first') }),
+        a.needsFile ? h('div', { class: 'small faint agent-file', text: t(a.error ? 'ag.comments' : 'ag.file', { f: a.file }) }) : null);
+    }));
+  },
+  drawHow() {
+    const box = document.getElementById('conn-how');
+    if (!box) return;
+    const st = S.state, base = st.apiBase, model = this.model || 'MODEL';
+    box.replaceChildren(h('div', { class: 'list' },
+        field(t('conn.base'), t('conn.openai.p'), h('div', { class: 'control' }, copyField(base), h('button', { class: 'btn', onclick: async () => {
           try { const r = await fetch('/v1/models').then((x) => x.json()); toast(t('conn.test.ok', { n: r.data.length })); } catch (e) { fail(e); }
         } }, t('conn.test')))),
-        field(t('conn.anthropic'), '', copyField(anth)),
+        field(t('conn.anthropic'), '', copyField(base.replace(/\/v1$/, ''))),
         field(t('conn.key'), t('conn.key.local'), copyField('ivme')),
-        field(t('conn.models'), '', lib.length ? select(lib.map((m) => [m.id, m.id]), model, null, 'mono') : h('span', { class: 'muted', text: t('lib.sub0') })),
+        field(t('conn.models'), '', copyField(model)),
         field(t('conn.bg'), t('conn.bg.help'), toggle(st.settings.keepRunning, (v) => saveSettings({ keepRunning: v })))),
-      h('h2', { text: t('conn.howto') }),
-      h('div', { class: 'stack' },
-        h('div', { class: 'panel howto' }, h('h3', { text: t('conn.openai.t') }), h('p', { text: t('conn.openai.p') }),
-          snippet('Base URL: ' + base + '\nAPI key:  ivme\nModel:    ' + model)),
-        h('div', { class: 'panel howto' }, h('h3', { text: t('conn.claude.t') }), h('p', { text: t('conn.claude.p') }),
-          snippet((st.os === 'windows'
-            ? '$env:ANTHROPIC_BASE_URL="' + anth + '"\n$env:ANTHROPIC_AUTH_TOKEN="ivme"\n$env:ANTHROPIC_MODEL="' + model + '"\nclaude'
-            : 'export ANTHROPIC_BASE_URL=' + anth + '\nexport ANTHROPIC_AUTH_TOKEN=ivme\nexport ANTHROPIC_MODEL=' + model + '\nclaude'))),
-        h('div', { class: 'panel howto' }, h('h3', { text: t('conn.curl.t') }),
-          snippet(st.os === 'windows'
-            ? 'curl.exe ' + base + '/chat/completions -H "Content-Type: application/json" -d \'{\\"model\\":\\"' + model + '\\",\\"messages\\":[{\\"role\\":\\"user\\",\\"content\\":\\"Hello\\"}]}\''
-            : 'curl ' + base + '/chat/completions \\\n  -H "Content-Type: application/json" \\\n  -d \'{"model":"' + model + '","messages":[{"role":"user","content":"Hello"}]}\'')),
-        h('div', { class: 'panel howto' }, h('h3', { text: t('conn.python.t') }),
-          snippet('from openai import OpenAI\n\nclient = OpenAI(base_url="' + base + '", api_key="ivme")\nreply = client.chat.completions.create(\n    model="' + model + '",\n    messages=[{"role": "user", "content": "Hello"}],\n)\nprint(reply.choices[0].message.content)'))),
-      h('h2', { text: t('conn.net') }),
-      this.network());
+      h('details', { class: 'panel howto more-how' }, h('summary', { text: t('conn.howto') }),
+        h('h3', { text: t('conn.curl.t') }),
+        snippet(st.os === 'windows'
+          ? 'curl.exe ' + base + '/chat/completions -H "Content-Type: application/json" -d \'{\\"model\\":\\"' + model + '\\",\\"messages\\":[{\\"role\\":\\"user\\",\\"content\\":\\"Hello\\"}]}\''
+          : 'curl ' + base + '/chat/completions \\\n  -H "Content-Type: application/json" \\\n  -d \'{"model":"' + model + '","messages":[{"role":"user","content":"Hello"}]}\''),
+        h('h3', { text: t('conn.python.t') }),
+        snippet('from openai import OpenAI\n\nclient = OpenAI(base_url="' + base + '", api_key="ivme")\nreply = client.chat.completions.create(\n    model="' + model + '",\n    messages=[{"role": "user", "content": "Hello"}],\n)\nprint(reply.choices[0].message.content)')));
   },
   network() {
     const st = S.state;
@@ -2266,7 +2412,7 @@ const Connect = {
   },
   update(prev) {
     const a = prev && prev.settings, b = S.state.settings;
-    if (!prev || a.allowNetwork !== b.allowNetwork || JSON.stringify((prev.library || []).map((m) => m.id)) !== JSON.stringify((S.state.library || []).map((m) => m.id))) {
+    if (!prev || a.contextSize !== b.contextSize || JSON.stringify((prev.library || []).map((m) => m.id)) !== JSON.stringify((S.state.library || []).map((m) => m.id))) {
       const y = document.querySelector('.main').scrollTop;
       this.render(document.getElementById('view'));
       document.querySelector('.main').scrollTop = y;
@@ -2382,15 +2528,24 @@ const Settings = {
     endpoint.addEventListener('change', () => saveSettings({ hfEndpoint: endpoint.value.trim() }));
     const token = h('input', { class: 'input', type: 'password', style: { width: '320px' }, placeholder: s.hfTokenSet ? t('st.hf.token.set') : 'hf_…', autocomplete: 'off' });
     token.addEventListener('change', () => { if (token.value.trim()) { saveSettings({ hfToken: token.value.trim() }); token.value = ''; } });
+    const tabs = ['general', 'engine', 'cloud', 'translate', 'storage', 'network', 'usage', 'about'];
+    const tab = tabs.includes(S.sub) ? S.sub : 'general';
+    const label = (k) => (k === 'usage' ? t('us.tab') : t('st.tab.' + k));
     const cloudBox = h('div', { class: 'list', id: 'cloud-box' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
-    Cloud.draw(cloudBox);
-    root.replaceChildren(
-      h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('st.title') }))),
-      h('h2', { text: t('st.general') }),
+    const parts = {
+      general: () => [
       h('div', { class: 'list' },
         field(t('st.lang'), '', select([['', t('common.auto')], ['tr', 'Türkçe'], ['en', 'English']], s.language, (v) => saveSettings({ language: v }, true))),
-        field(t('st.theme'), '', select([['system', t('st.theme.system')], ['light', t('st.theme.light')], ['dark', t('st.theme.dark')]], s.theme, (v) => saveSettings({ theme: v }, true)))),
-      h('h2', { text: t('st.tr') }),
+        field(t('st.theme'), '', select([['system', t('st.theme.system')], ['light', t('st.theme.light')], ['dark', t('st.theme.dark')]], s.theme, (v) => saveSettings({ theme: v }, true))))],
+      engine: () => [
+      h('div', { class: 'list' },
+        field(t('st.ctx'), t('st.ctx.help'), select(ctxOpts, s.contextSize, (v) => saveSettings({ contextSize: +v }))),
+        field(t('st.mem'), t('st.mem.help'), toggle(s.saveMemory, (v) => saveSettings({ saveMemory: v }))),
+        field(t('st.idle'), t('st.idle.help'), select(idleOpts, s.idleMinutes, (v) => saveSettings({ idleMinutes: +v })))),
+      h('h2', { text: t('st.engine') }),
+      h('div', { class: 'list', id: 'engine-box' }, this.engine())],
+      cloud: () => { Cloud.draw(cloudBox); return [cloudBox]; },
+      translate: () => [
       h('div', { class: 'list' },
         field(t('st.tr.to'), t('st.tr.to.help'), select([['', t('common.auto') + ' (' + langName(lang === 'tr' ? 'en' : 'tr') + ')']].concat(langOptions(false)), s.translateTo || '', (v) => {
           S.tr.dst = v || (lang === 'tr' ? 'en' : 'tr');
@@ -2402,40 +2557,34 @@ const Settings = {
           Translate.remember();
           saveSettings({ translateModel: v });
         })),
-        field(t('st.tr.open'), '', h('div', { class: 'control' }, h('button', { class: 'btn', onclick: () => go('translate') }, icon('translate'), t('st.tr.open.btn'))))),
-      h('h2', { text: t('st.models') }),
-      h('div', { class: 'list' },
-        field(t('st.ctx'), t('st.ctx.help'), select(ctxOpts, s.contextSize, (v) => saveSettings({ contextSize: +v }))),
-        field(t('st.mem'), t('st.mem.help'), toggle(s.saveMemory, (v) => saveSettings({ saveMemory: v }))),
-        field(t('st.idle'), t('st.idle.help'), select(idleOpts, s.idleMinutes, (v) => saveSettings({ idleMinutes: +v })))),
-      h('h2', { text: t('st.engine') }),
-      h('div', { class: 'list', id: 'engine-box' }, this.engine()),
-      h('h2', { text: t('st.hf') }),
-      h('div', { class: 'list' },
-        field(t('st.hf.endpoint'), t('st.hf.endpoint.help'), endpoint),
-        field(t('st.hf.token'), t('st.hf.token.help'), h('div', { class: 'control' }, token,
-          s.hfTokenSet ? h('button', { class: 'btn sm ghost', onclick: () => saveSettings({ hfToken: '' }) }, t('st.hf.token.clear')) : null))),
-      h('h2', { text: t('cloud.title') }),
-      cloudBox,
-      h('h2', { text: t('st.storage') }),
+        field(t('st.tr.open'), '', h('div', { class: 'control' }, h('button', { class: 'btn', onclick: () => go('translate') }, icon('translate'), t('st.tr.open.btn')))))],
+      storage: () => [
       h('div', { class: 'list', id: 'storage-box' }, ...this.storage()),
       h('div', { class: 'list', style: { marginTop: '8px' } },
         field(t('st.data'), (st.portable ? t('st.data.portable') : t('st.data.user')) + ' ' + t('st.used', { s: fmtSize(st.used) }) + '.',
           h('div', { class: 'control' }, h('code', { style: { overflowWrap: 'anywhere' }, text: st.dataDir }),
             h('button', { class: 'btn sm', onclick: () => api('/ivme/open', { what: 'data' }).catch(fail) }, icon('folder'), t('st.open'))))),
-      h('h2', { text: t('st.app') }),
+      h('h2', { text: t('st.hf') }),
+      h('div', { class: 'list' },
+        field(t('st.hf.endpoint'), t('st.hf.endpoint.help'), endpoint),
+        field(t('st.hf.token'), t('st.hf.token.help'), h('div', { class: 'control' }, token,
+          s.hfTokenSet ? h('button', { class: 'btn sm ghost', onclick: () => saveSettings({ hfToken: '' }) }, t('st.hf.token.clear')) : null)))],
+      network: () => [Connect.network()],
+      usage: () => { const box = h('div'); Usage.draw(box); return [box]; },
+      about: () => [
       h('div', { class: 'list' },
         field(t('st.version'), '', h('div', { class: 'control' }, h('span', { class: 'mono', text: 'Ivme ' + st.version }), h('span', { class: 'spacer' }),
           h('button', { class: 'btn', onclick: () => showLogs() }, t('st.logs')),
           h('button', { class: 'btn danger', onclick: async () => {
             try { await api('/ivme/quit', {}); } catch (_) { /* closing */ }
             document.getElementById('view').replaceChildren(h('div', { class: 'empty', text: t('st.quit.done') }));
-          } }, t('st.quit'))))));
-    if (S.scrollTo) {
-      const el = document.getElementById(S.scrollTo);
-      S.scrollTo = '';
-      if (el) setTimeout(() => el.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50);
-    }
+          } }, t('st.quit')))))],
+    };
+    root.replaceChildren(
+      h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('st.title') }))),
+      h('div', { class: 'set-wrap' },
+        h('nav', { class: 'set-nav', 'aria-label': t('st.title') }, tabs.map((k) => h('a', { class: k === tab ? 'on' : '', 'aria-current': k === tab ? 'page' : null, href: '#/settings/' + k }, label(k)))),
+        h('section', { class: 'set-body' }, h('h2', { text: label(tab) }), ...parts[tab]())));
   },
   storage() {
     const sv = S.state.storage;
@@ -2474,6 +2623,7 @@ const Settings = {
   },
   update(prev) {
     const a = prev, b = S.state;
+    if (a && S.sub === 'network' && a.settings.allowNetwork !== b.settings.allowNetwork) { this.render(document.getElementById('view')); return; }
     const moveSig = (x) => JSON.stringify((x.downloads || []).filter((d) => d.kind === 'move').map((d) => d.state));
     if (a && (JSON.stringify(a.storage) !== JSON.stringify(b.storage) || moveSig(a) !== moveSig(b))) {
       const sbox = document.getElementById('storage-box');
@@ -2484,6 +2634,56 @@ const Settings = {
       const box = document.getElementById('engine-box');
       if (box) box.replaceChildren(...this.engine());
     }
+  },
+};
+
+/* ---------- Usage ---------- */
+
+const Usage = {
+  period: 'week', model: '',
+  async draw(box) {
+    let days;
+    try { days = (await api('/ivme/usage')).days; } catch (e) { box.replaceChildren(h('div', { class: 'empty', text: e.message })); return; }
+    const key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const names = Object.fromEntries((S.state.library || []).map((m) => [m.id, m.name + (m.quant ? ' · ' + m.quant : '')]));
+    const ids = [...new Set(Object.values(days).flatMap((d) => Object.keys(d)))].sort();
+    const sum = (list) => {
+      const u = { requests: 0, input: 0, cached: 0, output: 0, genMs: 0, firstMs: 0, firsts: 0 };
+      for (const d of list) for (const [id, x] of Object.entries(days[d] || {})) if (!this.model || id === this.model) for (const k in u) u[k] += x[k] || 0;
+      return u;
+    };
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+    // 53 weeks, each a column from Monday to Sunday.
+    const start = new Date(today);
+    start.setDate(start.getDate() - ((today.getDay() + 6) % 7) - 52 * 7);
+    const all = [];
+    for (const d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) all.push(new Date(d));
+    const n = all.map((d) => { const u = sum([key(d)]); return u.input - u.cached + u.output; });
+    const max = Math.max(1, ...n);
+    let streak = 0;
+    for (let i = n.length - (n[n.length - 1] ? 1 : 2); i >= 0 && n[i] > 0; i--) streak++;
+    const fmt = (d) => d.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+    const months = [];
+    all.forEach((d, i) => { if (d.getDate() === 1 && i >= 7) months.push(h('span', { style: { gridColumn: String(Math.floor(i / 7) + 1) }, text: d.toLocaleDateString(lang, { month: 'short' }) })); });
+    const cell = (l, title) => h('i', { class: 'l' + l, title });
+    const grid = h('div', { class: 'heat-scroll' }, h('div', { class: 'heat-months' }, months), h('div', { class: 'heat', role: 'img', 'aria-label': t('us.activity') + ': ' + t('us.tokens', { n: fmtNum(n.reduce((a, b) => a + b, 0), 0) }) },
+      all.map((d, i) => cell(n[i] ? Math.min(4, Math.ceil(n[i] * 4 / max)) : 0, t('us.day', { d: fmt(d), n: fmtNum(n[i], 0) })))));
+    const span = { today: 1, week: 7, year: all.length }[this.period];
+    const u = sum(all.slice(-span).map(key));
+    const tile = (k, v) => h('div', { class: 'tile' }, h('span', { text: t('us.' + k) }), h('b', { text: v }));
+    const again = () => this.draw(box);
+    box.replaceChildren(h('p', { class: 'h2-sub', text: t('us.sub') }),
+      ...(!ids.length ? [h('div', { class: 'list' }, h('div', { class: 'empty', text: t('us.none') }))] : [
+        h('div', { class: 'panel usage' }, h('div', { class: 'h2-row' }, h('strong', { text: t('us.activity') }), streak > 1 ? h('span', { class: 'small muted', text: '🔥 ' + t('us.streak', { n: streak }) }) : null, h('span', { class: 'spacer' }),
+          select([['', t('us.all')]].concat(ids.map((id) => [id, names[id] || id])), this.model, (v) => { this.model = v; again(); })), grid,
+        h('div', { class: 'heat-key small faint' }, t('us.less'), h('span', { class: 'heat' }, [0, 1, 2, 3, 4].map((l) => cell(l))), t('us.more'))),
+        h('div', { class: 'h2-row usage-pick' }, h('div', { class: 'segs' }, ['today', 'week', 'year'].map((p) => h('button', { class: 'seg' + (this.period === p ? ' on' : ''), 'aria-pressed': String(this.period === p), onclick: () => { this.period = p; again(); } }, t('us.' + p)))), h('span', { class: 'spacer' }),
+          h('button', { class: 'btn sm ghost', onclick: async () => { if (await confirmDialog(t('us.clear') + '?', t('us.clear.sub'), t('us.clear'), true)) { try { await api('/ivme/usage', undefined, 'DELETE'); again(); } catch (e) { fail(e); } } } }, t('us.clear'))),
+        h('div', { class: 'panel tiles' }, tile('out', fmtNum(u.output, 0)), tile('in', fmtNum(u.input, 0)), tile('cached', fmtNum(u.cached, 0)), tile('req', fmtNum(u.requests, 0)),
+          tile('speed', u.genMs ? t('us.tps', { v: fmtNum(u.output * 1000 / u.genMs, 1) }) : '—'), tile('first', u.firsts ? t('us.sec', { v: fmtNum(u.firstMs / u.firsts / 1000, 1) }) : '—'))]));
+    const sc = box.querySelector('.heat-scroll');
+    if (sc) sc.scrollLeft = sc.scrollWidth;
   },
 };
 
@@ -3232,18 +3432,37 @@ const PAGES = { discover: Discover, library: Library, chat: Chat, translate: Tra
 
 function go(name) { location.hash = '#/' + name; }
 
+function toggleSidebar() {
+  const app = document.getElementById('app');
+  if (matchMedia('(max-width: 860px)').matches) { app.classList.toggle('open'); return; }
+  const off = app.classList.toggle('no-side');
+  try { localStorage.setItem('ivme.side', off ? '0' : '1'); } catch (_) { /* storage unavailable */ }
+}
+// pickChat opens a saved chat from any page.
+function pickChat(id) {
+  document.getElementById('app').classList.remove('open');
+  if (S.pageName === 'chat' && Chat.msgs) { Chat.open(id); return; }
+  S.chat.next = id;
+  go('chat');
+}
+
 function route() {
   if (!S.state) return;
-  const name = (location.hash.match(/^#\/(\w+)/) || [])[1];
-  const pageName = PAGES[name] ? name : 'discover';
+  const [, name, sub] = location.hash.match(/^#\/(\w+)(?:\/(\w+))?/) || [];
+  // Without models, the first thing to do is to pick one.
+  const pageName = PAGES[name] ? name : (S.state.library || []).length || (S.state.cloud || []).length ? 'chat' : 'discover';
+  S.sub = sub || '';
   S.pageName = pageName;
   S.page = PAGES[pageName];
-  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === pageName));
+  const mark = pageName === 'discover' ? 'library' : pageName;
+  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === mark));
+  document.getElementById('app').classList.remove('open');
   const view = document.getElementById('view');
   view.className = 'view' + (pageName === 'chat' ? ' chat' : '');
   view.replaceChildren();
   document.querySelector('.main').scrollTop = 0;
   S.page.render(view);
+  Chat.drawList();
 }
 
 function applyLanguage(setting) {
@@ -3251,6 +3470,9 @@ function applyLanguage(setting) {
   lang = setting || (nav.startsWith('tr') ? 'tr' : 'en');
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  const menu = document.getElementById('menu-btn');
+  menu.title = t('side.toggle');
+  menu.setAttribute('aria-label', t('side.toggle'));
 }
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -3266,14 +3488,14 @@ function sidebar() {
   const row = (cls, text, title) => h('div', { class: 'row', title: title || text }, h('span', { class: 'dot ' + cls }), h('span', { text }));
   const items = [];
   const ej = (st.downloads || []).find((d) => d.kind === 'engine' && (d.state === 'running' || d.state === 'queued'));
-  if (st.engine.installed) items.push(row('on', t('side.engine', { v: st.engine.tag }), st.engine.backend));
-  else if (ej) items.push(row('busy', t('side.engine.dl', { p: ej.total ? Math.floor(ej.done * 100 / ej.total) : 0 })));
-  else items.push(row('', t('side.engine.none')));
+  if (!st.engine.installed) items.push(ej ? row('busy', t('side.engine.dl', { p: ej.total ? Math.floor(ej.done * 100 / ej.total) : 0 })) : row('', t('side.engine.none')));
   const r = st.runner;
-  if (r.state === 'ready') items.push(row('on', t('side.model', { name: r.name })));
-  else if (r.state === 'loading') items.push(row('busy', t('side.model.loading', { name: r.name })));
+  const stop = h('button', { class: 'btn ghost sm icon', title: t('side.stop'), 'aria-label': t('side.stop'), onclick: stopModel }, icon('x'));
+  const eng = t('side.engine', { v: st.engine.tag }) + ' · ' + st.engine.backend;
+  if (r.state === 'ready') items.push(h('div', { class: 'row', title: eng }, h('span', { class: 'dot on' }), h('span', { class: 'who', text: r.name }), stop));
+  else if (r.state === 'loading') items.push(h('div', { class: 'row', title: eng }, h('span', { class: 'dot busy' }), h('span', { class: 'who', text: t('side.model.loading', { name: r.name }) }), stop));
   else if (r.state === 'failed') items.push(row('err', r.name, r.error));
-  else items.push(row('', t('side.model.none')));
+  else if (st.engine.installed) items.push(row('', t('side.model.none'), eng));
   foot.replaceChildren(...items);
   const n = activeDownloads(st).length;
   const badge = document.getElementById('dl-count');
@@ -3289,7 +3511,7 @@ function onState(prev) {
   }
   if (!prev || prev.settings.theme !== st.settings.theme) applyTheme(st.settings.theme);
   sidebar();
-  if (!prev) { route(); return; }
+  if (!prev) { route(); Chat.loadList(); return; }
   if (S.page && S.page.update) S.page.update(prev);
 }
 
@@ -3316,6 +3538,14 @@ function connect() {
 }
 
 window.addEventListener('hashchange', route);
+document.getElementById('menu-btn').addEventListener('click', toggleSidebar);
+document.getElementById('side-shade').addEventListener('click', toggleSidebar);
+document.getElementById('new-chat').addEventListener('click', () => {
+  document.getElementById('app').classList.remove('open');
+  Chat.newChat();
+  if (S.pageName !== 'chat') go('chat');
+});
+try { document.getElementById('app').classList.toggle('no-side', localStorage.getItem('ivme.side') === '0'); } catch (_) { /* storage unavailable */ }
 applyLanguage('');
 connect();
 })();

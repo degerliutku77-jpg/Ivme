@@ -7,11 +7,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"path"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -298,4 +300,91 @@ func (r Repo) Pick(tag string) (Quant, bool) {
 		}
 	}
 	return Quant{}, false
+}
+
+// Query is a search for GGUF models on the hub.
+type Query struct {
+	Text   string
+	Sort   string // trendingScore, downloads, likes, createdAt
+	Tags   []string
+	Task   string // pipeline tag
+	Cursor string // from the previous page
+	Limit  int
+}
+
+// Hit is one repository found by Search.
+type Hit struct {
+	ID        string    `json:"id"`
+	Gated     bool      `json:"gated"`
+	Likes     int       `json:"likes"`
+	Downloads int       `json:"downloads"`
+	Created   time.Time `json:"created"`
+	Task      string    `json:"task"`
+	Tags      []string  `json:"tags"`
+	Params    int64     `json:"params"` // 0 when the hub does not know
+	Arch      string    `json:"arch"`
+	Context   int       `json:"context"`
+}
+
+// Search lists repositories with GGUF files and the cursor of the next page.
+func (c *Client) Search(ctx context.Context, q Query) ([]Hit, string, error) {
+	hc := c.HTTP
+	if hc == nil {
+		hc = &http.Client{Timeout: 30 * time.Second}
+	}
+	v := url.Values{"filter": append([]string{"gguf"}, q.Tags...), "sort": {q.Sort}, "direction": {"-1"}, "limit": {strconv.Itoa(q.Limit)},
+		"expand[]": {"gguf", "downloads", "likes", "gated", "pipeline_tag", "createdAt", "tags"}}
+	if q.Text != "" {
+		v.Set("search", q.Text)
+	}
+	if q.Task != "" {
+		v.Set("pipeline_tag", q.Task)
+	}
+	if q.Cursor != "" {
+		v.Set("cursor", q.Cursor)
+	}
+	req, err := http.NewRequestWithContext(ctx, "GET", strings.TrimRight(c.Endpoint, "/")+"/api/models?"+v.Encode(), nil)
+	if err != nil {
+		return nil, "", err
+	}
+	req.Header.Set("User-Agent", "ivme")
+	if c.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+	}
+	resp, err := hc.Do(req)
+	if err != nil {
+		return nil, "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, "", fmt.Errorf("hugging face: %s", resp.Status)
+	}
+	var raw []struct {
+		ID        string    `json:"id"`
+		Gated     any       `json:"gated"` // false, "auto" or "manual"
+		Likes     int       `json:"likes"`
+		Downloads int       `json:"downloads"`
+		Created   time.Time `json:"createdAt"`
+		Task      string    `json:"pipeline_tag"`
+		Tags      []string  `json:"tags"`
+		GGUF      struct {
+			Total   int64  `json:"total"`
+			Arch    string `json:"architecture"`
+			Context int    `json:"context_length"`
+		} `json:"gguf"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<20)).Decode(&raw); err != nil {
+		return nil, "", err
+	}
+	var hits []Hit
+	for _, m := range raw {
+		gated := m.Gated != nil && m.Gated != false
+		hits = append(hits, Hit{ID: m.ID, Gated: gated, Likes: m.Likes, Downloads: m.Downloads, Created: m.Created, Task: m.Task,
+			Tags: m.Tags, Params: m.GGUF.Total, Arch: m.GGUF.Arch, Context: m.GGUF.Context})
+	}
+	cursor := ""
+	if u, err := url.Parse(nextLink(resp.Header.Get("Link"), c.Endpoint)); err == nil {
+		cursor = u.Query().Get("cursor")
+	}
+	return hits, cursor, nil
 }

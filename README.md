@@ -33,6 +33,10 @@ The first model download also fetches the llama.cpp engine: Vulkan on Windows an
 - Uses models you already have in Ollama, or any GGUF file, without copying them.
 - Lets you choose the disk models are saved to (C:, D:, an external drive) in Settings, and move the models you already have there with one click. FAT32 drives, which cannot hold files over 4 GB, are pointed out.
 - Spreads a model over the graphics card, RAM and SSD. For mixture-of-experts models the shared layers, the cache and as many experts as fit go to the graphics card; the other experts stay memory-mapped, so the system keeps the busy ones in RAM and reads the rest from the SSD. Models bigger than the memory can still run this way, and every model shows where it will live.
+- Discover searches every open GGUF chat model on Hugging Face live: sort by popularity, downloads, likes or date, filter by Turkish, coding, vision or "runs well here", and see an estimate for this computer next to each one.
+- Finds models that LM Studio, Hugging Face, llama.cpp, Jan and GPT4All already downloaded, and uses them without copying.
+- Connects coding agents: OpenCode and Pi with one click, Claude Code and Codex with a command to copy.
+- Usage page with tokens, writing speed and a one-year activity grid. Only numbers are kept, on this computer.
 - Starts the engine with settings that fit the machine and falls back to safer ones if loading fails.
 - Frees the graphics card when a model has been idle for a while.
 - Chat window with saved conversations, attachments (text and code files; images and PDFs for models that can read them), copy and regenerate, plus a speed test and per-model engine settings.
