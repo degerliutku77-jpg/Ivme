@@ -322,6 +322,7 @@ func (a *App) InstallEngine(ctx context.Context, backend string) (string, error)
 		}
 		// The new engine may see the graphics cards differently.
 		a.Eng.ResetDevices()
+		a.Run.ResetGPU()
 		a.forgetProfile()
 		return nil
 	}

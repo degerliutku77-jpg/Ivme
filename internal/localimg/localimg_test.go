@@ -192,3 +192,17 @@ func TestSizes(t *testing.T) {
 		}
 	}
 }
+
+// With a graphics driver that cannot run the engine, the picture is made
+// without the card.
+func TestMakeBrokenDriver(t *testing.T) {
+	m, _ := ByID("sd-turbo")
+	e := script(t, `if [ "$GGML_VK_VISIBLE_DEVICES" != , ]; then
+echo 'ggml_vulkan: shader module creation failed for mul_f32: vk::Device::createShaderModule: ErrorInitializationFailed'
+exit 9
+fi
+`+drawing)
+	if pic, err := e.Make(context.Background(), Request{Model: m}); err != nil || !wholePNG(pic) {
+		t.Fatalf("%d bytes, %v", len(pic), err)
+	}
+}

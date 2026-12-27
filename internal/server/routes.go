@@ -59,6 +59,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /ivme/engine/install", a.handleEngineInstall)
 	mux.HandleFunc("POST /ivme/profile/refresh", func(w http.ResponseWriter, r *http.Request) {
 		a.Eng.ResetDevices()
+		a.Run.ResetGPU()
 		writeJSON(w, 200, a.Profile(true))
 	})
 	mux.HandleFunc("POST /ivme/settings", a.handleSettings)

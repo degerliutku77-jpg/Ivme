@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -89,10 +90,25 @@ func (e *Engine) Make(ctx context.Context, r Request) ([]byte, error) {
 	defer os.RemoveAll(tmp)
 
 	exe := filepath.Join(e.dir, filepath.FromSlash(in.Program))
+	// A broken graphics driver ends the program: then use less of the card,
+	// and at last only the processor.
+	var pic []byte
+	for _, env := range [][]string{nil, engine.BasicGPU, engine.NoGPU} {
+		var driver bool
+		if pic, driver, err = e.draw(ctx, exe, env, tmp, r); !driver {
+			break
+		}
+	}
+	return pic, err
+}
+
+// draw runs the program once. driver reports that it failed because of the
+// graphics driver.
+func (e *Engine) draw(ctx context.Context, exe string, env []string, tmp string, r Request) (_ []byte, driver bool, _ error) {
 	out, preview := filepath.Join(tmp, "out.png"), filepath.Join(tmp, "preview.png")
 	cmd := exec.CommandContext(ctx, exe, args(r, out, preview)...)
 	cmd.Dir = filepath.Dir(exe)
-	cmd.Env = engine.LibraryEnv(cmd.Dir)
+	cmd.Env = append(engine.LibraryEnv(cmd.Dir), env...)
 	cmd.WaitDelay = waitDelay
 	platform.PrepareChild(cmd)
 	logw := &output{steps: r.Model.Steps, on: e.set}
@@ -111,7 +127,7 @@ func (e *Engine) Make(ctx context.Context, r Request) ([]byte, error) {
 	defer e.set(func(p *Progress) { *p = Progress{} })
 
 	if err := cmd.Start(); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	platform.TieToParent(cmd.Process)
 	stop, watched := make(chan struct{}), make(chan struct{})
@@ -119,17 +135,17 @@ func (e *Engine) Make(ctx context.Context, r Request) ([]byte, error) {
 		defer close(watched)
 		e.watch(preview, stop)
 	}()
-	err = cmd.Wait()
+	err := cmd.Wait()
 	close(stop)
 	<-watched
 	if ctx.Err() != nil {
-		return nil, ctx.Err()
+		return nil, false, ctx.Err()
 	}
 	pic, rerr := os.ReadFile(out)
 	if err != nil || rerr != nil || !wholePNG(pic) {
-		return nil, fmt.Errorf("the picture could not be made: %s", logw.reason(err))
+		return nil, slices.ContainsFunc(logw.lines, engine.DriverFailed), fmt.Errorf("the picture could not be made: %s", logw.reason(err))
 	}
-	return pic, nil
+	return pic, false, nil
 }
 
 func args(r Request, out, preview string) []string {
