@@ -38,7 +38,7 @@ func New() *Client {
 	return &Client{
 		DuckDuckGo: "https://html.duckduckgo.com/html/",
 		Wikipedia:  "https://%s.wikipedia.org/w/api.php",
-		HTTP:       &http.Client{Timeout: 12 * time.Second},
+		HTTP:       &http.Client{Timeout: 8 * time.Second},
 		pages:      pageClient(),
 	}
 }
@@ -78,13 +78,17 @@ func (c *Client) Search(ctx context.Context, query, lang string, budget int) ([]
 	return res, from, nil
 }
 
-func (c *Client) get(ctx context.Context, u string) (*http.Response, error) {
+func (c *Client) get(ctx context.Context, u, agent string) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, "GET", u, nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("User-Agent", agent)
-	return c.HTTP.Do(req)
+	resp, err := c.HTTP.Do(req)
+	if err != nil && ctx.Err() == nil {
+		resp, err = c.HTTP.Do(req) // a first connection sometimes hangs
+	}
+	return resp, err
 }
 
 func (c *Client) duckDuckGo(ctx context.Context, query, lang string) ([]Result, error) {
@@ -92,7 +96,7 @@ func (c *Client) duckDuckGo(ctx context.Context, query, lang string) ([]Result, 
 	if lang == "tr" {
 		region = "tr-tr"
 	}
-	resp, err := c.get(ctx, c.DuckDuckGo+"?"+url.Values{"q": {query}, "kl": {region}}.Encode())
+	resp, err := c.get(ctx, c.DuckDuckGo+"?"+url.Values{"q": {query}, "kl": {region}}.Encode(), agent)
 	if err != nil {
 		return nil, fmt.Errorf("could not reach the search engine: %w", err)
 	}
@@ -177,7 +181,7 @@ func (c *Client) wikipedia(ctx context.Context, query, lang string) ([]Result, e
 		"action": {"query"}, "format": {"json"}, "formatversion": {"2"},
 		"generator": {"search"}, "gsrsearch": {query}, "gsrlimit": {"4"},
 		"prop": {"extracts|info"}, "inprop": {"url"}, "exintro": {"1"}, "explaintext": {"1"}, "exlimit": {"4"},
-	}.Encode())
+	}.Encode(), "ivme") // Wikipedia refuses clients that look like browsers
 	if err != nil {
 		return nil, fmt.Errorf("could not reach the search engine: %w", err)
 	}

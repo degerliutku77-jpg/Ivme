@@ -163,8 +163,8 @@ func TestMake(t *testing.T) {
 
 func TestMakeFailsAndStops(t *testing.T) {
 	m, _ := ByID("sd-turbo")
-	e := script(t, "echo '[ERROR] model.cpp:12 - init model loader from file failed'; echo '[ERROR] later'; exit 1")
-	if _, err := e.Make(context.Background(), Request{Model: m}); err == nil || !strings.Contains(err.Error(), "init model loader") {
+	e := script(t, "echo '[I] fine'; echo '[E] cannot read model family --- main.cpp:841'; echo '[E] later'; exit 1")
+	if _, err := e.Make(context.Background(), Request{Model: m}); err == nil || !strings.HasSuffix(err.Error(), "cannot read model family") {
 		t.Errorf("reason: %v", err)
 	}
 	e = script(t, "exec sleep 30")

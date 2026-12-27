@@ -35,7 +35,7 @@ type Model struct {
 
 var (
 	qwen = File{"--llm", "qwen3-4b-q4.gguf", "unsloth/Qwen3-4B-Instruct-2507-GGUF", regexp.MustCompile(`(?i)Q4_K_M\.gguf$`)}
-	vae  = File{"--vae", "flux-ae.safetensors", "Comfy-Org/z_image_turbo", regexp.MustCompile(`(^|/)vae/ae\.safetensors$`)}
+	vae  = File{"--vae", "flux-ae.safetensors", "Comfy-Org/Z-Image-Turbo", regexp.MustCompile(`(^|/)vae/ae\.safetensors$`)}
 )
 
 const zImageRepo = "leejet/Z-Image-Turbo-GGUF"
@@ -43,7 +43,7 @@ const zImageRepo = "leejet/Z-Image-Turbo-GGUF"
 // Models are the choices, lightest first.
 var Models = []Model{
 	{ID: "sd-turbo", Name: "SD Turbo", Size: 2_000_000_000, Steps: 4, Base: 512, MinRAM: 4 * hw.GiB, GoodGPU: 3 * hw.GiB, Files: []File{
-		{"--model", "sd-turbo-q8.gguf", "Green-Sky/SD-Turbo-GGUF", regexp.MustCompile(`(?i)q8_0\.gguf$`)}}},
+		{"--model", "sd-turbo-q8.gguf", "Green-Sky/SD-Turbo-GGUF", regexp.MustCompile(`^sd_turbo-f16-q8_0\.gguf$`)}}},
 	{ID: "z-image-q4", Name: "Z-Image Turbo", Size: 6_700_000_000, Steps: 8, Base: 1024, MinRAM: 7 * hw.GiB, GoodGPU: 3584 * hw.MiB, Files: []File{
 		{"--diffusion-model", "z-image-turbo-q4.gguf", zImageRepo, regexp.MustCompile(`(?i)Q4_K\.gguf$`)}, qwen, vae}},
 	{ID: "z-image-q8", Name: "Z-Image Turbo HD", Size: 9_500_000_000, Steps: 9, Base: 1024, MinRAM: 14 * hw.GiB, GoodGPU: 9 * hw.GiB, Files: []File{

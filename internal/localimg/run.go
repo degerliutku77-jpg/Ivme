@@ -237,11 +237,14 @@ func (o *output) line(s string) {
 	}
 }
 
+// errRe matches an error line: "[E] what happened --- file.cpp:12".
+var errRe = regexp.MustCompile(`\[(?:E|ERROR)\s*\]\s*(.+?)(?:\s+---\s+\S+:\d+)?$`)
+
 // reason is the first error of the last lines: the ones after it follow from it.
 func (o *output) reason(err error) string {
 	for _, l := range o.lines {
-		if i := strings.Index(l, "[ERROR]"); i >= 0 {
-			return strings.TrimSpace(l[i+len("[ERROR]"):])
+		if m := errRe.FindStringSubmatch(l); m != nil {
+			return m[1]
 		}
 	}
 	if n := len(o.lines); n > 0 {

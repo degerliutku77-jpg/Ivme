@@ -43,7 +43,7 @@ func TestLocalImages(t *testing.T) {
 		case p == "/pkg.zip":
 			http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(pkg.Bytes()))
 		case strings.HasSuffix(p, "/tree/main"):
-			io.WriteString(w, `[{"type":"file","path":"README.md","size":1},{"type":"file","path":"sd_turbo-f16-q8_0.gguf","size":4}]`)
+			io.WriteString(w, `[{"type":"file","path":"old/sd_turbo-q8_0.gguf","size":9},{"type":"file","path":"sd_turbo-f16-q8_0.gguf","size":4}]`)
 		case strings.HasSuffix(p, "/sd_turbo-f16-q8_0.gguf"):
 			io.WriteString(w, "GGUF")
 		default:
