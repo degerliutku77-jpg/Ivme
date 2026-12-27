@@ -36,6 +36,7 @@ The first model download also fetches the llama.cpp engine: Vulkan on Windows an
 - Discover searches every open GGUF chat model on Hugging Face live: sort by popularity, downloads, likes or date, filter by Turkish, coding, vision or "runs well here", and see an estimate for this computer next to each one.
 - Finds models that LM Studio, Hugging Face, llama.cpp, Jan and GPT4All already downloaded, and uses them without copying.
 - Connects coding agents: OpenCode and Pi with one click, Claude Code and Codex with a command to copy.
+- Speaks English, Turkish, German, Spanish and French; pick one at the bottom of the sidebar.
 - Usage page with tokens, writing speed and a one-year activity grid. Only numbers are kept, on this computer.
 - Starts the engine with settings that fit the machine and falls back to safer ones if loading fails.
 - Frees the graphics card when a model has been idle for a while.

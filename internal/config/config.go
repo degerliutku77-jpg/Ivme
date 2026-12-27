@@ -12,7 +12,7 @@ import (
 
 // Settings are persisted as config.json inside the data directory.
 type Settings struct {
-	Language       string   `json:"language"`       // "tr", "en" or "" (follow the browser)
+	Language       string   `json:"language"`       // "tr", "en", "de", "es", "fr" or "" (follow the browser)
 	Theme          string   `json:"theme"`          // "system", "light", "dark"
 	Port           int      `json:"port"`           // UI and API port
 	AllowNetwork   bool     `json:"allowNetwork"`   // listen on all interfaces
@@ -28,7 +28,7 @@ type Settings struct {
 	ExtraModelDirs []string `json:"extraModelDirs"` // Ollama folders found or added by the user
 	ModelsDir      string   `json:"modelsDir"`      // where new models are downloaded, "" = <data>/models
 	PastModelsDirs []string `json:"pastModelsDirs"` // earlier choices, still listed in the library
-	TranslateTo    string   `json:"translateTo"`    // default target language of the translator, "" = the other of tr/en
+	TranslateTo    string   `json:"translateTo"`    // default target language of the translator, "" = English, or Spanish when Ivme is in English
 	TranslateModel string   `json:"translateModel"` // model key the translator uses, "" = the chat's model
 
 	// Cloud providers the user connected, by provider id. The keys stay

@@ -20,7 +20,8 @@ type WorldModel struct {
 	Repo      string    `json:"repo"`
 	Name      string    `json:"name"`
 	Owner     string    `json:"owner"`
-	Params    float64   `json:"params"` // billions, 0 when unknown
+	Base      string    `json:"base,omitempty"` // the original this one was made from
+	Params    float64   `json:"params"`         // billions, 0 when unknown
 	Active    float64   `json:"active,omitempty"`
 	Arch      string    `json:"arch"`
 	Context   int       `json:"context"`
@@ -56,6 +57,9 @@ var (
 		"vision": {Task: "image-text-to-text"},
 		"coding": {Tags: []string{"code"}},
 		"tr":     {Tags: []string{"tr"}},
+		"de":     {Tags: []string{"de"}},
+		"es":     {Tags: []string{"es"}},
+		"fr":     {Tags: []string{"fr"}},
 	}
 	sorts = map[string]string{"": "trendingScore", "trend": "trendingScore", "downloads": "downloads", "likes": "likes", "new": "createdAt"}
 )
@@ -69,6 +73,9 @@ func (a *App) worldModel(m hf.Hit, p hw.Profile, installed map[string]string) (W
 	for _, t := range m.Tags {
 		if l, ok := strings.CutPrefix(t, "license:"); ok {
 			w.License = l
+		}
+		if b, ok := strings.CutPrefix(t, "base_model:"); ok && w.Base == "" && !strings.Contains(b, ":") {
+			w.Base = b
 		}
 	}
 	w.Params = float64(m.Params) / 1e9

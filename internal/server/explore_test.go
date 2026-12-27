@@ -42,7 +42,7 @@ func TestExplorePagesAndFilters(t *testing.T) {
 		asked = append(asked, r.URL.RawQuery)
 		if q.Get("cursor") == "" {
 			w.Header().Set("Link", `<https://evil.example/api/models?cursor=TWO>; rel="next"`)
-			fmt.Fprint(w, `[{"id":"a/Small-1B-GGUF","gated":false,"downloads":5,"pipeline_tag":"text-generation","tags":["license:mit"],"gguf":{"total":1000000000,"architecture":"llama","context_length":4096}},
+			fmt.Fprint(w, `[{"id":"a/Small-1B-GGUF","gated":false,"downloads":5,"pipeline_tag":"text-generation","tags":["license:mit","base_model:quantized:lab/Small-1B","base_model:lab/Small-1B"],"gguf":{"total":1000000000,"architecture":"llama","context_length":4096}},
 				{"id":"a/Painter-GGUF","gated":false,"pipeline_tag":"text-to-image","gguf":{"total":9,"architecture":"flux"}},
 				{"id":"a/Vectors-GGUF","gguf":{"total":9,"architecture":"nomic-bert"}},
 				{"id":"a/Giant-900B-A30B-GGUF","gated":"manual","gguf":{"total":900000000000,"architecture":"llama"}}]`)
@@ -68,7 +68,7 @@ func TestExplorePagesAndFilters(t *testing.T) {
 	if strings.Join(names, " ") != "Small-1B Giant-900B-A30B Unknown Helper-35B-A3B" {
 		t.Fatalf("models %v", names)
 	}
-	if !strings.Contains(body, `"license":"mit"`) || !strings.Contains(body, `"active":30`) || !strings.Contains(body, `"gated":true`) || !strings.Contains(body, `"params":35,`) {
+	if !strings.Contains(body, `"license":"mit"`) || !strings.Contains(body, `"base":"lab/Small-1B"`) || !strings.Contains(body, `"active":30`) || !strings.Contains(body, `"gated":true`) || !strings.Contains(body, `"params":35,`) {
 		t.Fatalf("details missing: %s", body)
 	}
 	if len(asked) != 2 || !strings.Contains(asked[0], "search=a%2FSmall-1B-GGUF") || !strings.Contains(asked[0], "filter=gguf&filter=tr") || !strings.Contains(asked[1], "cursor=TWO") {

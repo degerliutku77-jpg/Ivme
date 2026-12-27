@@ -41,6 +41,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /ivme/catalog", a.handleCatalog)
 	mux.HandleFunc("GET /ivme/hf", a.handleHF)
 	mux.HandleFunc("GET /ivme/explore", a.handleExplore)
+	mux.HandleFunc("GET /ivme/avatar/{owner}", a.handleAvatar)
 	mux.HandleFunc("GET /ivme/usage", a.handleUsage)
 	mux.HandleFunc("DELETE /ivme/usage", a.handleUsage)
 	mux.HandleFunc("GET /ivme/found", a.handleFound)

@@ -5,11 +5,11 @@
 
 const I18N = {
   en: {
-    'nav.models': 'Models', 'side.toggle': 'Show or hide the sidebar', 'side.stop': 'Unload the model',
-    'mod.sub': 'Everything here runs on this computer.', 'mod.mine': 'My models', 'mod.explore': 'Discover',
-    'mc.title': 'This computer', 'mc.gpu': 'Graphics card', 'mc.ram': 'RAM', 'mc.disk': 'Disk', 'mc.model': 'Model', 'mc.other': 'Other programs', 'mc.models': 'Your models', 'mc.free': 'Free', 'mc.of': '{v} free of {t}', 'mc.idle': 'No model in memory', 'mc.shared': 'shares the RAM', 'mc.none': 'No graphics card found, models run on the processor', 'mc.est': 'Model sizes in memory are estimates.',
+    'side.toggle': 'Show or hide the sidebar', 'side.stop': 'Unload the model',
+    'mod.sub': 'Everything here runs on this computer.', 'mod.mine': 'My models', 
+    'mc.gpu': 'Graphics card', 'mc.ram': 'RAM', 'mc.disk': 'Disk', 'mc.model': 'Model', 'mc.other': 'Other programs', 'mc.of': '{v} free of {t}', 'mc.idle': 'No model in memory', 'mc.shared': 'shares the RAM', 'mc.none': 'No graphics card found, models run on the processor', 'mc.est': 'Model sizes in memory are estimates.',
     'ex.title': 'Every open model', 'ex.sub': 'Live from Hugging Face, where the world shares open models.', 'ex.search': 'Search all open models or paste a link', 'ex.fits': 'Runs well here',
-    'ex.k.all': 'All', 'ex.k.picks': "Ivme's picks", 'ex.k.tr': 'Turkish', 'ex.k.coding': 'Coding', 'ex.k.vision': 'Sees pictures',
+    'ex.k.all': 'All', 'ex.k.picks': "Ivme's picks", 'ex.k.coding': 'Coding', 'ex.k.vision': 'Sees pictures',
     'ex.s.trend': 'Popular now', 'ex.s.downloads': 'Most downloaded', 'ex.s.likes': 'Most liked', 'ex.s.new': 'Newest',
     'ex.more': 'Show more', 'ex.none': 'No model found. Try a shorter name.', 'ex.fail': 'Hugging Face cannot be reached', 'ex.fail.sub': "Until you are online, you can look at Ivme's picks.",
     'ex.dl': '{n} downloads', 'ex.gated': 'Needs permission', 'ex.est': 'Estimated for the usual 4-bit file. You see the exact sizes before downloading.', 'ex.unknown': 'Size unknown', 'ex.note': 'Files other than chat models (pictures, speech, embeddings) are left out. Very new model families may need a newer engine.',
@@ -34,7 +34,7 @@ const I18N = {
     'fast.on': 'Fast answers are on: the model does not think first', 'fast.off': 'Fast answers: skip the thinking', 'fast.note': 'fast answers, no thinking first',
     'think.s1': 'Thinking', 'think.s2': 'Going over the details', 'think.s3': 'Putting it together', 'think.s4': 'Still thinking', 'think.load': 'Getting {name} ready',
     'web.on': 'Web search is on', 'web.off': 'Search the web', 'web.note': 'searches go to DuckDuckGo',
-    'web.searching': 'Searching the web…', 'web.query': 'Searching the web: “{q}”', 'web.done': 'Searched the web · {n} sources', 'web.none': 'Searched the web, found nothing', 'web.fail': 'Web search did not work', 'web.show': 'Show the sources', 'web.sources': 'Sources',
+    'web.searching': 'Searching the web…', 'web.query': 'Searching the web: “{q}”', 'web.done': 'Searched the web · {n} sources', 'web.none': 'Searched the web, found nothing', 'web.fail': 'Web search did not work', 'web.sources': 'Sources',
     'web.why.limit': 'The search engine is limiting searches right now. Try again in a few minutes.', 'web.why.net': 'The search engine could not be reached. Is this computer online?',
     'cloud.name.local': 'This computer',
     'img.local': 'On this computer, no internet needed', 'img.local.sub': 'Download a model once, then make as many pictures as you like: free, private and offline.', 'img.local.manage': 'Picture models on this computer',
@@ -51,10 +51,10 @@ const I18N = {
     'tr.chars': '{n} characters', 'tr.clear': 'Clear', 'tr.file': 'Open file', 'tr.file.big': 'That file is too big. Pick one under 2 MB.',
     'tr.toChat': 'Ask in chat', 'tr.this': 'Translate',
     'tr.private': 'The text stays on this computer: a model on it does the translating.', 'tr.cloud': 'The text is sent to {p} for the translation.',
-    'st.tr': 'Translate', 'st.tr.to': 'Translate into', 'st.tr.to.help': 'The language the translator starts with. You can still change it on its page.',
+    'st.tr.to': 'Translate into', 'st.tr.to.help': 'The language the translator starts with. You can still change it on its page.',
     'st.tr.model': 'Translation model', 'st.tr.model.help': 'Bigger models translate better; the smallest ones can make mistakes.', 'st.tr.model.chat': 'Same as the chat',
     'st.tr.open': 'Translator', 'st.tr.open.btn': 'Open Translate',
-    'nav.discover': 'Discover', 'nav.library': 'Library', 'nav.chat': 'Chat', 'nav.connect': 'Connections', 'nav.settings': 'Settings',
+    'nav.discover': 'Discover', 'nav.chat': 'Chat', 'nav.connect': 'Connections', 'nav.settings': 'Settings',
     'app.offline': 'Ivme is not running. Start it again to continue.',
     'common.cancel': 'Cancel', 'common.close': 'Close', 'common.save': 'Save', 'common.saved': 'Saved', 'common.copy': 'Copy', 'common.copied': 'Copied',
     'common.download': 'Download', 'common.retry': 'Try again', 'common.remove': 'Remove', 'common.loading': 'Loading…', 'common.default': 'Default',
@@ -80,23 +80,19 @@ const I18N = {
     'tier.help': 'Where the model lives: the graphics card is fastest, then RAM, then the SSD. Experts are moved between them as they are needed.',
     'fitwhy.nospace': 'Not enough free disk space.',
     'tag.new': 'New', 'tag.vision': 'Vision', 'tag.reasoning': 'Reasoning', 'tag.coding': 'Coding', 'tag.agents': 'Agents', 'tag.small': 'Small', 'tag.large': 'Large', 'tag.multilingual': 'Multilingual',
-    'disc.title': 'Discover', 'disc.sub': 'Models picked for this computer. Everything runs locally.',
-    'disc.gpu': 'Graphics', 'disc.ram': 'Memory', 'disc.cpu': 'Processor', 'disc.disk': 'Free space',
-    'disc.nogpu': 'No graphics card', 'disc.nogpu.detail': 'Models will run on the processor',
-    'disc.shared': 'shared with system memory', 'disc.vram': '{v} video memory', 'disc.available': '{v} available', 'disc.cores': '{n} threads',
-    'disc.rescan': 'Rescan', 'disc.portable': 'Portable', 'disc.at': 'at {p}',
-    'disc.rec': 'Recommended for this computer', 'disc.all': 'All models', 'disc.hf': 'Add from Hugging Face',
-    'disc.search': 'Search models', 'disc.f.all': 'All', 'disc.f.fits': 'Runs well here', 'disc.f.coding': 'Coding', 'disc.f.vision': 'Vision', 'disc.f.small': 'Small',
+    'disc.shared': 'shared with system memory', 'disc.available': '{v} available',
+    'disc.rescan': 'Rescan',
+    'disc.rec': 'Recommended for this computer',
     'disc.norec': 'Nothing in the catalog runs well on this computer. Small models below still work, just slowly.',
-    'disc.nomatch': 'No models match.', 'disc.installed': 'Installed', 'disc.open': 'Open', 'disc.queued': 'Queued', 'disc.paused': 'Paused',
+    'disc.nomatch': 'No models match.', 'disc.installed': 'Installed', 'disc.queued': 'Queued', 'disc.paused': 'Paused',
     'disc.params': '{p}B parameters', 'disc.paramsMoe': '{p}B · {a}B active',
     'dl.title': 'Download {name}', 'dl.pick': 'Choose a variant. Smaller ones run faster and use less memory; larger ones answer better.',
     'dl.parts': '{n} files', 'dl.vision': 'Also download image support ({s})', 'dl.free': '{s} free on this drive',
     'dl.start': 'Download', 'dl.started': 'Download started', 'dl.gated': 'This model needs a Hugging Face token. Add one in Settings.',
     'dl.notfound': 'Repository not found on Hugging Face.', 'dl.toobig.confirm': 'This variant is too large for this computer and probably will not start. Download anyway?',
     'dl.suggested': 'Suggested', 'dl.nogguf': 'This repository has no GGUF files. Look for a repository whose name ends in -GGUF.',
-    'lib.title': 'Library', 'lib.sub': '{n} models · {s} in total', 'lib.sub0': 'Models you download or add appear here.',
-    'lib.ollama': 'Find Ollama models', 'lib.addfile': 'Add file', 'lib.downloads': 'Downloads', 'lib.installed': 'Installed models',
+    'lib.sub': '{n} models · {s} in total',
+    'lib.addfile': 'Add file', 'lib.downloads': 'Downloads', 'lib.installed': 'Installed models',
     'lib.empty': 'No models yet', 'lib.empty.sub': 'Pick one in Discover, add a GGUF file, or import from Ollama.',
     'lib.engine.missing': 'The engine is not installed', 'lib.engine.missing.sub': 'Ivme uses llama.cpp to run models. It is downloaded once (about 30–200 MB).',
     'lib.engine.install': 'Install engine', 'lib.engine.dl': 'Installing the engine', 'lib.engine.dl.sub': 'llama.cpp is being downloaded. Models can start as soon as it is done.',
@@ -113,29 +109,28 @@ const I18N = {
     'lib.ollama.import': 'Import all', 'lib.ollama.done': '{n} models imported', 'lib.ollama.none': 'No new Ollama models found.',
     'lib.file.title': 'Add a GGUF file', 'lib.file.sub': 'Enter the full path of a .gguf file or a folder. The file stays where it is.', 'lib.file.placeholder': 'D:\\models\\model.gguf', 'lib.file.add': 'Add',
     'lib.file.done': '{n} models added',
-    'set.title': 'Model settings', 'set.path': 'File', 'set.arch': 'Architecture', 'set.layers': 'Layers', 'set.experts': 'Experts',
+    'set.path': 'File', 'set.arch': 'Architecture', 'set.layers': 'Layers', 'set.experts': 'Experts',
     'set.ctx': 'Context length', 'set.ctx.help': 'How much text the model keeps in mind. Leave empty to use the global setting.',
     'set.ngl': 'Layers on the graphics card', 'set.ngl.help': '"auto" lets the engine decide. A number keeps that many layers on the GPU.',
     'set.moe': 'MoE layers in system memory', 'set.moe.help': 'For mixture-of-experts models: keep the experts of this many layers in RAM.',
     'set.threads': 'Processor threads', 'set.extra': 'Extra engine flags', 'set.extra.help': 'Passed to llama-server as is. For experienced users.',
     'set.restart': 'Saved. Restart the model to apply.', 'set.folder': 'Show folder',
-    'chat.model': 'Model', 'chat.new': 'New chat', 'chat.empty': 'Ask anything', 'chat.empty.sub': 'Answers are generated on this computer.',
-    'chat.nomodels': 'Download a model first', 'chat.nomodels.sub': 'Open Discover to pick one that runs well here.', 'chat.goDiscover': 'Go to Discover',
+    'chat.new': 'New chat', 'chat.empty': 'Ask anything', 'chat.empty.sub': 'Answers are generated on this computer.',
+    'chat.nomodels': 'Download a model first', 'chat.goDiscover': 'Go to Discover',
     'chat.placeholder': 'Message {name}', 'chat.send': 'Send', 'chat.stop': 'Stop', 'chat.hint': 'Enter to send, Shift+Enter for a new line',
-    'chat.thinking': 'Thinking', 'chat.thought': 'Reasoning', 'chat.loadingModel': 'Loading the model, this can take a while the first time…',
+    'chat.thought': 'Reasoning', 'chat.loadingModel': 'Loading the model, this can take a while the first time…',
     'chat.stats': '{tps} tokens/s · {n} tokens', 'chat.system': 'System prompt', 'chat.system.placeholder': 'Optional instructions for every answer',
     'chat.st.ready': 'Ready', 'chat.st.nogpu': 'Ready, on the processor', 'chat.nogpu.why': 'The graphics driver could not run the model, so it runs on the processor and is slower. Updating the driver may fix this.', 'chat.st.loading': 'Loading', 'chat.st.stopped': 'Not loaded', 'chat.st.failed': 'Failed',
     'conn.title': 'Connections', 'conn.sub': 'Use your local models from other apps and coding agents.',
-    'conn.api': 'API', 'conn.base': 'OpenAI compatible base URL', 'conn.anthropic': 'Anthropic compatible base URL', 'conn.key': 'API key',
+    'conn.base': 'OpenAI compatible base URL', 'conn.anthropic': 'Anthropic compatible base URL', 'conn.key': 'API key',
     'conn.key.local': 'Not needed on this computer. Any value works.', 'conn.models': 'Model names', 'conn.test': 'Test', 'conn.test.ok': 'Connected. {n} models available.',
     'conn.bg': 'Keep running in the background', 'conn.bg.help': 'Leave Ivme running after the window is closed so other apps can use it. Models still unload when idle.',
-    'conn.howto': 'Setup', 'conn.openai.t': 'Apps with an "OpenAI compatible" option', 'conn.openai.p': 'Continue, Cline, Open WebUI, Jan and most chat apps: choose OpenAI compatible, paste the base URL, enter any API key and pick a model name.',
-    'conn.claude.t': 'Claude Code and other Anthropic clients', 'conn.claude.p': 'Point the client at Ivme with these environment variables.',
+    'conn.howto': 'Setup', 'conn.openai.p': 'Continue, Cline, Open WebUI, Jan and most chat apps: choose OpenAI compatible, paste the base URL, enter any API key and pick a model name.',
     'conn.curl.t': 'Try it from a terminal', 'conn.python.t': 'Python (openai package)',
     'conn.net': 'Network access', 'conn.net.help': 'Let other devices on your network use this computer\'s models. They will need the API key.',
     'conn.net.restart': 'Restart Ivme to apply.', 'conn.net.key': 'API key for other devices', 'conn.net.gen': 'Generate', 'conn.net.urls': 'Addresses on your network',
-    'st.title': 'Settings', 'st.general': 'General', 'st.lang': 'Language', 'st.theme': 'Theme', 'st.theme.system': 'System', 'st.theme.light': 'Light', 'st.theme.dark': 'Dark',
-    'st.models': 'Running models', 'st.ctx': 'Context length', 'st.ctx.help': 'Longer context uses more memory. The engine lowers it automatically when memory is short.',
+    'st.title': 'Settings', 'st.lang': 'Language', 'st.theme': 'Theme', 'st.theme.system': 'System', 'st.theme.light': 'Light', 'st.theme.dark': 'Dark',
+    'st.ctx': 'Context length', 'st.ctx.help': 'Longer context uses more memory. The engine lowers it automatically when memory is short.',
     'st.mem': 'Save memory', 'st.mem.help': 'Stores the context cache at 8-bit. Roughly halves its size with almost no quality loss.',
     'st.idle': 'Unload when idle', 'st.idle.help': 'Free the graphics card after this long without requests.',
     'st.engine': 'Engine', 'st.engine.ver': 'Installed version', 'st.engine.none': 'Not installed', 'st.engine.backend': 'Backend',
@@ -151,7 +146,7 @@ const I18N = {
     'st.loc.done': 'New models will be saved to {p}', 'st.loc.none': 'No disks found.',
     'st.loc.elsewhere': '{n} models ({s}) are still in another folder.', 'st.loc.move': 'Move them here',
     'st.loc.move.sub': 'They are copied here, then deleted from the old place. Downloads wait until it is done.', 'st.loc.moving': 'Moving models…',
-    'st.loc.fat': 'FAT32 · max 4 GB per file', 'st.loc.move.started': 'Moving models. You can follow it in the Library.', 'job.move': 'Moving {n} models to {to}', 'job.moved': '{n} models moved to {to}',
+    'st.loc.fat': 'FAT32 · max 4 GB per file', 'st.loc.move.started': 'Moving models. You can follow it in My models.', 'job.move': 'Moving {n} models to {to}', 'job.moved': '{n} models moved to {to}',
     'lib.engine.failed': 'The engine could not be installed', 'chat.st.noengine': 'Engine not installed', 'chat.st.engine': 'Installing engine {p}%',
     'chat.nomodels.sub2': 'Download a model to this computer, or connect a cloud model for the big ones.', 'chat.addCloud': 'Add a cloud model',
     'chat.group.local': 'On this computer', 'chat.group.cloud': 'Cloud · {p}', 'chat.history': 'Chats', 'chat.history.empty': 'No saved chats yet.',
@@ -167,10 +162,10 @@ const I18N = {
     'chat.sug.explain': 'Explain something', 'chat.sug.explain.t': 'Explain this simply: ',
     'chat.sug.sum': 'Summarize', 'chat.sug.sum.t': 'Summarize this text in a few sentences:\n',
     'chat.sug.code': 'Write code', 'chat.sug.code.t': 'Write code that ',
-    'chat.sug.tr': 'Translate', 'chat.sug.tr.t': 'Translate into Turkish: ',
+    'chat.sug.tr': 'Translate', 'chat.sug.tr.t': 'Translate into Spanish: ',
     'chat.sug.mail': 'Write an email', 'chat.sug.mail.t': 'Write a polite email about ',
     'chat.sug.idea': 'Ideas', 'chat.sug.idea.t': 'Give me 5 ideas for ',
-    'cloud.title': 'Cloud models', 'cloud.intro': 'Too big for this computer? Run it in the cloud.',
+    'cloud.intro': 'Too big for this computer? Run it in the cloud.',
     'cloud.intro.sub': 'Cloud models run on the provider\'s servers, so they need internet and your messages go to that company. You use your own API key: some have a free tier, the others charge for what you use.',
     'cloud.desc.anthropic': 'Claude models. Strong at writing, code and reading PDFs and images. Paid by use.',
     'cloud.desc.gemini': 'Google\'s Gemini models. Generous free tier with a Google account.',
@@ -179,19 +174,19 @@ const I18N = {
     'cloud.desc.groq': 'Open models (Llama, Qwen, gpt-oss) answered very fast. Free tier.',
     'cloud.desc.huggingface': 'Open models on Hugging Face servers. Uses your Hugging Face token; small free monthly credit.',
     'cloud.desc.custom': 'Any OpenAI-compatible server, for example Ivme or LM Studio on another computer in your home.',
-    'cloud.connected': 'Connected', 'cloud.free': 'Free tier', 'cloud.usesHf': 'Uses the Hugging Face token below', 'cloud.models.n': '{n} models in the chat',
+    'cloud.connected': 'Connected', 'cloud.free': 'Free tier', 'cloud.usesHf': 'Uses the Hugging Face token in Settings → Storage', 'cloud.models.n': '{n} models in the chat',
     'cloud.models.none': 'No models picked yet', 'cloud.models.choose': 'Choose models', 'cloud.forget': 'Disconnect', 'cloud.key': 'API key', 'cloud.key.optional': 'API key (if needed)',
     'cloud.connect': 'Connect', 'cloud.checking': 'Checking', 'cloud.ok': 'Connected to {p}', 'cloud.getkey': 'Get a key',
     'cloud.pick.title': '{p} models', 'cloud.pick.sub': 'The ticked models appear in the chat.', 'cloud.pick.search': 'Search models',
     'cloud.pick.count': '{n} selected', 'cloud.cap.vision': 'Images', 'cloud.pick.none': 'No matching models.', 'cloud.pick.done': '{n} models added to the chat',
     'chat.engine.missing': 'The engine (llama.cpp) is needed to run models.', 'chat.failed': 'The model could not start.',
     'lib.loc.missing': 'The disk for new models is not connected', 'lib.loc.missing.sub': 'Connect it, or choose another place in Settings.',
-    'st.storage': 'Storage', 'st.data': 'Data folder', 'st.data.portable': 'Portable mode: everything is stored next to the program, so you can carry it on a drive.',
+    'st.data': 'Data folder', 'st.data.portable': 'Portable mode: everything is stored next to the program, so you can carry it on a drive.',
     'st.data.user': 'Stored in your user folder.', 'st.open': 'Open folder', 'st.used': 'Downloaded models use {s}',
-    'st.app': 'Application', 'st.version': 'Version', 'st.logs': 'Show logs', 'st.quit': 'Quit Ivme', 'st.quit.done': 'Ivme has been closed. You can close this window.',
+    'st.version': 'Version', 'st.logs': 'Show logs', 'st.quit': 'Quit Ivme', 'st.quit.done': 'Ivme has been closed. You can close this window.',
     'logs.title': 'Logs', 'logs.engine': 'Engine', 'logs.app': 'Ivme',
     'side.engine': 'Engine {v}', 'side.engine.none': 'Engine not installed', 'side.engine.dl': 'Installing engine {p}%',
-    'side.model': '{name}', 'side.model.none': 'No model loaded', 'side.model.loading': 'Loading {name}',
+    'side.model.none': 'No model loaded', 'side.model.loading': 'Loading {name}',
     'err.engine': 'The engine is still being installed.',
     'why.oom': 'Not enough memory. Try a smaller variant, a shorter context in Settings, or close other programs.',
     'why.arch': 'This engine version does not know this model yet. Update the engine in Settings.',
@@ -199,11 +194,11 @@ const I18N = {
     'why.file': 'A model file is missing or was moved.',
   },
   tr: {
-    'nav.models': 'Modeller', 'side.toggle': 'Kenar çubuğunu göster ya da gizle', 'side.stop': 'Modeli bellekten çıkar',
-    'mod.sub': 'Buradaki her şey bu bilgisayarda çalışır.', 'mod.mine': 'Modellerim', 'mod.explore': 'Keşfet',
-    'mc.title': 'Bu bilgisayar', 'mc.gpu': 'Ekran kartı', 'mc.ram': 'RAM', 'mc.disk': 'Disk', 'mc.model': 'Model', 'mc.other': 'Diğer programlar', 'mc.models': 'Modellerin', 'mc.free': 'Boş', 'mc.of': '{t} içinde {v} boş', 'mc.idle': 'Bellekte model yok', 'mc.shared': 'RAM\'i paylaşır', 'mc.none': 'Ekran kartı bulunamadı, modeller işlemcide çalışır', 'mc.est': 'Modellerin bellekteki boyutu tahmindir.',
+    'side.toggle': 'Kenar çubuğunu göster ya da gizle', 'side.stop': 'Modeli bellekten çıkar',
+    'mod.sub': 'Buradaki her şey bu bilgisayarda çalışır.', 'mod.mine': 'Modellerim', 
+    'mc.gpu': 'Ekran kartı', 'mc.ram': 'RAM', 'mc.disk': 'Disk', 'mc.model': 'Model', 'mc.other': 'Diğer programlar', 'mc.of': '{t} içinde {v} boş', 'mc.idle': 'Bellekte model yok', 'mc.shared': 'RAM\'i paylaşır', 'mc.none': 'Ekran kartı bulunamadı, modeller işlemcide çalışır', 'mc.est': 'Modellerin bellekteki boyutu tahmindir.',
     'ex.title': 'Bütün açık modeller', 'ex.sub': 'Dünyanın açık modelleri paylaştığı Hugging Face\'ten canlı gelir.', 'ex.search': 'Bütün açık modellerde ara ya da bağlantı yapıştır', 'ex.fits': 'Burada iyi çalışanlar',
-    'ex.k.all': 'Hepsi', 'ex.k.picks': 'Ivme\'nin seçtikleri', 'ex.k.tr': 'Türkçe', 'ex.k.coding': 'Kodlama', 'ex.k.vision': 'Resim gören',
+    'ex.k.all': 'Hepsi', 'ex.k.picks': 'Ivme\'nin seçtikleri', 'ex.k.coding': 'Kodlama', 'ex.k.vision': 'Resim gören',
     'ex.s.trend': 'Şu an popüler', 'ex.s.downloads': 'En çok indirilen', 'ex.s.likes': 'En beğenilen', 'ex.s.new': 'En yeni',
     'ex.more': 'Daha fazla göster', 'ex.none': 'Model bulunamadı. Daha kısa bir ad dene.', 'ex.fail': 'Hugging Face\'e ulaşılamadı', 'ex.fail.sub': 'İnternet gelene kadar Ivme\'nin seçtiklerine bakabilirsin.',
     'ex.dl': '{n} indirme', 'ex.gated': 'İzin ister', 'ex.est': 'Yaygın 4 bitlik dosya için tahmindir. İndirmeden önce gerçek boyutları görürsün.', 'ex.unknown': 'Boyutu bilinmiyor', 'ex.note': 'Sohbet modeli olmayan dosyalar (resim, ses, arama modelleri) gösterilmez. Çok yeni model aileleri daha yeni bir motor isteyebilir.',
@@ -228,7 +223,7 @@ const I18N = {
     'fast.on': 'Hızlı cevap açık: model önce düşünmez', 'fast.off': 'Hızlı cevap: düşünmeyi atla', 'fast.note': 'hızlı cevap, önce düşünmez',
     'think.s1': 'Düşünüyor', 'think.s2': 'Ayrıntılara bakıyor', 'think.s3': 'Toparlıyor', 'think.s4': 'Hâlâ düşünüyor', 'think.load': '{name} hazırlanıyor',
     'web.on': 'İnternette arama açık', 'web.off': 'İnternette ara', 'web.note': 'aramalar DuckDuckGo\'ya gider',
-    'web.searching': 'İnternette aranıyor…', 'web.query': 'İnternette aranıyor: “{q}”', 'web.done': 'İnternette arandı · {n} kaynak', 'web.none': 'İnternette arandı, bir şey bulunamadı', 'web.fail': 'İnternette arama olmadı', 'web.show': 'Kaynakları göster', 'web.sources': 'Kaynaklar',
+    'web.searching': 'İnternette aranıyor…', 'web.query': 'İnternette aranıyor: “{q}”', 'web.done': 'İnternette arandı · {n} kaynak', 'web.none': 'İnternette arandı, bir şey bulunamadı', 'web.fail': 'İnternette arama olmadı', 'web.sources': 'Kaynaklar',
     'web.why.limit': 'Arama motoru şu an aramaları sınırlıyor. Birkaç dakika sonra tekrar dene.', 'web.why.net': 'Arama motoruna ulaşılamadı. Bilgisayar internete bağlı mı?',
     'cloud.name.local': 'Bu bilgisayar',
     'img.local': 'Bu bilgisayarda, internetsiz', 'img.local.sub': 'Modeli bir kere indir, sonra istediğin kadar görsel oluştur: ücretsiz, özel ve internetsiz.', 'img.local.manage': 'Bu bilgisayardaki görsel modelleri',
@@ -245,10 +240,10 @@ const I18N = {
     'tr.chars': '{n} karakter', 'tr.clear': 'Temizle', 'tr.file': 'Dosya aç', 'tr.file.big': 'Bu dosya çok büyük. 2 MB\'tan küçük bir dosya seç.',
     'tr.toChat': 'Sohbette sor', 'tr.this': 'Çevir',
     'tr.private': 'Metin bu bilgisayardan çıkmaz: çeviriyi buradaki model yapıyor.', 'tr.cloud': 'Çeviri için metin {p} sağlayıcısına gönderilir.',
-    'st.tr': 'Çeviri (Translate)', 'st.tr.to': 'Çevrilecek dil', 'st.tr.to.help': 'Çeviri sayfası bu dille açılır. Sayfada istediğin zaman değiştirebilirsin.',
+    'st.tr.to': 'Çevrilecek dil', 'st.tr.to.help': 'Çeviri sayfası bu dille açılır. Sayfada istediğin zaman değiştirebilirsin.',
     'st.tr.model': 'Çeviri modeli', 'st.tr.model.help': 'Büyük modeller daha iyi çevirir; en küçükler hata yapabilir.', 'st.tr.model.chat': 'Sohbettekiyle aynı',
     'st.tr.open': 'Çevirmen', 'st.tr.open.btn': 'Çeviri\'yi aç',
-    'nav.discover': 'Keşfet', 'nav.library': 'Modellerim', 'nav.chat': 'Sohbet', 'nav.connect': 'Bağlantılar', 'nav.settings': 'Ayarlar',
+    'nav.discover': 'Keşfet', 'nav.chat': 'Sohbet', 'nav.connect': 'Bağlantılar', 'nav.settings': 'Ayarlar',
     'app.offline': 'Ivme çalışmıyor. Devam etmek için tekrar başlat.',
     'common.cancel': 'Vazgeç', 'common.close': 'Kapat', 'common.save': 'Kaydet', 'common.saved': 'Kaydedildi', 'common.copy': 'Kopyala', 'common.copied': 'Kopyalandı',
     'common.download': 'İndir', 'common.retry': 'Tekrar dene', 'common.remove': 'Kaldır', 'common.loading': 'Yükleniyor…', 'common.default': 'Varsayılan',
@@ -274,23 +269,19 @@ const I18N = {
     'tier.help': "Modelin nerede durduğu: en hızlısı ekran kartı, sonra RAM, sonra SSD. Uzmanlar gerektikçe aralarında taşınır.",
     'fitwhy.nospace': 'Diskte yeterli boş yer yok.',
     'tag.new': 'Yeni', 'tag.vision': 'Görsel', 'tag.reasoning': 'Akıl yürütme', 'tag.coding': 'Kodlama', 'tag.agents': 'Ajan', 'tag.small': 'Küçük', 'tag.large': 'Büyük', 'tag.multilingual': 'Çok dilli',
-    'disc.title': 'Keşfet', 'disc.sub': 'Bu bilgisayar için seçilmiş modeller. Hepsi bilgisayarında çalışır.',
-    'disc.gpu': 'Ekran kartı', 'disc.ram': 'Bellek', 'disc.cpu': 'İşlemci', 'disc.disk': 'Boş alan',
-    'disc.nogpu': 'Ekran kartı yok', 'disc.nogpu.detail': 'Modeller işlemcide çalışır',
-    'disc.shared': 'sistem belleğiyle ortak', 'disc.vram': '{v} ekran belleği', 'disc.available': '{v} boşta', 'disc.cores': '{n} iş parçacığı',
-    'disc.rescan': 'Yeniden tara', 'disc.portable': 'Taşınabilir', 'disc.at': '{p} içinde',
-    'disc.rec': 'Bu bilgisayar için önerilenler', 'disc.all': 'Tüm modeller', 'disc.hf': 'Hugging Face\'ten ekle',
-    'disc.search': 'Model ara', 'disc.f.all': 'Tümü', 'disc.f.fits': 'Burada iyi çalışanlar', 'disc.f.coding': 'Kodlama', 'disc.f.vision': 'Görsel', 'disc.f.small': 'Küçük',
+    'disc.shared': 'sistem belleğiyle ortak', 'disc.available': '{v} boşta',
+    'disc.rescan': 'Yeniden tara',
+    'disc.rec': 'Bu bilgisayar için önerilenler',
     'disc.norec': 'Katalogdaki modellerin hiçbiri bu bilgisayarda iyi çalışmıyor. Aşağıdaki küçük modeller yine de çalışır, sadece yavaş.',
-    'disc.nomatch': 'Eşleşen model yok.', 'disc.installed': 'Yüklü', 'disc.open': 'Aç', 'disc.queued': 'Sırada', 'disc.paused': 'Durdu',
+    'disc.nomatch': 'Eşleşen model yok.', 'disc.installed': 'Yüklü', 'disc.queued': 'Sırada', 'disc.paused': 'Durdu',
     'disc.params': '{p}B parametre', 'disc.paramsMoe': '{p}B · {a}B aktif',
     'dl.title': '{name} indir', 'dl.pick': 'Bir sürüm seç. Küçük olanlar daha hızlı çalışır ve az bellek kullanır; büyük olanlar daha iyi cevap verir.',
     'dl.parts': '{n} dosya', 'dl.vision': 'Görsel anlama dosyasını da indir ({s})', 'dl.free': 'Bu sürücüde {s} boş',
     'dl.start': 'İndir', 'dl.started': 'İndirme başladı', 'dl.gated': 'Bu model için Hugging Face erişim anahtarı gerekiyor. Ayarlar\'dan ekleyebilirsin.',
     'dl.notfound': 'Bu depo Hugging Face\'te bulunamadı.', 'dl.toobig.confirm': 'Bu sürüm bu bilgisayar için fazla büyük, büyük ihtimalle açılmaz. Yine de indirilsin mi?',
     'dl.suggested': 'Önerilen', 'dl.nogguf': 'Bu depoda GGUF dosyası yok. Adı -GGUF ile biten bir depo ara.',
-    'lib.title': 'Modellerim', 'lib.sub': '{n} model · toplam {s}', 'lib.sub0': 'İndirdiğin ya da eklediğin modeller burada görünür.',
-    'lib.ollama': 'Ollama modellerini bul', 'lib.addfile': 'Dosya ekle', 'lib.downloads': 'İndirmeler', 'lib.installed': 'Yüklü modeller',
+    'lib.sub': '{n} model · toplam {s}',
+    'lib.addfile': 'Dosya ekle', 'lib.downloads': 'İndirmeler', 'lib.installed': 'Yüklü modeller',
     'lib.empty': 'Henüz model yok', 'lib.empty.sub': 'Keşfet\'ten bir model seç, bir GGUF dosyası ekle ya da Ollama\'dan içe aktar.',
     'lib.engine.missing': 'Çalıştırma motoru kurulu değil', 'lib.engine.missing.sub': 'Ivme modelleri llama.cpp ile çalıştırır. Bir kere indirilir (yaklaşık 30–200 MB).',
     'lib.engine.install': 'Motoru kur', 'lib.engine.dl': 'Motor kuruluyor', 'lib.engine.dl.sub': 'llama.cpp indiriliyor. Biter bitmez modeller çalışabilir.',
@@ -307,29 +298,28 @@ const I18N = {
     'lib.ollama.import': 'Hepsini içe aktar', 'lib.ollama.done': '{n} model içe aktarıldı', 'lib.ollama.none': 'Yeni Ollama modeli bulunamadı.',
     'lib.file.title': 'GGUF dosyası ekle', 'lib.file.sub': 'Bir .gguf dosyasının ya da klasörün tam yolunu yaz. Dosya yerinde kalır.', 'lib.file.placeholder': 'D:\\modeller\\model.gguf', 'lib.file.add': 'Ekle',
     'lib.file.done': '{n} model eklendi',
-    'set.title': 'Model ayarları', 'set.path': 'Dosya', 'set.arch': 'Mimari', 'set.layers': 'Katman', 'set.experts': 'Uzman',
+    'set.path': 'Dosya', 'set.arch': 'Mimari', 'set.layers': 'Katman', 'set.experts': 'Uzman',
     'set.ctx': 'Bağlam uzunluğu', 'set.ctx.help': 'Modelin aklında tuttuğu metin miktarı. Boş bırakırsan genel ayar kullanılır.',
     'set.ngl': 'Ekran kartındaki katmanlar', 'set.ngl.help': '"auto" seçimi motora bırakır. Sayı yazarsan o kadar katman ekran kartında kalır.',
     'set.moe': 'RAM\'de tutulacak MoE katmanları', 'set.moe.help': 'Uzman karışımı modeller için: bu kadar katmanın uzmanları RAM\'de durur.',
     'set.threads': 'İşlemci iş parçacığı', 'set.extra': 'Ek motor parametreleri', 'set.extra.help': 'llama-server\'a olduğu gibi verilir. Deneyimli kullanıcılar için.',
     'set.restart': 'Kaydedildi. Uygulamak için modeli yeniden başlat.', 'set.folder': 'Klasörü göster',
-    'chat.model': 'Model', 'chat.new': 'Yeni sohbet', 'chat.empty': 'Bir şey sor', 'chat.empty.sub': 'Cevaplar bu bilgisayarda üretilir.',
-    'chat.nomodels': 'Önce bir model indir', 'chat.nomodels.sub': 'Bu bilgisayarda iyi çalışan bir model seçmek için Keşfet\'i aç.', 'chat.goDiscover': 'Keşfet\'e git',
+    'chat.new': 'Yeni sohbet', 'chat.empty': 'Bir şey sor', 'chat.empty.sub': 'Cevaplar bu bilgisayarda üretilir.',
+    'chat.nomodels': 'Önce bir model indir', 'chat.goDiscover': 'Keşfet\'e git',
     'chat.placeholder': '{name} modeline yaz', 'chat.send': 'Gönder', 'chat.stop': 'Durdur', 'chat.hint': 'Göndermek için Enter, yeni satır için Shift+Enter',
-    'chat.thinking': 'Düşünüyor', 'chat.thought': 'Düşünce', 'chat.loadingModel': 'Model yükleniyor, ilk seferde biraz sürebilir…',
+    'chat.thought': 'Düşünce', 'chat.loadingModel': 'Model yükleniyor, ilk seferde biraz sürebilir…',
     'chat.stats': 'saniyede {tps} token · {n} token', 'chat.system': 'Sistem talimatı', 'chat.system.placeholder': 'Her cevap için isteğe bağlı talimat',
     'chat.st.ready': 'Hazır', 'chat.st.nogpu': 'Hazır, işlemcide', 'chat.nogpu.why': 'Ekran kartı sürücüsü modeli çalıştıramadı, model işlemcide daha yavaş çalışıyor. Sürücüyü güncellemek çözebilir.', 'chat.st.loading': 'Yükleniyor', 'chat.st.stopped': 'Yüklü değil', 'chat.st.failed': 'Başlatılamadı',
     'conn.title': 'Bağlantılar', 'conn.sub': 'Yerel modellerini başka uygulamalardan ve kodlama ajanlarından kullan.',
-    'conn.api': 'API', 'conn.base': 'OpenAI uyumlu adres', 'conn.anthropic': 'Anthropic uyumlu adres', 'conn.key': 'API anahtarı',
+    'conn.base': 'OpenAI uyumlu adres', 'conn.anthropic': 'Anthropic uyumlu adres', 'conn.key': 'API anahtarı',
     'conn.key.local': 'Bu bilgisayarda gerekmez. Herhangi bir değer olur.', 'conn.models': 'Model adları', 'conn.test': 'Dene', 'conn.test.ok': 'Bağlandı. {n} model kullanılabilir.',
     'conn.bg': 'Arka planda çalışmaya devam et', 'conn.bg.help': 'Pencere kapansa da Ivme çalışsın, başka uygulamalar kullanabilsin. Kullanılmayan modeller yine kapatılır.',
-    'conn.howto': 'Kurulum', 'conn.openai.t': '"OpenAI uyumlu" seçeneği olan uygulamalar', 'conn.openai.p': 'Continue, Cline, Open WebUI, Jan ve çoğu sohbet uygulaması: OpenAI uyumlu seçeneğini seç, adresi yapıştır, anahtar olarak herhangi bir şey yaz ve model adını seç.',
-    'conn.claude.t': 'Claude Code ve diğer Anthropic uygulamaları', 'conn.claude.p': 'Bu ortam değişkenleriyle uygulamayı Ivme\'ye yönlendir.',
+    'conn.howto': 'Kurulum', 'conn.openai.p': 'Continue, Cline, Open WebUI, Jan ve çoğu sohbet uygulaması: OpenAI uyumlu seçeneğini seç, adresi yapıştır, anahtar olarak herhangi bir şey yaz ve model adını seç.',
     'conn.curl.t': 'Terminalden dene', 'conn.python.t': 'Python (openai paketi)',
     'conn.net': 'Ağdan erişim', 'conn.net.help': 'Ağındaki diğer cihazlar bu bilgisayarın modellerini kullanabilsin. API anahtarı gerekecek.',
     'conn.net.restart': 'Uygulamak için Ivme\'yi yeniden başlat.', 'conn.net.key': 'Diğer cihazlar için API anahtarı', 'conn.net.gen': 'Oluştur', 'conn.net.urls': 'Ağdaki adresler',
-    'st.title': 'Ayarlar', 'st.general': 'Genel', 'st.lang': 'Dil', 'st.theme': 'Tema', 'st.theme.system': 'Sistem', 'st.theme.light': 'Açık', 'st.theme.dark': 'Koyu',
-    'st.models': 'Model çalıştırma', 'st.ctx': 'Bağlam uzunluğu', 'st.ctx.help': 'Uzun bağlam daha çok bellek kullanır. Bellek yetmezse motor kendiliğinden düşürür.',
+    'st.title': 'Ayarlar', 'st.lang': 'Dil', 'st.theme': 'Tema', 'st.theme.system': 'Sistem', 'st.theme.light': 'Açık', 'st.theme.dark': 'Koyu',
+    'st.ctx': 'Bağlam uzunluğu', 'st.ctx.help': 'Uzun bağlam daha çok bellek kullanır. Bellek yetmezse motor kendiliğinden düşürür.',
     'st.mem': 'Bellek tasarrufu', 'st.mem.help': 'Bağlam önbelleğini 8 bit tutar. Boyutu yaklaşık yarıya iner, kalite neredeyse hiç düşmez.',
     'st.idle': 'Boştayken kapat', 'st.idle.help': 'Bu kadar süre istek gelmezse ekran kartı boşaltılır.',
     'st.engine': 'Motor', 'st.engine.ver': 'Kurulu sürüm', 'st.engine.none': 'Kurulu değil', 'st.engine.backend': 'Hızlandırma',
@@ -345,7 +335,7 @@ const I18N = {
     'st.loc.done': 'Yeni modeller artık şuraya kaydedilecek: {p}', 'st.loc.none': 'Disk bulunamadı.',
     'st.loc.elsewhere': '{n} model ({s}) hâlâ başka bir klasörde.', 'st.loc.move': 'Hepsini buraya taşı',
     'st.loc.move.sub': 'Önce buraya kopyalanır, sonra eski yerden silinir. Bu sırada indirmeler bekler.', 'st.loc.moving': 'Modeller taşınıyor…',
-    'st.loc.fat': 'FAT32 · dosya başına en fazla 4 GB', 'st.loc.move.started': 'Modeller taşınıyor. Kütüphane sayfasından takip edebilirsin.', 'job.move': '{n} model {to} konumuna taşınıyor', 'job.moved': '{n} model {to} konumuna taşındı',
+    'st.loc.fat': 'FAT32 · dosya başına en fazla 4 GB', 'st.loc.move.started': 'Modeller taşınıyor. Modellerim sayfasından takip edebilirsin.', 'job.move': '{n} model {to} konumuna taşınıyor', 'job.moved': '{n} model {to} konumuna taşındı',
     'lib.engine.failed': 'Motor kurulamadı', 'chat.st.noengine': 'Motor kurulu değil', 'chat.st.engine': 'Motor kuruluyor %{p}',
     'chat.nomodels.sub2': 'Bu bilgisayara bir model indir ya da büyük modeller için bir bulut modeli bağla.', 'chat.addCloud': 'Bulut modeli ekle',
     'chat.group.local': 'Bu bilgisayarda', 'chat.group.cloud': 'Bulut · {p}', 'chat.history': 'Sohbetler', 'chat.history.empty': 'Henüz kayıtlı sohbet yok.',
@@ -364,7 +354,7 @@ const I18N = {
     'chat.sug.tr': 'Çevir', 'chat.sug.tr.t': 'Şunu İngilizceye çevir: ',
     'chat.sug.mail': 'E-posta yaz', 'chat.sug.mail.t': 'Şu konuda kibar bir e-posta yaz: ',
     'chat.sug.idea': 'Fikir ver', 'chat.sug.idea.t': 'Şu konuda 5 fikir ver: ',
-    'cloud.title': 'Bulut modelleri', 'cloud.intro': 'Bilgisayarına sığmıyor mu? Bulutta çalıştır.',
+    'cloud.intro': 'Bilgisayarına sığmıyor mu? Bulutta çalıştır.',
     'cloud.intro.sub': 'Bulut modelleri şirketin sunucularında çalışır: internet gerekir ve mesajların o şirkete gider. Kendi API anahtarını kullanırsın; bazılarının ücretsiz kotası var, diğerleri kullandıkça ücret alır.',
     'cloud.desc.anthropic': 'Claude modelleri. Yazı, kod, PDF ve resim okumada çok güçlü. Kullandıkça ücretli.',
     'cloud.desc.gemini': 'Google\'ın Gemini modelleri. Google hesabıyla cömert ücretsiz kota.',
@@ -380,12 +370,12 @@ const I18N = {
     'cloud.pick.count': '{n} seçili', 'cloud.cap.vision': 'Resim', 'cloud.pick.none': 'Eşleşen model yok.', 'cloud.pick.done': 'Sohbete {n} model eklendi',
     'chat.engine.missing': 'Modelleri çalıştırmak için motor (llama.cpp) gerekiyor.', 'chat.failed': 'Model başlatılamadı.',
     'lib.loc.missing': 'Yeni modellerin kaydedileceği disk bağlı değil', 'lib.loc.missing.sub': 'Diski tak ya da Ayarlar\'dan başka bir yer seç.',
-    'st.storage': 'Depolama', 'st.data': 'Veri klasörü', 'st.data.portable': 'Taşınabilir mod: her şey programın yanında durur, harici diskte taşıyabilirsin.',
+    'st.data': 'Veri klasörü', 'st.data.portable': 'Taşınabilir mod: her şey programın yanında durur, harici diskte taşıyabilirsin.',
     'st.data.user': 'Kullanıcı klasöründe saklanıyor.', 'st.open': 'Klasörü aç', 'st.used': 'İndirilen modeller {s} yer kaplıyor',
-    'st.app': 'Uygulama', 'st.version': 'Sürüm', 'st.logs': 'Günlükleri göster', 'st.quit': 'Ivme\'yi kapat', 'st.quit.done': 'Ivme kapatıldı. Bu pencereyi kapatabilirsin.',
+    'st.version': 'Sürüm', 'st.logs': 'Günlükleri göster', 'st.quit': 'Ivme\'yi kapat', 'st.quit.done': 'Ivme kapatıldı. Bu pencereyi kapatabilirsin.',
     'logs.title': 'Günlükler', 'logs.engine': 'Motor', 'logs.app': 'Ivme',
     'side.engine': 'Motor {v}', 'side.engine.none': 'Motor kurulu değil', 'side.engine.dl': 'Motor kuruluyor %{p}',
-    'side.model': '{name}', 'side.model.none': 'Yüklü model yok', 'side.model.loading': '{name} yükleniyor',
+    'side.model.none': 'Yüklü model yok', 'side.model.loading': '{name} yükleniyor',
     'err.engine': 'Motor hâlâ kuruluyor.',
     'why.oom': 'Bellek yetmedi. Daha küçük bir sürüm dene, Ayarlar\'dan bağlam uzunluğunu düşür ya da diğer programları kapat.',
     'why.arch': 'Motorun bu sürümü bu modeli henüz tanımıyor. Ayarlar\'dan motoru güncelle.',
@@ -394,7 +384,13 @@ const I18N = {
   },
 };
 
+// UI_LANGS are the languages of the app. English and Turkish are built in, the
+// others are loaded when they are picked.
+const UI_LANGS = [['tr', 'Türkçe'], ['en', 'English'], ['de', 'Deutsch'], ['es', 'Español'], ['fr', 'Français']];
 let lang = 'en';
+const locale = () => (lang === 'en' ? 'en-US' : lang === 'tr' ? 'tr-TR' : lang);
+// otherLang is what the translator starts with.
+const otherLang = () => (lang === 'en' ? 'es' : 'en');
 function t(key, vars) {
   let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
@@ -425,6 +421,7 @@ function h(tag, attrs, ...kids) {
 
 const ICONS = {
   play: 'M8 5v14l11-7z',
+  cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
   stop: 'M7 7h10v10H7z',
   chat: 'M5 5h14v10H9l-4 4z',
   bolt: 'M13 3 5 14h6l-1 7 8-11h-6z',
@@ -495,7 +492,7 @@ function fmtMem(n) {
   if (g >= 1) return g.toFixed(1).replace('.0', '') + ' GB';
   return Math.round(n / 1048576) + ' MB';
 }
-function fmtNum(v, d) { return Number(v).toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US', { maximumFractionDigits: d, minimumFractionDigits: d }); }
+function fmtNum(v, d) { return Number(v).toLocaleString(locale(), { maximumFractionDigits: d, minimumFractionDigits: d }); }
 function fmtEta(sec) {
   if (!sec || sec < 1) return '';
   const m = Math.round(sec / 60);
@@ -713,14 +710,15 @@ const Discover = {
     search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(now, 350); });
     search.addEventListener('keydown', (e) => { if (e.key === 'Enter') now(); });
     const chips = h('div', { class: 'chips' });
-    const drawChips = () => chips.replaceChildren(...['all', 'tr', 'coding', 'vision', 'picks'].map((k) =>
-      h('button', { class: 'chip' + (this.kind === k ? ' on' : ''), 'aria-pressed': String(this.kind === k), onclick: () => { this.kind = k; drawChips(); this.renderList(); } }, t('ex.k.' + k))));
+    const drawChips = () => chips.replaceChildren(...['all', ...(lang === 'en' ? [] : ['lang']), 'coding', 'vision', 'picks'].map((k) =>
+      h('button', { class: 'chip' + (this.kind === k ? ' on' : ''), 'aria-pressed': String(this.kind === k), onclick: () => { this.kind = k; drawChips(); this.renderList(); } }, k === 'lang' ? UI_LANGS.find((l) => l[0] === lang)[1] : t('ex.k.' + k))));
+    if (this.kind === 'lang' && lang === 'en') this.kind = 'all';
     drawChips();
     const fits = h('input', { type: 'checkbox' });
     fits.checked = this.fits;
     fits.addEventListener('change', () => { this.fits = fits.checked; this.renderList(); });
     const sort = select(['trend', 'downloads', 'likes', 'new'].map((k) => [k, t('ex.s.' + k)]), this.sort, (v) => { this.sort = v; this.renderList(); });
-    body.append(h('h2', null, t('ex.title')), h('p', { class: 'h2-sub', text: t('ex.sub') }),
+    body.append(h('h2', null, t('ex.title')),
       h('div', { class: 'explore-bar' }, search, sort),
       h('div', { class: 'toolbar' }, chips, h('span', { class: 'spacer' }), h('label', { class: 'check', title: t('ex.est') }, fits, t('ex.fits'))),
       h('div', { class: 'list', id: 'disc-list' }), h('div', { id: 'disc-more' }), h('p', { class: 'small faint', text: t('ex.note') }));
@@ -743,7 +741,7 @@ const Discover = {
   async browse(fresh) {
     const list = document.getElementById('disc-list'), more = document.getElementById('disc-more');
     const seq = ++this.seq;
-    const args = new URLSearchParams({ q: this.query.trim(), sort: this.sort, kind: this.kind === 'all' ? '' : this.kind, fits: this.fits ? '1' : '' });
+    const args = new URLSearchParams({ q: this.query.trim(), sort: this.sort, kind: this.kind === 'all' ? '' : this.kind === 'lang' ? lang : this.kind, fits: this.fits ? '1' : '' });
     if (!fresh) args.set('cursor', this.world.next);
     const key = args.toString();
     if (fresh && this.world && this.world.key === key) { list.replaceChildren(...this.world.models.map((m) => this.worldRow(m))); this.moreBtn(); return; }
@@ -775,7 +773,7 @@ const Discover = {
     if (m.params) facts.push(this.params({ moe: !!m.active, params: m.params, active: m.active }));
     facts.push(t('ex.dl', { n: fmtShort(m.downloads) }), '♥ ' + fmtShort(m.likes));
     if (m.license) facts.push(m.license);
-    return h('div', { class: 'row world' }, h('span', { class: 'avatar', style: { '--hue': hueOf(m.owner) }, text: m.owner.slice(0, 1).toUpperCase() }),
+    return h('div', { class: 'row world' }, logo(m.repo, m.arch, m.base),
       h('div', { class: 'main-col' },
         h('div', { class: 'name' }, h('a', { href: 'https://huggingface.co/' + m.repo, target: '_blank', rel: 'noopener', text: m.name }), m.vision ? h('span', { class: 'tag', text: t('tag.vision') }) : null, m.gated ? h('span', { class: 'tag', text: t('ex.gated') }) : null),
         h('div', { class: 'sub', title: facts.join(' · '), text: facts.join(' · ') })),
@@ -798,7 +796,7 @@ const Discover = {
   card(m) {
     const v = this.variant(m);
     return h('div', { class: 'panel card' },
-      h('div', { class: 'title', text: m.name }),
+      h('div', { class: 'title' }, logo(m.name + ' ' + m.repo), h('span', { text: m.name })),
       h('div', { class: 'meta', text: m.publisher + ' · ' + this.params(m) }),
       h('div', { class: 'desc', text: (m.desc && (m.desc[lang] || m.desc.en)) || '' }),
       m.fit && m.fit.level !== 'toobig' && m.fit.level !== 'nospace' ? tierBar(m.fit.split) : null,
@@ -808,7 +806,7 @@ const Discover = {
   },
   row(m) {
     const v = this.variant(m);
-    return h('div', { class: 'row' },
+    return h('div', { class: 'row' }, logo(m.name + ' ' + m.repo),
       h('div', { class: 'main-col' },
         h('div', { class: 'name' }, m.name, this.tags(m)),
         h('div', { class: 'sub', text: m.publisher + ' · ' + this.params(m) + ' · ' + m.license }),
@@ -854,9 +852,8 @@ const Discover = {
 
 // modelsHead is the top of both model pages.
 function modelsHead(page, ...actions) {
-  const tab = (name, label) => h('a', { class: 'seg' + (page === name ? ' on' : ''), href: '#/' + name, 'aria-current': page === name ? 'page' : null }, t(label));
-  return h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('nav.models') }), h('p', { text: t('mod.sub') })),
-    h('div', { class: 'head-actions' }, actions, h('div', { class: 'segs' }, tab('library', 'mod.mine'), tab('discover', 'mod.explore'))));
+  return h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t(page === 'library' ? 'mod.mine' : 'nav.discover') }), h('p', { text: t(page === 'library' ? 'mod.sub' : 'ex.sub') })),
+    h('div', { class: 'head-actions' }, actions));
 }
 
 // machineCard shows the computer and what the loaded model takes of it.
@@ -900,12 +897,42 @@ function machineCard() {
 // means billion next to model sizes.
 function fmtShort(n) {
   n = n || 0;
-  const cut = (v) => Number(v).toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US', { maximumFractionDigits: v < 10 ? 1 : 0 });
+  const cut = (v) => Number(v).toLocaleString(locale(), { maximumFractionDigits: v < 10 ? 1 : 0 });
+  if (lang !== 'tr' && lang !== 'en') return new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 }).format(n);
   if (n >= 1e6) return cut(n / 1e6) + (lang === 'tr' ? ' milyon' : 'M');
   if (n >= 1e3) return cut(n / 1e3) + (lang === 'tr' ? ' bin' : 'K');
   return String(n);
 }
-function hueOf(s) { let n = 0; for (const c of s) n = (n * 31 + c.charCodeAt(0)) % 360; return n; }
+
+// MAKERS finds the family of a model by its name, else by its architecture.
+const MAKERS = [
+  [/deepseek/, 'deepseek'], [/nemotron|nvidia|minitron/, 'nvidia'], [/hermes|nous/, 'nousresearch'], [/qwen|qwq|qwopus/, 'qwen'], [/gemma|google/, 'gemma'],
+  [/mistral|mixtral|ministral|devstral|codestral|magistral|pixtral/, 'mistral'], [/gpt-?oss|openai/, 'openai'], [/chatglm/, 'chatglm'], [/\bglm|zai-org/, 'zai'],
+  [/kimi|moonshot/, 'kimi'], [/minimax/, 'minimax'], [/ernie|baidu/, 'baidu'], [/hunyuan|\bhy-|\bhy\d|tencent/, 'hunyuan'], [/seed-?oss|bytedance|\bseed\b/, 'bytedance'], [/stepfun|\bstep-?\d/, 'stepfun'],
+  [/internlm|intern-?vl/, 'internlm'], [/falcon/, 'tii'], [/jamba|ai21/, 'ai21'], [/\blfm|liquid/, 'liquid'], [/smol/, 'huggingface'], [/olmo|allenai|molmo|tulu/, 'ai2'],
+  [/mimo\b/, 'xiaomimimo'], [/exaone/, 'lg'], [/openelm/, 'apple'], [/grok/, 'xai'], [/arcee|trinity|\bafm/, 'arcee'], [/baichuan/, 'baichuan'], [/openchat/, 'openchat'],
+  [/solar/, 'upstage'], [/rwkv/, 'rwkv'], [/stablelm|stability|\bsd-|stable-diffusion/, 'stability'], [/flux/, 'flux'], [/longcat/, 'longcat'], [/\bling\b|\bring\b|\bling-|\bring-|inclusionai|bailing/, 'ling'],
+  [/laguna|poolside/, 'poolside'], [/sensenova/, 'sensenova'], [/skywork/, 'skywork'], [/arctic|snowflake/, 'snowflake'], [/dbrx/, 'dbrx'], [/reka/, 'reka'],
+  [/granite|\bibm/, 'ibm'], [/command|cohere|\baya|c4ai/, 'cohere'], [/\bphi|microsoft|bitnet/, 'microsoft'], [/\byi-/, 'yi'], [/claude/, 'claude'], [/gemini/, 'gemini'], [/llama(?!\.?cpp)|\bmeta-|muse-/, 'metaai'],
+];
+function brand(name) { return h('span', { class: 'avatar logo' }, h('img', { src: 'logos/' + name + '.svg', alt: '', loading: 'lazy' })); }
+// logo is the picture of a model's family; by its name, then by what it was made from.
+// Without a logo here, the maker's picture on Hugging Face is used.
+function logo(name, arch, base) {
+  for (const s of [String(name || '').split('/').pop(), base, String(name || ''), arch]) {
+    const x = (s || '').toLowerCase().replace(/_/g, '-');
+    const m = x && MAKERS.find(([re]) => re.test(x));
+    if (m) return brand(m[1]);
+  }
+  const owner = String(base || name || '').match(/([\w.-]+)\/[\w.-]+$/);
+  const box = h('span', { class: 'avatar' }, icon('cube'));
+  if (owner) {
+    const img = h('img', { src: '/ivme/avatar/' + owner[1], alt: '' });
+    img.addEventListener('load', () => { box.classList.add('photo'); box.replaceChildren(img); });
+  }
+  return box;
+}
+const CLOUD_LOGOS = { anthropic: 'claude', gemini: 'gemini', openai: 'openai', openrouter: 'openrouter', groq: 'groq', huggingface: 'huggingface' };
 
 function openDownload(repo, model) {
   openDialog(async (d) => {
@@ -1131,7 +1158,7 @@ const Library = {
     actions.push(h('button', { class: 'btn sm ghost icon', title: t('lib.more'), onclick: () => openModelSettings(m) }, icon('more')));
     const speed = m.bench && m.bench.generate ? t('lib.speed', { v: fmtNum(m.bench.generate, 1) }) : t('lib.nospeed');
     const sub = [m.quant, fmtSize(m.size), t('lib.src.' + m.source), speed].filter(Boolean).join(' · ');
-    return h('div', { class: 'row' },
+    return h('div', { class: 'row' }, logo(m.name + ' ' + (m.repo || ''), m.info && m.info.arch),
       h('div', { class: 'main-col' },
         h('div', { class: 'name' }, m.name, status),
         h('div', { class: 'sub', title: m.path, text: sub }),
@@ -2147,7 +2174,7 @@ function speak(text, btn, voice) {
   if (again) return;
   const plain = text.replace(/```[\s\S]*?```/g, ' ').replace(/[*_#`>|]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
   const u = new SpeechSynthesisUtterance(plain);
-  u.lang = voice || (lang === 'tr' ? 'tr-TR' : 'en-US');
+  u.lang = voice || (locale());
   const want = u.lang.slice(0, 2).toLowerCase();
   const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith(want));
   if (v) u.voice = v;
@@ -2204,7 +2231,7 @@ const Cloud = {
     const tags = [];
     if (p.connected) tags.push(h('span', { class: 'badge fast', text: t('cloud.connected') }));
     if (p.free) tags.push(h('span', { class: 'tag', text: t('cloud.free') }));
-    const left = h('div', { class: 'label-col' }, h('div', { class: 'label' }, pname(p.id, p.name), ' ', tags), h('div', { class: 'help', text: desc }));
+    const left = h('div', { class: 'label-col' }, h('div', { class: 'label with-logo' }, CLOUD_LOGOS[p.id] ? brand(CLOUD_LOGOS[p.id]) : null, pname(p.id, p.name), ' ', tags), h('div', { class: 'help', text: desc }));
     let control;
     if (p.connected) {
       const n = (p.models || []).length;
@@ -2362,7 +2389,7 @@ const Connect = {
     box.replaceChildren(...this.agents.map((a) => {
       const ready = !a.needsFile || a.connected;
       return h('div', { class: 'panel agent' },
-        h('div', { class: 'agent-head' }, h('span', { class: 'avatar', style: { '--hue': hueOf(a.id + a.name) }, text: a.name.slice(0, 1) }), h('strong', { text: a.name }),
+        h('div', { class: 'agent-head' }, brand({ claude: 'claudecode' }[a.id] || a.id), h('strong', { text: a.name }),
           h('span', { class: 'badge ' + (a.connected ? 'fast' : a.installed ? 'run' : ''), text: t(a.connected ? 'ag.connected' : a.installed ? 'ag.installed' : 'ag.missing') }), h('span', { class: 'spacer' }),
           a.installed ? null : h('a', { class: 'small', href: a.url, target: '_blank', rel: 'noopener', text: t('ag.get') }),
           a.needsFile && !a.connected ? h('button', { class: 'btn sm primary', disabled: !this.model || !!a.error, onclick: act(a, true) }, t('ag.connect')) : null,
@@ -2535,7 +2562,7 @@ const Settings = {
     const parts = {
       general: () => [
       h('div', { class: 'list' },
-        field(t('st.lang'), '', select([['', t('common.auto')], ['tr', 'Türkçe'], ['en', 'English']], s.language, (v) => saveSettings({ language: v }, true))),
+        field(t('st.lang'), '', select([['', t('common.auto')]].concat(UI_LANGS), s.language, setLanguage)),
         field(t('st.theme'), '', select([['system', t('st.theme.system')], ['light', t('st.theme.light')], ['dark', t('st.theme.dark')]], s.theme, (v) => saveSettings({ theme: v }, true))))],
       engine: () => [
       h('div', { class: 'list' },
@@ -2547,8 +2574,8 @@ const Settings = {
       cloud: () => { Cloud.draw(cloudBox); return [cloudBox]; },
       translate: () => [
       h('div', { class: 'list' },
-        field(t('st.tr.to'), t('st.tr.to.help'), select([['', t('common.auto') + ' (' + langName(lang === 'tr' ? 'en' : 'tr') + ')']].concat(langOptions(false)), s.translateTo || '', (v) => {
-          S.tr.dst = v || (lang === 'tr' ? 'en' : 'tr');
+        field(t('st.tr.to'), t('st.tr.to.help'), select([['', t('common.auto') + ' (' + langName(otherLang()) + ')']].concat(langOptions(false)), s.translateTo || '', (v) => {
+          S.tr.dst = v || otherLang();
           Translate.remember();
           saveSettings({ translateTo: v });
         })),
@@ -2838,7 +2865,7 @@ function langInfo(code) { return LANGS.find((l) => l[0] === code) || LANGS[1]; }
 function defaultTarget() {
   const s = S.state && S.state.settings;
   if (s && s.translateTo && LANGS.find((l) => l[0] === s.translateTo)) return s.translateTo;
-  return lang === 'tr' ? 'en' : 'tr';
+  return otherLang();
 }
 
 // trModel is the model the translator uses: the one picked on its page, else
@@ -3454,8 +3481,7 @@ function route() {
   S.sub = sub || '';
   S.pageName = pageName;
   S.page = PAGES[pageName];
-  const mark = pageName === 'discover' ? 'library' : pageName;
-  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === mark));
+  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === pageName));
   document.getElementById('app').classList.remove('open');
   const view = document.getElementById('view');
   view.className = 'view' + (pageName === 'chat' ? ' chat' : '');
@@ -3465,11 +3491,37 @@ function route() {
   Chat.drawList();
 }
 
+// setLanguage changes the texts at once, without waiting for the server.
+async function setLanguage(v) {
+  await saveSettings({ language: v }, true);
+  if (S.state.settings.language === v) return;
+  S.state.settings.language = v;
+  applyLanguage(v);
+  route();
+  sidebar();
+}
 function applyLanguage(setting) {
-  const nav = (navigator.language || 'en').toLowerCase();
-  lang = setting || (nav.startsWith('tr') ? 'tr' : 'en');
+  const known = (l) => UI_LANGS.some((x) => x[0] === l);
+  let want = known(setting) ? setting : (navigator.languages || [navigator.language || 'en']).map((l) => l.slice(0, 2).toLowerCase()).find(known) || 'en';
+  if (!I18N[want]) {
+    // Show English until the texts are here.
+    const next = want;
+    want = 'en';
+    fetch('lang/' + next + '.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then((x) => {
+      I18N[next] = x;
+      if (((S.state && S.state.settings.language) || '') !== (setting || '')) return; // changed meanwhile
+      applyLanguage(setting);
+      if (S.state) { route(); sidebar(); }
+    }).catch(() => { /* stays English */ });
+  }
+  lang = want;
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  const pick = document.getElementById('lang-pick');
+  if (!pick.options.length) pick.append(...UI_LANGS.map(([v, l]) => h('option', { value: v, text: l })));
+  pick.value = lang;
+  pick.title = t('st.lang');
+  pick.setAttribute('aria-label', t('st.lang'));
   const menu = document.getElementById('menu-btn');
   menu.title = t('side.toggle');
   menu.setAttribute('aria-label', t('side.toggle'));
@@ -3539,6 +3591,7 @@ function connect() {
 
 window.addEventListener('hashchange', route);
 document.getElementById('menu-btn').addEventListener('click', toggleSidebar);
+document.getElementById('lang-pick').addEventListener('change', (e) => setLanguage(e.target.value));
 document.getElementById('side-shade').addEventListener('click', toggleSidebar);
 document.getElementById('new-chat').addEventListener('click', () => {
   document.getElementById('app').classList.remove('open');
