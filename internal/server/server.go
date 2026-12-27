@@ -29,8 +29,10 @@ import (
 	"ivme/internal/hf"
 	"ivme/internal/hw"
 	"ivme/internal/library"
+	"ivme/internal/localimg"
 	"ivme/internal/runner"
 	"ivme/internal/tiers"
+	"ivme/internal/websearch"
 )
 
 // App holds the running services.
@@ -45,12 +47,16 @@ type App struct {
 	Run      *runner.Runner
 	DL       *download.Manager
 	Cloud    *cloud.Client
+	Web      *websearch.Client
+	Img      *localimg.Engine
 	Log      *log.Logger
 	UI       fs.FS
 
 	// Endpoints that tests point at local fakes.
 	GitHubAPI      string
 	GitHubReleases string // web page used when the API refuses (rate limit)
+	ImageAPI       string // the same two for the picture engine
+	ImageReleases  string
 
 	engineErr atomic.Value // string: why the engine could not be installed
 
@@ -94,6 +100,8 @@ func New(version, dataDir string, portable bool, cfg *config.Store, ui fs.FS, lo
 		Eng:     engine.New(dataDir),
 		DL:      download.New(),
 		Cloud:   cloud.New(),
+		Web:     websearch.New(),
+		Img:     localimg.New(dataDir),
 		hfCache: map[string]hfEntry{},
 		quit:    make(chan struct{}),
 		plans:   map[string]pullPlan{},

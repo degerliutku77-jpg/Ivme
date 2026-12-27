@@ -72,6 +72,13 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /ivme/images", a.handleImages)
 	mux.HandleFunc("POST /ivme/images", a.handleImageMake)
 	mux.HandleFunc("GET /ivme/image-models", a.handleImageModels)
+	mux.HandleFunc("GET /ivme/image-local", a.handleLocalImages)
+	mux.HandleFunc("POST /ivme/image-local", a.handleLocalImagesChange)
+	mux.HandleFunc("GET /ivme/image-progress", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, 200, a.Img.Progress())
+	})
+	mux.HandleFunc("GET /ivme/image-preview", a.handleImagePreview)
+	mux.HandleFunc("POST /ivme/search", a.handleSearch)
 	mux.HandleFunc("GET /ivme/images/{id}", a.handleImageFile)
 	mux.HandleFunc("DELETE /ivme/images/{id}", a.handleImageDelete)
 	mux.HandleFunc("GET /ivme/chats", a.handleChats)

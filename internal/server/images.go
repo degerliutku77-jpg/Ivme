@@ -169,19 +169,29 @@ func (a *App) handleImageMake(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, errors.New("describe the picture and choose a model"))
 		return
 	}
-	acc, err := a.account(req.Provider)
-	if err != nil {
-		fail(w, 400, err)
-		return
-	}
 	prompt := req.Prompt
 	if req.Extra != "" {
 		prompt += "\n\n" + req.Extra
 	}
-	img, err := a.Cloud.MakeImage(r.Context(), acc, req.Model, cloud.ImageRequest{Prompt: prompt, Aspect: req.Aspect, Source: req.Source})
-	if err != nil {
-		fail(w, cloudStatus(err), err)
-		return
+	var img *cloud.Image
+	if req.Provider == localProvider {
+		data, code, err := a.drawHere(r.Context(), req.Model, prompt, req.Aspect)
+		if err != nil {
+			fail(w, code, err)
+			return
+		}
+		img = &cloud.Image{Type: "image/png", Data: data}
+	} else {
+		acc, err := a.account(req.Provider)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		img, err = a.Cloud.MakeImage(r.Context(), acc, req.Model, cloud.ImageRequest{Prompt: prompt, Aspect: req.Aspect, Source: req.Source})
+		if err != nil {
+			fail(w, cloudStatus(err), err)
+			return
+		}
 	}
 	now := time.Now()
 	id := strconv.FormatInt(now.UnixNano(), 36)
@@ -189,7 +199,7 @@ func (a *App) handleImageMake(w http.ResponseWriter, r *http.Request) {
 		Provider: req.Provider, Model: req.Model, Created: now}
 	meta, _ := json.Marshal(v)
 	dir := a.imagesDir()
-	err = os.MkdirAll(dir, 0o755)
+	err := os.MkdirAll(dir, 0o755)
 	if err == nil {
 		err = os.WriteFile(filepath.Join(dir, v.File), img.Data, 0o600)
 	}
