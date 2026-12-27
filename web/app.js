@@ -22,7 +22,7 @@ const I18N = {
     'web.why.limit': 'The search engine is limiting searches right now. Try again in a few minutes.', 'web.why.net': 'The search engine could not be reached. Is this computer online?',
     'cloud.name.local': 'This computer',
     'img.local': 'On this computer, no internet needed', 'img.local.sub': 'Download a model once, then make as many pictures as you like: free, private and offline.', 'img.local.manage': 'Picture models on this computer',
-    'img.local.note': 'Drawn on this computer. Nothing is sent anywhere.', 'img.local.slow': 'This computer has no strong graphics card, so a picture can take several minutes.', 'img.local.english': 'This small model understands English descriptions best.', 'img.local.unload': 'The chat model is unloaded while drawing and comes back when you write to it.',
+    'img.local.note': 'Drawn on this computer. Nothing is sent anywhere.', 'img.local.slow': 'This computer has no strong graphics card, so a picture can take several minutes.', 'img.local.english': 'English descriptions work best.', 'img.local.unload': 'The chat model is unloaded while drawing and comes back when you write to it.',
     'img.m.sd-turbo': 'Smallest and quickest. Simple pictures, best with English descriptions.', 'img.m.z-image-q4': 'Beautiful, detailed pictures; follows descriptions well and can write text in them.', 'img.m.z-image-q8': 'The same model in its finest form, for strong graphics cards.',
     'img.fit.fast': 'Runs well here', 'img.fit.slow': 'Slow here', 'img.fit.no': 'Not enough memory', 'img.fit.best': 'Recommended',
     'img.install': 'Install', 'img.remove': 'Remove', 'img.remove.sub': 'The model files are deleted from this computer. Your pictures stay.', 'img.installed': 'Installed', 'img.engine.wait': 'Drawing engine: {s}', 'img.engine.missing': 'The drawing engine is missing.', 'img.ready': '{name} is ready',
@@ -201,7 +201,7 @@ const I18N = {
     'web.why.limit': 'Arama motoru şu an aramaları sınırlıyor. Birkaç dakika sonra tekrar dene.', 'web.why.net': 'Arama motoruna ulaşılamadı. Bilgisayar internete bağlı mı?',
     'cloud.name.local': 'Bu bilgisayar',
     'img.local': 'Bu bilgisayarda, internetsiz', 'img.local.sub': 'Modeli bir kere indir, sonra istediğin kadar görsel oluştur: ücretsiz, özel ve internetsiz.', 'img.local.manage': 'Bu bilgisayardaki görsel modelleri',
-    'img.local.note': 'Bu bilgisayarda çizilir, hiçbir şey dışarı gitmez.', 'img.local.slow': 'Bu bilgisayarda güçlü bir ekran kartı yok, bir görsel birkaç dakika sürebilir.', 'img.local.english': 'Bu küçük model en iyi İngilizce tarifleri anlar.', 'img.local.unload': 'Çizim sırasında sohbet modeli bellekten çıkar, yazınca geri gelir.',
+    'img.local.note': 'Bu bilgisayarda çizilir, hiçbir şey dışarı gitmez.', 'img.local.slow': 'Bu bilgisayarda güçlü bir ekran kartı yok, bir görsel birkaç dakika sürebilir.', 'img.local.english': 'İngilizce tarifleri daha iyi anlar.', 'img.local.unload': 'Çizim sırasında sohbet modeli bellekten çıkar, yazınca geri gelir.',
     'img.m.sd-turbo': 'En küçük ve en hızlısı. Basit görseller, İngilizce tarifle daha iyi.', 'img.m.z-image-q4': 'Güzel ve ayrıntılı görseller; tarifi iyi anlar, görselin içine yazı da yazabilir.', 'img.m.z-image-q8': 'Aynı modelin en kaliteli hâli, güçlü ekran kartları için.',
     'img.fit.fast': 'Burada iyi çalışır', 'img.fit.slow': 'Burada yavaş', 'img.fit.no': 'Bellek yetmez', 'img.fit.best': 'Önerilen',
     'img.install': 'Kur', 'img.remove': 'Kaldır', 'img.remove.sub': 'Model dosyaları bu bilgisayardan silinir. Görsellerin kalır.', 'img.installed': 'Kurulu', 'img.engine.wait': 'Çizim motoru: {s}', 'img.engine.missing': 'Çizim motoru eksik.', 'img.ready': '{name} hazır',
@@ -3043,7 +3043,7 @@ const Images = {
     this.form.replaceChildren(...failed, this.prompt, styles, shape,
       h('div', { class: 'img-bar' }, src, file, msel, h('span', { class: 'spacer' }), this.btn),
       h('div', { class: 'small muted', text: m.provider !== 'local' ? '☁️ ' + t('img.note', { p: pname(m.provider, m.providerName) })
-        : ['💻 ' + t('img.local.note'), m.id === 'sd-turbo' ? t('img.local.english') : '', m.fit === 'slow' && m.id !== 'sd-turbo' ? t('img.local.slow') : '', S.state.runner.state === 'ready' ? t('img.local.unload') : ''].filter(Boolean).join(' ') }));
+        : ['💻 ' + t('img.local.note'), t('img.local.english'), m.fit === 'slow' && m.id !== 'sd-turbo' ? t('img.local.slow') : '', S.state.runner.state === 'ready' ? t('img.local.unload') : ''].filter(Boolean).join(' ') }));
   },
   async make() {
     const I = S.img;
