@@ -1726,7 +1726,7 @@ const Chat = {
       const local = (S.state.library || []).find((x) => m.local && x.id === m.id);
       const ctx = (local && local.settings && local.settings.contextSize) || S.state.settings.contextSize || 8192;
       const res = await fetch('/ivme/search', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'X-Ivme': '1' },
-        body: JSON.stringify({ query: w.query, lang, budget: m.local ? Math.min(12000, Math.round(ctx * 1.1)) : 18000 }) });
+        body: JSON.stringify({ query: w.query, lang, budget: m.local ? Math.min(S.state.runner.noGpu ? 3000 : 12000, Math.round(ctx * 1.1)) : 18000 }) });
       const j = await res.json();
       if (!res.ok) { const e = new Error(j.error || res.statusText); e.limit = res.status === 429; throw e; }
       w.state = 'done';
@@ -1748,6 +1748,10 @@ const Chat = {
     const text = plainQuery(q.content || '');
     const before = S.chat.messages.slice(0, S.chat.messages.indexOf(q)).filter((x) => !x.error && x.content);
     if (text && !before.length && text.length <= 150) return text;
+    // Do not wait for a model that is still loading, or slow on the processor,
+    // when the message can be searched as it is.
+    const r = S.state.runner;
+    if (m.local && (r.modelId !== m.id || r.state !== 'ready' || r.noGpu) && text.length <= 150 && text.split(' ').length >= 3) return text;
     const lines = [...before.slice(-4), q].map((x) => (x.role === 'user' ? 'User: ' : 'Assistant: ') + (x.content || '').replace(/\s+/g, ' ').slice(0, 500));
     let out = '';
     try {
