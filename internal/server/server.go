@@ -67,6 +67,7 @@ type App struct {
 	profAt   time.Time
 	hfMu     sync.Mutex
 	experts  sync.Map // model file -> [expert share, expert layers]
+	thinks   sync.Map // model file -> whether its thinking can be turned off
 	hfCache  map[string]hfEntry
 	clients  atomic.Int32
 	lastSeen atomic.Int64
@@ -150,6 +151,26 @@ func (a *App) withExperts(m library.Model) library.Model {
 	}
 	a.experts.Store(path, [2]float64{m.Info.ExpertShare, float64(m.Info.ExpertLayers)})
 	return m
+}
+
+// canSkipThinking reports whether the model's chat template has a switch for
+// thinking. The file is read once, in the background.
+func (a *App) canSkipThinking(m library.Model) bool {
+	path := m.Main()
+	if v, seen := a.thinks.Load(path); seen {
+		return v.(bool)
+	}
+	if len(m.Missing()) > 0 {
+		return false
+	}
+	if _, seen := a.thinks.LoadOrStore(path, false); !seen {
+		go func() {
+			if info, err := gguf.ReadFile(path); err == nil {
+				a.thinks.Store(path, info.ThinkSwitch)
+			}
+		}()
+	}
+	return false
 }
 
 // machine is the memory a model can use here.

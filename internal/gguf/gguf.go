@@ -34,6 +34,8 @@ type Info struct {
 	SplitCount      int    `json:"splitCount"`
 	HasChatTemplate bool   `json:"hasChatTemplate"`
 	TensorCount     uint64 `json:"tensorCount"`
+	// ThinkSwitch: the chat template can turn the model's thinking off.
+	ThinkSwitch bool `json:"thinkSwitch,omitempty"`
 	// ExpertShare is the part of the weights in mixture-of-experts tensors
 	// (only a few of them work for each token), ExpertLayers the number of
 	// layers that have them. Zero when unknown or not an MoE model.
@@ -169,7 +171,9 @@ func Read(src io.Reader) (Info, error) {
 	info.Type, _ = raw["general.type"].(string)
 	info.FileType = toInt(raw["general.file_type"])
 	info.SplitCount = toInt(raw["split.count"])
-	_, info.HasChatTemplate = raw["tokenizer.chat_template"]
+	tmpl, ok := raw["tokenizer.chat_template"].(string)
+	info.HasChatTemplate = ok
+	info.ThinkSwitch = strings.Contains(tmpl, "enable_thinking")
 	a := info.Arch
 	info.Layers = toInt(raw[a+".block_count"])
 	info.ContextLength = toInt(raw[a+".context_length"])

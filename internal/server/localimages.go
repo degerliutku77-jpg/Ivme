@@ -204,7 +204,7 @@ func (a *App) drawHere(ctx context.Context, id, prompt, aspect string) ([]byte, 
 	case st.Active > 0:
 		return nil, 409, errors.New("a chat model is answering right now; try again when it is done")
 	case st.State == runner.Ready || st.State == runner.Loading:
-		a.Run.Stop()
+		a.Run.Halt()
 		a.forgetProfile()
 	}
 	p := a.Profile(false)

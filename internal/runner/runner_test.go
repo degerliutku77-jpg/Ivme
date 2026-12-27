@@ -227,3 +227,65 @@ func TestTieredPlan(t *testing.T) {
 		t.Error("tiered plan for a model that fits")
 	}
 }
+
+// Picking models quickly must end with the last one, without loading every
+// one in between.
+func TestSwitchNewestPickWins(t *testing.T) {
+	eng, data := setup(t)
+	t.Setenv("FAKE_LOAD_MS", "1500")
+	r := New(eng, func() Options { return Options{} })
+	defer r.Stop()
+	errs := make(chan error, 3)
+	begin := time.Now()
+	for _, id := range []string{"one", "two", "three"} {
+		m := model(t, data, id)
+		go func() { errs <- r.Switch(m) }()
+		time.Sleep(250 * time.Millisecond)
+	}
+	var ok int
+	for range 3 {
+		if err := <-errs; err == nil {
+			ok++
+		} else if err != ErrReplaced {
+			t.Fatal(err)
+		}
+	}
+	if m, st := r.Current(); ok != 1 || m.ID != "three" || st != Ready {
+		t.Fatalf("ok=%d, %s is %s", ok, m.ID, st)
+	}
+	if d := time.Since(begin); d > 3500*time.Millisecond {
+		t.Fatalf("took %v: the earlier models were loaded to the end", d)
+	}
+}
+
+// A question waiting for a loading model gets it, whatever is picked meanwhile.
+func TestSwitchKeepsModelARequestWaitsFor(t *testing.T) {
+	eng, data := setup(t)
+	t.Setenv("FAKE_LOAD_MS", "700")
+	r := New(eng, func() Options { return Options{} })
+	defer r.Stop()
+	a, b := model(t, data, "asked"), model(t, data, "picked")
+	unhold := r.Hold(a.ID)
+	got := make(chan error, 1)
+	go func() { got <- r.Ensure(context.Background(), a) }()
+	time.Sleep(200 * time.Millisecond)
+	if !r.Busy(b.ID) || r.Busy(a.ID) {
+		t.Fatal("Busy should protect the loading model only")
+	}
+	sw := make(chan error, 1)
+	go func() { sw <- r.Switch(b) }()
+	if err := <-got; err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	if m, st := r.Current(); m.ID != "asked" || st != Ready {
+		t.Fatalf("%s is %s, the waiting request lost its model", m.ID, st)
+	}
+	unhold()
+	if err := <-sw; err != nil {
+		t.Fatal(err)
+	}
+	if m, _ := r.Current(); m.ID != "picked" {
+		t.Fatalf("switched to %s", m.ID)
+	}
+}

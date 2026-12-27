@@ -17,6 +17,8 @@ const I18N = {
     'img.err.limit': '{why} Free Gemini keys may not include pictures: that can need billing turned on in Google AI Studio.', 'img.err.other': '{why}',
     'img.style.none': 'No style', 'img.style.photo': 'Photo', 'img.style.anime': 'Anime', 'img.style.cartoon': 'Cartoon', 'img.style.3d': '3D', 'img.style.water': 'Watercolor', 'img.style.pixel': 'Pixel art', 'img.style.logo': 'Logo',
     'img.aspect.1:1': 'Square', 'img.aspect.3:2': 'Landscape', 'img.aspect.2:3': 'Portrait', 'img.aspect.16:9': 'Wide', 'img.aspect.9:16': 'Phone screen',
+    'fast.on': 'Fast answers are on: the model does not think first', 'fast.off': 'Fast answers: skip the thinking', 'fast.note': 'fast answers, no thinking first',
+    'think.s1': 'Thinking', 'think.s2': 'Going over the details', 'think.s3': 'Putting it together', 'think.s4': 'Still thinking', 'think.load': 'Getting {name} ready',
     'web.on': 'Web search is on', 'web.off': 'Search the web', 'web.note': 'searches go to DuckDuckGo',
     'web.searching': 'Searching the web…', 'web.query': 'Searching the web: “{q}”', 'web.done': 'Searched the web · {n} sources', 'web.none': 'Searched the web, found nothing', 'web.fail': 'Web search did not work', 'web.show': 'Show the sources', 'web.sources': 'Sources',
     'web.why.limit': 'The search engine is limiting searches right now. Try again in a few minutes.', 'web.why.net': 'The search engine could not be reached. Is this computer online?',
@@ -196,6 +198,8 @@ const I18N = {
     'img.err.limit': '{why} Ücretsiz Gemini anahtarı görsel oluşturmayı kapsamıyor olabilir: Google AI Studio\'da faturalandırmayı açmak gerekebilir.', 'img.err.other': '{why}',
     'img.style.none': 'Stil yok', 'img.style.photo': 'Fotoğraf', 'img.style.anime': 'Anime', 'img.style.cartoon': 'Çizgi film', 'img.style.3d': '3B', 'img.style.water': 'Suluboya', 'img.style.pixel': 'Piksel', 'img.style.logo': 'Logo',
     'img.aspect.1:1': 'Kare', 'img.aspect.3:2': 'Yatay', 'img.aspect.2:3': 'Dikey', 'img.aspect.16:9': 'Geniş', 'img.aspect.9:16': 'Telefon ekranı',
+    'fast.on': 'Hızlı cevap açık: model önce düşünmez', 'fast.off': 'Hızlı cevap: düşünmeyi atla', 'fast.note': 'hızlı cevap, önce düşünmez',
+    'think.s1': 'Düşünüyor', 'think.s2': 'Ayrıntılara bakıyor', 'think.s3': 'Toparlıyor', 'think.s4': 'Hâlâ düşünüyor', 'think.load': '{name} hazırlanıyor',
     'web.on': 'İnternette arama açık', 'web.off': 'İnternette ara', 'web.note': 'aramalar DuckDuckGo\'ya gider',
     'web.searching': 'İnternette aranıyor…', 'web.query': 'İnternette aranıyor: “{q}”', 'web.done': 'İnternette arandı · {n} kaynak', 'web.none': 'İnternette arandı, bir şey bulunamadı', 'web.fail': 'İnternette arama olmadı', 'web.show': 'Kaynakları göster', 'web.sources': 'Kaynaklar',
     'web.why.limit': 'Arama motoru şu an aramaları sınırlıyor. Birkaç dakika sonra tekrar dene.', 'web.why.net': 'Arama motoruna ulaşılamadı. Bilgisayar internete bağlı mı?',
@@ -767,7 +771,7 @@ const Discover = {
       return h('button', { class: 'btn sm', onclick: () => go('library') }, job.state === 'running' ? h('span', { class: 'spin' }) : null, label);
     }
     const inst = (st.library || []).find((x) => x.catalogId === m.id && !x.missing);
-    if (inst) return h('button', { class: 'btn sm ghost', title: t('disc.installed'), onclick: () => { S.chat.model = inst.id; go('chat'); } }, icon('chat'), t('lib.chat'));
+    if (inst) return h('button', { class: 'btn sm ghost', title: t('disc.installed'), onclick: () => chatWith(inst.id) }, icon('chat'), t('lib.chat'));
     return h('button', { class: 'btn sm' + (primary ? ' primary' : ''), onclick: () => openDownload(m.repo, m) }, t('common.download'));
   },
   update(prev) {
@@ -1001,7 +1005,7 @@ const Library = {
       actions.push(h('button', { class: 'btn sm', disabled: !st.engine.installed, onclick: () => startModel(m.id) }, icon('play'), t('lib.start')));
     }
     if (!m.missing) {
-      actions.push(h('button', { class: 'btn sm ghost', onclick: () => { S.chat.model = m.id; go('chat'); } }, t('lib.chat')));
+      actions.push(h('button', { class: 'btn sm ghost', onclick: () => chatWith(m.id) }, t('lib.chat')));
       const benching = S.benching[m.id];
       actions.push(h('button', { class: 'btn sm ghost', disabled: !!benching || !st.engine.installed, onclick: () => benchModel(m) },
         benching ? h('span', { class: 'spin' }) : icon('bolt'), benching ? t('lib.benching') : t('lib.bench')));
@@ -1038,9 +1042,21 @@ async function installEngine(backend) {
     else fail(e);
   }
 }
+// chatWith opens the chat with a model of this computer and loads it.
+function chatWith(id) {
+  const r = S.state.runner;
+  S.chat.model = 'L:' + id;
+  if (S.state.engine.installed && !(r.modelId === id && (r.state === 'ready' || r.state === 'loading'))) startModel(id);
+  go('chat');
+}
+// startModel loads the model the user picked; it replaces the loaded one and
+// becomes the model of the chat. warmModel only gets one ready ahead of time:
+// the server leaves it when another model is loading or in use.
 async function startModel(id) {
+  S.chat.model = 'L:' + id;
   try { await api('/ivme/model/start', { id }); } catch (e) { fail(e.status === 409 ? new Error(t('err.engine')) : e); }
 }
+function warmModel(id, when) { api('/ivme/model/start?auto=' + when, { id }).catch(() => { /* loads with the question */ }); }
 async function stopModel() {
   try { await api('/ivme/model/stop', {}); } catch (e) { fail(e); }
 }
@@ -1170,7 +1186,7 @@ function chatModels() {
   const st = S.state;
   const out = [];
   for (const m of (st.library || []).filter((x) => !x.missing)) {
-    out.push({ key: 'L:' + m.id, local: true, id: m.id, name: m.name + (m.quant ? ' · ' + m.quant : ''), short: m.name, vision: !!m.mmproj, pdf: false });
+    out.push({ key: 'L:' + m.id, local: true, id: m.id, name: m.name + (m.quant ? ' · ' + m.quant : ''), short: m.name, vision: !!m.mmproj, pdf: false, canFast: !!m.canSkipThinking });
   }
   for (const c of st.cloud || []) {
     out.push({ key: 'C:' + c.provider + '|' + c.id, local: false, provider: c.provider, providerName: pname(c.provider, c.providerName), id: c.id, name: c.name || c.id, short: c.name || c.id, vision: !!c.vision, pdf: !!c.pdf });
@@ -1272,7 +1288,7 @@ const Chat = {
     this.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); this.send(); }
     });
-    this.input.addEventListener('input', () => this.grow());
+    this.input.addEventListener('input', () => { S.chat.typed = this.input.value; this.grow(); this.warm(); });
     this.input.addEventListener('paste', (e) => {
       const files = [...(e.clipboardData && e.clipboardData.files || [])];
       if (files.length) { e.preventDefault(); this.addFiles(files); }
@@ -1293,11 +1309,18 @@ const Chat = {
       this.drawAttach();
       this.input.focus();
     } }, icon('globe'));
+    if (S.chat.fast === undefined) { try { S.chat.fast = localStorage.getItem('ivme.fast') === '1'; } catch (_) { S.chat.fast = false; } }
+    this.fastBtn = h('button', { class: 'btn ghost icon attach web', onclick: () => {
+      S.chat.fast = !S.chat.fast;
+      try { localStorage.setItem('ivme.fast', S.chat.fast ? '1' : ''); } catch (_) { /* storage unavailable */ }
+      this.drawAttach();
+      this.input.focus();
+    } }, icon('bolt'));
     this.btn = h('button', { class: 'btn primary send', style: { height: '42px' }, onclick: () => (S.chat.busy ? S.chat.ctrl && S.chat.ctrl.abort() : this.send()) }, S.chat.busy ? t('chat.stop') : t('chat.send'));
     this.attachRow = h('div', { class: 'attach-row' });
     this.hint = h('div', { class: 'chat-hint' });
     const main = h('div', { class: 'chat-main' }, top, this.note, this.scroll,
-      h('div', { class: 'chat-input' }, this.attachRow, h('div', { class: 'composer' }, this.clip, this.imgBtn, this.webBtn, this.fileInput, this.input, this.btn), this.hint));
+      h('div', { class: 'chat-input' }, this.attachRow, h('div', { class: 'composer' }, this.clip, this.imgBtn, this.webBtn, this.fastBtn, this.fileInput, this.input, this.btn), this.hint));
 
     // Drop files anywhere on the chat.
     main.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); main.classList.add('drop'); } });
@@ -1309,12 +1332,22 @@ const Chat = {
     this.drawAttach();
     this.updateStatus();
     this.loadList();
-    if (S.chat.draft) { this.input.value = S.chat.draft; S.chat.draft = ''; this.grow(); }
+    // Text that was not sent yet stays when the page is drawn again.
+    if (S.chat.draft) { S.chat.typed = S.chat.draft; S.chat.draft = ''; }
+    if (S.chat.typed) { this.input.value = S.chat.typed; this.grow(); }
     setTimeout(() => this.input.focus(), 30);
     const m = this.current();
-    if (m && m.local && st.engine.installed && st.runner.modelId !== m.id && st.runner.state !== 'loading') startModel(m.id);
+    if (m && m.local && st.engine.installed && st.runner.modelId !== m.id) warmModel(m.id, 'open');
   },
-  modelSig() { return JSON.stringify(chatModels().map((m) => m.key)); },
+  // warm loads the model while the user is still typing.
+  warm() {
+    const m = this.current(), r = S.state.runner;
+    if (!m || !m.local || !S.state.engine.installed || S.chat.busy || (r.modelId === m.id && r.state !== 'stopped')) return;
+    if (this.warmed && Date.now() - this.warmed < 4000) return;
+    this.warmed = Date.now();
+    warmModel(m.id, 'type');
+  },
+  modelSig() { return JSON.stringify(chatModels().map((m) => [m.key, m.canFast])); },
   current() { return chatModels().find((m) => m.key === S.chat.model); },
   grow() { this.input.style.height = 'auto'; this.input.style.height = Math.min(220, this.input.scrollHeight + 2) + 'px'; },
   editSystem() {
@@ -1449,9 +1482,18 @@ const Chat = {
       this.webBtn.title = t(S.chat.web ? 'web.on' : 'web.off');
       this.webBtn.setAttribute('aria-label', t('web.off'));
     }
+    const fast = !!(m && m.canFast);
+    if (this.fastBtn) {
+      this.fastBtn.hidden = !fast;
+      this.fastBtn.classList.toggle('on', !!S.chat.fast);
+      this.fastBtn.setAttribute('aria-pressed', String(!!S.chat.fast));
+      this.fastBtn.title = t(S.chat.fast ? 'fast.on' : 'fast.off');
+      this.fastBtn.setAttribute('aria-label', t('fast.off'));
+    }
     if (this.hint) {
       this.hint.replaceChildren(t('chat.hint'));
       if (S.chat.web) this.hint.append(' · ', h('span', { class: 'cloud-note' }, icon('globe'), t('web.note')));
+      if (fast && S.chat.fast) this.hint.append(' · ', h('span', { class: 'cloud-note' }, icon('bolt'), t('fast.note')));
       if (m && !m.local) this.hint.append(' · ', h('span', { class: 'cloud-note' }, icon('cloud'), t('chat.cloud.privacy', { p: m.providerName })));
     }
   },
@@ -1501,7 +1543,7 @@ const Chat = {
       }
     }
     // The engine finished installing while this page was open: load the model.
-    if (m && m.local && st.engine.installed && this.engineWas === false && r.state !== 'loading' && r.modelId !== m.id) startModel(m.id);
+    if (m && m.local && st.engine.installed && this.engineWas === false && r.modelId !== m.id) warmModel(m.id, 'open');
     this.engineWas = st.engine.installed;
     if (this.input) this.input.placeholder = t('chat.placeholder', { name: this.modelName() });
   },
@@ -1524,7 +1566,11 @@ const Chat = {
       return;
     }
     if (this.exportBtn) this.exportBtn.disabled = false;
-    S.chat.messages.forEach((m, i) => this.msgs.append(this.msgEl(m, i)));
+    S.chat.messages.forEach((m, i) => {
+      const el = this.msgEl(m, i);
+      if (m.streaming) this.live = el;
+      this.msgs.append(el);
+    });
     this.toBottom();
   },
   msgEl(m, i) {
@@ -1646,7 +1692,7 @@ const Chat = {
     const text = this.input.value.trim();
     const att = S.chat.attach || [];
     if ((!text && !att.length) || S.chat.busy || !this.current()) return;
-    this.input.value = '';
+    this.input.value = S.chat.typed = '';
     this.grow();
     const user = { role: 'user', content: text, attachments: att.length ? att : undefined, web: (S.chat.web && !!text) || asksWeb(text) || undefined };
     S.chat.attach = [];
@@ -1736,28 +1782,29 @@ const Chat = {
     const asked = S.chat.messages[S.chat.messages.length - 1];
     const reply = { role: 'assistant', content: '', reasoning: '', streaming: true, model: m.short };
     S.chat.messages.push(reply);
-    const el = this.msgEl(reply);
-    this.msgs.append(el);
+    this.live = this.msgEl(reply);
+    this.msgs.append(this.live);
     this.toBottom();
+    if (this.titling) this.titling.abort(); // the answer comes first
     S.chat.busy = true;
     S.chat.ctrl = new AbortController();
     this.btn.textContent = t('chat.stop');
     const r = S.state.runner;
-    if (m.local && (r.modelId !== m.id || r.state !== 'ready')) { reply.waitText = t('chat.loadingModel'); this.fill(el, reply); }
+    if (m.local && (r.modelId !== m.id || r.state !== 'ready')) { reply.loading = m.id; this.fill(this.live, reply); }
     let first = 0, tokens = 0, timings = null, thinkFrom = 0;
     const thought = () => { if (thinkFrom && !reply.thinkMs) reply.thinkMs = Math.max(1, Math.round(performance.now() - thinkFrom)); };
-    const tick = setInterval(() => { if (el.think) el.think.draw(); }, 500);
+    const tick = setInterval(() => { if (this.live.think) this.live.think.draw(); }, 250);
     try {
       if (asked.web && asked.role === 'user') {
         reply.web = { state: 'search', query: '' };
-        await this.lookUp(m, asked, reply.web, () => this.follow(() => this.fill(el, reply)), S.chat.ctrl.signal);
+        await this.lookUp(m, asked, reply.web, () => this.follow(() => this.fill(this.live, reply)), S.chat.ctrl.signal);
       }
       const history = this.history(reply);
       if (S.chat.system) history.unshift({ role: 'system', content: S.chat.system });
       const res = m.local
         ? await fetch('/v1/chat/completions', {
           method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: m.id, messages: history, stream: true }),
+          body: JSON.stringify(Object.assign({ model: m.id, messages: history, stream: true }, m.canFast && S.chat.fast ? { chat_template_kwargs: { enable_thinking: false } } : null)),
         })
         : await fetch('/ivme/cloud/chat', {
           method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json', 'X-Ivme': '1' },
@@ -1773,7 +1820,7 @@ const Chat = {
       const reader = res.body.getReader();
       const dec = new TextDecoder();
       let buf = '';
-      let last = 0;
+      let last = 0, gap = 33;
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -1796,10 +1843,15 @@ const Chat = {
           const delta = j.choices && j.choices[0] && j.choices[0].delta;
           if (!delta) continue;
           const think = delta.reasoning_content || delta.reasoning;
-          if (think) { if (!thinkFrom) { thinkFrom = performance.now(); delete reply.waitText; } reply.reasoning += think; tokens++; }
+          if (think) { if (!thinkFrom) { thinkFrom = performance.now(); delete reply.loading; } reply.reasoning += think; tokens++; }
           if (delta.content) { thought(); reply.content += delta.content; tokens++; if (!first) first = performance.now(); }
           const now = performance.now();
-          if (now - last > 50) { last = now; this.follow(() => this.fill(el, reply)); }
+          // Long answers take longer to draw: leave time for everything else.
+          if (now - last > gap) {
+            this.follow(() => this.fill(this.live, reply));
+            last = performance.now();
+            gap = Math.min(400, Math.max(33, (last - now) * 4));
+          }
         }
       }
     } catch (e) {
@@ -1807,14 +1859,14 @@ const Chat = {
         reply.error = e.message;
         if (!m.local) reply.errorKind = cloudErrorKind(e.status, e.message);
         reply.provider = m.providerName;
-        el.classList.add('err');
+        this.live.classList.add('err');
       } else if (!reply.content) reply.stopped = true;
     }
     clearInterval(tick);
     if (reply.web && reply.web.state === 'search') delete reply.web;
     thought();
     reply.streaming = false;
-    delete reply.waitText;
+    delete reply.loading;
     const tps = timings && timings.predicted_per_second ? timings.predicted_per_second : (first && m.local ? tokens / ((performance.now() - first) / 1000) : 0);
     const n = timings && timings.predicted_n ? timings.predicted_n : tokens;
     if (tps && !reply.error) reply.stats = t('chat.stats', { tps: fmtNum(tps, 1), n });
@@ -1872,7 +1924,8 @@ const Chat = {
       return (x.role === 'user' ? 'User' : 'Assistant') + ': ' + c;
     });
     let text = '';
-    try { text = await this.quickAsk(m, t('chat.title.prompt') + '\n\n' + lines.join('\n')); } catch (_) { return; }
+    this.titling = new AbortController();
+    try { text = await this.quickAsk(m, t('chat.title.prompt') + '\n\n' + lines.join('\n'), this.titling.signal); } catch (_) { return; }
     const title = cleanTitle(text);
     if (!title) return;
     if (S.chat.id === id && !S.chat.titleManual) { S.chat.title = title; this.save(); }
@@ -2423,11 +2476,12 @@ const Settings = {
   },
 };
 
-// thinkMark is the little spark that turns while a model works.
+// thinkMark is the little orb that turns while a model works: two rings
+// going opposite ways, a glowing core and two moons.
 function thinkMark() {
-  const m = h('span', { class: 'mark', 'aria-hidden': 'true' });
-  for (let i = 0; i < 8; i++) m.append(h('i', { style: { transform: 'rotate(' + i * 45 + 'deg)' } }));
-  return h('span', { class: 'mark-wrap' }, m);
+  return h('span', { class: 'mark-wrap', 'aria-hidden': 'true' },
+    h('i', { class: 'orb-glow' }), h('i', { class: 'orb-ring' }), h('i', { class: 'orb-ring in' }), h('i', { class: 'orb-core' }),
+    h('i', { class: 'orb-moon' }), h('i', { class: 'orb-moon b' }));
 }
 
 // thinkLine is the one-line "Thinking…" of an answer. A click opens what the
@@ -2441,15 +2495,23 @@ function thinkLine(m) {
   const text = h('div', { class: 'think-text' });
   const inner = h('div', { class: 'think-inner' }, text);
   const head = h('button', { class: 'think-head', type: 'button' }, mark, label, dots, secs, chev);
-  const box = h('div', { class: 'think' }, head, h('div', { class: 'think-body' }, inner));
+  const box = h('div', { class: 'think' }, head, h('div', { class: 'think-bar', 'aria-hidden': 'true' }, h('i')), h('div', { class: 'think-body' }, inner));
   const from = performance.now();
   head.addEventListener('click', () => { if (!m.reasoning) return; m.thinkOpen = !m.thinkOpen; draw(); if (m.thinkOpen) inner.scrollTop = m.streaming ? inner.scrollHeight : 0; });
   const set = (el, s) => { if (el.textContent !== s) el.textContent = s; };
   function draw() {
     const live = !!m.streaming && !m.content;
     const n = Math.round((m.thinkMs || 0) / 1000);
-    set(label, live ? m.waitText || t('chat.thinking') : m.thinkMs ? (n < 1 ? t('think.brief') : t('think.done', { n })) : t('chat.thought'));
     const s = Math.floor((performance.now() - from) / 1000);
+    let now = '';
+    if (live) {
+      const r = S.state.runner;
+      if (m.loading && r.modelId === m.loading && r.state === 'ready') delete m.loading;
+      now = m.loading ? t('think.load', { name: m.model }) : t('think.s' + (s < 5 ? 1 : s < 12 ? 2 : s < 22 ? 3 : 4));
+      if (label.textContent && label.textContent !== now) { label.classList.remove('swap'); void label.offsetWidth; label.classList.add('swap'); }
+    }
+    box.classList.toggle('loading', live && !!m.loading);
+    set(label, live ? now : m.thinkMs ? (n < 1 ? t('think.brief') : t('think.done', { n })) : t('chat.thought'));
     set(secs, live && s > 2 ? t('think.secs', { n: s }) : '');
     box.classList.toggle('live', live);
     box.classList.toggle('open', !!m.thinkOpen && !!m.reasoning);
