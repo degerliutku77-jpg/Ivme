@@ -196,7 +196,8 @@ func (a *App) Pull(ctx context.Context, req PullRequest) (jobID, modelID string,
 		base, name, source = cm.ID, cm.Name, "catalog"
 	}
 	modelID = base + ":" + strings.ToLower(q.Tag)
-	if m, exists := a.Lib.Get(modelID); exists && m.ID == modelID {
+	// A model whose files are gone is downloaded again.
+	if m, exists := a.Lib.Get(modelID); exists && m.ID == modelID && m.Complete() {
 		return "", modelID, fmt.Errorf("%s · %s is already installed", name, q.Tag)
 	}
 	for _, s := range a.DL.List() {

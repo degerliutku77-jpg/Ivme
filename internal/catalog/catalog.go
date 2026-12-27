@@ -166,10 +166,7 @@ func Estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB fl
 	} else {
 		gpu = 0
 	}
-	ram := uint64(0)
-	if p.RAMAvail > 1536*hw.MiB {
-		ram = p.RAMAvail - 1536*hw.MiB
-	}
+	ram := p.FreeRAM()
 	ramTotal := uint64(0)
 	if p.RAMTotal > 3*hw.GiB {
 		ramTotal = p.RAMTotal - 3*hw.GiB

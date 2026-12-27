@@ -505,6 +505,7 @@ function fmtEta(sec) {
 let toastTimer = 0;
 function toast(msg, isErr) {
   const box = document.getElementById('toasts');
+  for (const old of [...box.children]) if (old.textContent === msg) old.remove(); // once is enough
   const el = h('div', { class: 'toast' + (isErr ? ' err' : ''), text: msg });
   box.append(el);
   setTimeout(() => el.remove(), isErr ? 6000 : 3200);
@@ -826,7 +827,7 @@ const Discover = {
       const label = job.state === 'queued' ? t('disc.queued') : job.state === 'paused' ? t('disc.paused') : pct + '%';
       return h('button', { class: 'btn sm', onclick: () => go('library') }, job.state === 'running' ? h('span', { class: 'spin' }) : null, label);
     }
-    const inst = (st.library || []).find((x) => x.catalogId === m.id && !x.missing);
+    const inst = (st.library || []).find((x) => (x.catalogId === m.id || (x.repo || '').toLowerCase() === m.repo.toLowerCase()) && !x.missing);
     if (inst) return h('button', { class: 'btn sm ghost', title: t('disc.installed'), onclick: () => chatWith(inst.id) }, icon('chat'), t('lib.chat'));
     return h('button', { class: 'btn sm' + (primary ? ' primary' : ''), onclick: () => openDownload(m.repo, m) }, t('common.download'));
   },
@@ -934,7 +935,7 @@ function logo(name, arch, base) {
 }
 const CLOUD_LOGOS = { anthropic: 'claude', gemini: 'gemini', openai: 'openai', openrouter: 'openrouter', groq: 'groq', huggingface: 'huggingface' };
 
-function openDownload(repo, model) {
+function openDownload(repo, model, quant) {
   openDialog(async (d) => {
     const name = model ? model.name : repo;
     const body = h('div', { class: 'dlg-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
@@ -955,7 +956,8 @@ function openDownload(repo, model) {
       body.replaceChildren(h('div', { class: 'banner err' }, h('div', { class: 'text', text: t('dl.nogguf') })));
       return;
     }
-    let chosen = info.suggested;
+    let chosen = info.quants.some((q) => q.tag === quant) ? quant : info.suggested;
+    const have = (tag) => (S.state.library || []).find((m) => !m.missing && (m.repo || '').toLowerCase() === info.repo.toLowerCase() && (m.quant || '').toLowerCase() === tag.toLowerCase());
     const opts = h('div');
     const draw = () => {
       opts.replaceChildren();
@@ -965,12 +967,13 @@ function openDownload(repo, model) {
         const el = h('label', { class: 'opt' + (q.tag === chosen ? ' sel' : ''), title: fitWhy(q.fit) }, radio,
           h('div', { class: 'grow' },
             h('div', { class: 'mono', text: q.tag }),
-            h('div', { class: 'small muted', text: fmtSize(q.size) + (q.files > 1 ? ' · ' + t('dl.parts', { n: q.files }) : '') + (q.tag === info.suggested ? ' · ★ ' + t('dl.suggested') : '') }),
+            h('div', { class: 'small muted', text: fmtSize(q.size) + (q.files > 1 ? ' · ' + t('dl.parts', { n: q.files }) : '') + (q.tag === info.suggested ? ' · ★ ' + t('dl.suggested') : '') + (have(q.tag) ? ' · ✓ ' + t('disc.installed') : '') }),
             q.fit.level !== 'toobig' && q.fit.level !== 'nospace' ? tierBar(q.fit.split) : null),
           badgeFit(q.fit));
         radio.addEventListener('change', () => { chosen = q.tag; draw(); });
         opts.append(el);
       }
+      ok.textContent = have(chosen) ? t('lib.chat') : t('dl.start');
     };
     draw();
     body.replaceChildren(h('p', { class: 'small muted', style: { marginTop: '0' }, text: t('dl.pick') }), opts);
@@ -983,6 +986,8 @@ function openDownload(repo, model) {
     setTimeout(() => { const sel = opts.querySelector('.sel'); if (sel) sel.scrollIntoView({ block: 'nearest' }); }, 20);
     ok.disabled = false;
     ok.addEventListener('click', async () => {
+      const mine = have(chosen);
+      if (mine) { closeDialog(); chatWith(mine.id); return; }
       const q = info.quants.find((x) => x.tag === chosen);
       if (q && (q.fit.level === 'toobig' || q.fit.level === 'nospace')) {
         if (!window.confirm(t('dl.toobig.confirm'))) return;
@@ -1135,6 +1140,7 @@ const Library = {
     const actions = [];
     if (m.missing) {
       status.push(h('span', { class: 'badge err', title: m.path, text: t('lib.missing') }));
+      if (m.repo && !(st.downloads || []).some((d) => d.meta && d.meta.modelId === m.id && d.state !== 'done')) actions.push(h('button', { class: 'btn sm', onclick: () => openDownload(m.repo, null, m.quant) }, icon('download'), t('common.download')));
     } else if (mine && r.state === 'ready') {
       status.push(h('span', { class: 'badge run', text: t('lib.running') }));
       actions.push(h('button', { class: 'btn sm', onclick: stopModel }, icon('stop'), t('lib.stop')));

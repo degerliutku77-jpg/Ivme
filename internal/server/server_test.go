@@ -265,6 +265,26 @@ func TestEndToEnd(t *testing.T) {
 		t.Fatalf("unknown model: %d %s", resp.StatusCode, b)
 	}
 
+	// An installed model is not downloaded twice, unless its file is gone.
+	pull := map[string]any{"repo": "test/Tiny-GGUF", "quant": "Q4_K_M"}
+	if resp, b = c.do("POST", "/ivme/pull", pull, nil); resp.StatusCode == 200 || !strings.Contains(string(b), "already installed") {
+		t.Fatalf("second pull: %d %s", resp.StatusCode, b)
+	}
+	app.Run.Stop()
+	m, _ := app.Lib.Get("tiny:q4_k_m")
+	if err := os.Remove(m.Main()); err != nil {
+		t.Fatal(err)
+	}
+	if resp, b = c.do("POST", "/ivme/pull", pull, nil); resp.StatusCode != 200 {
+		t.Fatalf("pull of a model without its file: %d %s", resp.StatusCode, b)
+	}
+	for end := time.Now().Add(20 * time.Second); app.DL.Busy() && time.Now().Before(end); {
+		time.Sleep(50 * time.Millisecond)
+	}
+	if m, _ = app.Lib.Get("tiny:q4_k_m"); !m.Complete() {
+		t.Fatalf("file not restored: %v", m.Missing())
+	}
+
 	// Removing deletes the downloaded files.
 	dir := app.Lib.ModelDir("tiny:q4_k_m")
 	resp, _ = c.do("POST", "/ivme/model/remove", map[string]string{"id": "tiny:q4_k_m"}, nil)

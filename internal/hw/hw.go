@@ -111,7 +111,17 @@ func (p *Profile) ApplyEngineDevices(devs []GPU) {
 	}
 	out := make([]GPU, 0, len(devs))
 	for _, d := range devs {
-		if old, ok := byName[normalize(d.Name)]; ok {
+		old, ok := byName[normalize(d.Name)]
+		if !ok {
+			// Some drivers do not know the name of their own chip ("Unknown
+			// AMD GPU"). With one card of that maker, Windows knows better.
+			if strings.Contains(strings.ToLower(d.Name), "unknown") {
+				if old, ok = p.onlyGPU(d.Vendor); ok {
+					d.Name = old.Name
+				}
+			}
+		}
+		if ok {
 			if d.Vendor == "other" {
 				d.Vendor = old.Vendor
 			}
@@ -122,13 +132,37 @@ func (p *Profile) ApplyEngineDevices(devs []GPU) {
 		if d.Vendor == "other" {
 			d.Vendor = vendorOf(d.Name)
 		}
-		if isIntegratedName(d.Name) || d.Vendor == "apple" {
+		if isIntegratedName(d.Name) || d.Vendor == "apple" || strings.Contains(strings.ToLower(d.Name), "unknown") && strings.Contains(strings.ToLower(p.CPU), "with radeon") {
 			d.Shared = true
 		}
 		out = append(out, d)
 	}
 	sortGPUs(out)
 	p.GPUs = out
+}
+
+// onlyGPU returns the card of a maker when there is exactly one.
+func (p Profile) onlyGPU(vendor string) (GPU, bool) {
+	var found []GPU
+	for _, g := range p.GPUs {
+		if g.Vendor == vendor && vendor != "other" {
+			found = append(found, g)
+		}
+	}
+	if len(found) != 1 {
+		return GPU{}, false
+	}
+	return found[0], true
+}
+
+// FreeRAM is what a model may take of the memory that is free now. Something
+// stays for other programs: less on small machines, which have little.
+func (p Profile) FreeRAM() uint64 {
+	keep := min(max(p.RAMAvail/4, 512*MiB), 1536*MiB)
+	if p.RAMAvail <= keep {
+		return 0
+	}
+	return p.RAMAvail - keep
 }
 
 var listDeviceRe = regexp.MustCompile(`^\s*([A-Za-z]+[0-9]+):\s+(.+?)\s+\((\d+) MiB,\s*(\d+) MiB free\)`)
@@ -219,7 +253,7 @@ func vendorOf(name string) string {
 
 func isIntegratedName(name string) bool {
 	n := strings.ToLower(name)
-	for _, s := range []string{"uhd graphics", "iris", "hd graphics", "vega 8", "vega 6", "vega 3", "radeon graphics", "780m", "760m", "680m", "660m", "890m", "880m", "8060s", "radeon(tm) graphics", "apple"} {
+	for _, s := range []string{"uhd graphics", "iris", "hd graphics", "vega 11", "vega 10 graphics", "vega 9", "vega 8", "vega 7 ", "vega 6", "vega 3", "vega mobile", "radeon graphics", "780m", "760m", "680m", "660m", "890m", "880m", "8060s", "radeon(tm) graphics", "apple"} {
 		if strings.Contains(n, s) {
 			return true
 		}
