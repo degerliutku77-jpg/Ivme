@@ -48,7 +48,7 @@ func TestExplorePagesAndFilters(t *testing.T) {
 				{"id":"a/Giant-900B-A30B-GGUF","gated":"manual","gguf":{"total":900000000000,"architecture":"llama"}}]`)
 			return
 		}
-		fmt.Fprint(w, `[{"id":"b/Unknown-GGUF"},{"id":"b/Helper-35B-A3B-GGUF","gguf":{"total":30000000,"architecture":"qwen4moe"}}]`)
+		fmt.Fprint(w, `[{"id":"b/Unknown-GGUF"},{"id":"b/Flash-GGUF","gguf":{"total":1700000000,"architecture":"deepseek4"}},{"id":"b/Helper-35B-A3B-GGUF","gguf":{"total":30000000,"architecture":"qwen4moe"}}]`)
 	}))
 	defer hub.Close()
 	a := testApp(t)
@@ -65,16 +65,19 @@ func TestExplorePagesAndFilters(t *testing.T) {
 		return names, rec.Body.String()
 	}
 	names, body := get("q=https://huggingface.co/a/Small-1B-GGUF&kind=tr")
-	if strings.Join(names, " ") != "Small-1B Giant-900B-A30B Unknown Helper-35B-A3B" {
+	if strings.Join(names, " ") != "Small-1B Giant-900B-A30B Unknown Flash Helper-35B-A3B" {
 		t.Fatalf("models %v", names)
 	}
 	if !strings.Contains(body, `"license":"mit"`) || !strings.Contains(body, `"base":"lab/Small-1B"`) || !strings.Contains(body, `"active":30`) || !strings.Contains(body, `"gated":true`) || !strings.Contains(body, `"params":35,`) {
 		t.Fatalf("details missing: %s", body)
 	}
+	if i := strings.Index(body, `"name":"Flash"`); i < 0 || !strings.Contains(body[i:i+120], `"params":0`) {
+		t.Fatalf("a helper file was taken for a small model: %s", body)
+	}
 	if len(asked) != 2 || !strings.Contains(asked[0], "search=a%2FSmall-1B-GGUF") || !strings.Contains(asked[0], "filter=gguf&filter=tr") || !strings.Contains(asked[1], "cursor=TWO") {
 		t.Fatalf("asked %q", asked)
 	}
-	if names, _ := get("fits=1"); strings.Join(names, " ") != "Small-1B" {
+	if names, _ := get("fits=1"); strings.Join(names, " ") != "Small-1B Helper-35B-A3B" {
 		t.Fatalf("models that fit: %v", names)
 	}
 	if _, body := get("sort=hack"); !strings.Contains(body, "unknown filter") {

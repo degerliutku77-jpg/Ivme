@@ -137,7 +137,7 @@
       "tags": ["small", "multilingual"],
       "repo": "unsloth/gemma-4-E2B-it-GGUF",
       "quants": [
-        {"q": "Q4_K_M", "size": 3.1},
+        {"q": "Q4_K_M", "size": 3.1, "diskOnly": 1.6},
         {"q": "Q8_0", "size": 5.1}
       ],
       "desc": {

@@ -391,6 +391,7 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 	if use > GPUFull {
 		plans = driverPlans(m, opts)
 	}
+	plans = append(plans, textPlan(m, opts)...)
 	for i := 0; len(plans) > 0; i++ {
 		p := plans[0]
 		plans = plans[1:]
@@ -422,7 +423,7 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 		r.logs.add(fmt.Sprintf("[ivme] start %d (%s) failed: %v", i+1, p.Name, err))
 		if p.GPU == GPUBasic || p.GPU == GPUFull && engine.DriverFailed(err.Error()) {
 			if use == GPUFull {
-				plans = driverPlans(m, opts)
+				plans = append(driverPlans(m, opts), textPlan(m, opts)...)
 			}
 			use = p.GPU + 1
 			r.mu.Lock()
@@ -647,6 +648,21 @@ func driverPlans(m library.Model, o Options) []Plan {
 	}
 }
 
+// textPlan starts a model that can see pictures without its picture part and
+// with little memory, for when nothing else worked.
+func textPlan(m library.Model, o Options) []Plan {
+	if m.MMProj == "" {
+		return nil
+	}
+	m.MMProj = ""
+	p := Plans(m, o)
+	last := p[len(p)-1]
+	last.Name, last.Args = "text", append(last.Args, "-c", "2048")
+	return []Plan{last}
+}
+
+var fileExists = func(p string) bool { _, err := os.Stat(p); return err == nil }
+
 // ResetGPU tries the graphics card in full again, after the engine or the
 // settings changed.
 func (r *Runner) ResetGPU() {
@@ -658,7 +674,7 @@ func (r *Runner) ResetGPU() {
 // Plans lists the start attempts for a model, from fastest to safest.
 func Plans(m library.Model, o Options) []Plan {
 	base := []string{"-m", m.Main(), "--alias", m.ID, "--no-webui"}
-	if p := m.MMProjPath(); p != "" {
+	if p := m.MMProjPath(); p != "" && fileExists(p) {
 		base = append(base, "--mmproj", p)
 	}
 	ctxSize := o.ContextSize

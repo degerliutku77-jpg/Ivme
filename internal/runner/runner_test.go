@@ -111,6 +111,23 @@ func TestConcurrentEnsureSameModel(t *testing.T) {
 }
 
 func TestPlans(t *testing.T) {
+	old := fileExists
+	defer func() { fileExists = old }()
+	fileExists = func(string) bool { return true }
+	defer func() {
+		// A lost picture file must not stop the model from starting.
+		fileExists = func(string) bool { return false }
+		m := library.Model{ID: "m", Files: []string{"/x.gguf"}, MMProj: "/p.gguf"}
+		for _, p := range append(Plans(m, Options{}), textPlan(m, Options{})...) {
+			if strings.Contains(strings.Join(p.Args, " "), "--mmproj") {
+				t.Errorf("plan %s asks for a missing file", p.Name)
+			}
+		}
+		fileExists = func(string) bool { return true }
+		if p := textPlan(m, Options{}); len(p) != 1 || strings.Contains(strings.Join(p[0].Args, " "), "--mmproj") {
+			t.Errorf("text plan: %+v", p)
+		}
+	}()
 	m := library.Model{ID: "m", Files: []string{"/x.gguf"}, MMProj: "/p.gguf", Settings: library.RunSettings{CPUMoE: 12, Context: 16384}}
 	p := Plans(m, Options{ContextSize: 8192, SaveMemory: true})
 	if len(p) != 4 {

@@ -134,3 +134,13 @@ func TestStreamTooSlow(t *testing.T) {
 		t.Fatalf("too slow to stream: %+v", f)
 	}
 }
+
+// A 7 GB laptop without a card of its own: the tiny model runs best, but one
+// that writes well and still runs comes first. The rest is offered as slower.
+func TestRecommendForSmallLaptop(t *testing.T) {
+	p := profile(0, 7*hw.GiB, 2900*hw.MiB, false)
+	rec := Recommend(Rate(Builtin(), p, Options{ContextSize: 8192, SaveMemory: true}), 3)
+	if len(rec) != 3 || rec[0] != "gemma-4-e2b" {
+		t.Fatalf("recommended: %v", rec)
+	}
+}
