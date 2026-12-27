@@ -40,6 +40,13 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /ivme/events", a.handleEvents)
 	mux.HandleFunc("GET /ivme/catalog", a.handleCatalog)
 	mux.HandleFunc("GET /ivme/hf", a.handleHF)
+	mux.HandleFunc("GET /ivme/explore", a.handleExplore)
+	mux.HandleFunc("GET /ivme/usage", a.handleUsage)
+	mux.HandleFunc("DELETE /ivme/usage", a.handleUsage)
+	mux.HandleFunc("GET /ivme/found", a.handleFound)
+	mux.HandleFunc("POST /ivme/found", a.handleFoundAdd)
+	mux.HandleFunc("GET /ivme/agents", a.handleAgents)
+	mux.HandleFunc("POST /ivme/agents", a.handleAgentConnect)
 	mux.HandleFunc("POST /ivme/pull", a.handlePull)
 	mux.HandleFunc("POST /ivme/download", a.handleDownload)
 	mux.HandleFunc("POST /ivme/model/start", a.handleStart)
@@ -640,7 +647,18 @@ func (a *App) handleProxy(w http.ResponseWriter, r *http.Request) {
 		apiError(w, 503, "model stopped")
 		return
 	}
+	start := time.Now()
 	proxy := &httputil.ReverseProxy{
+		ModifyResponse: func(resp *http.Response) error {
+			if resp.StatusCode == 200 && r.Method == "POST" {
+				resp.Body = &meter{ReadCloser: resp.Body, start: start, stream: strings.HasPrefix(resp.Header.Get("Content-Type"), "text/event-stream"), done: func(u Use) {
+					if err := a.usage.add(time.Now(), m.ID, u); err != nil {
+						a.Log.Printf("usage: %v", err)
+					}
+				}}
+			}
+			return nil
+		},
 		Rewrite: func(pr *httputil.ProxyRequest) {
 			pr.SetURL(target)
 			pr.Out.Host = target.Host

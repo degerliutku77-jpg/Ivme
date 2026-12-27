@@ -107,7 +107,7 @@ func main() {
 	mux.HandleFunc("/v1/models", func(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]any{"object": "list", "data": []map[string]any{{"id": alias, "object": "model"}}})
 	})
-	timings := map[string]any{"prompt_n": 18, "prompt_per_second": 310.2, "predicted_n": 24, "predicted_per_second": tps}
+	timings := map[string]any{"prompt_n": 18, "prompt_per_second": 310.2, "predicted_n": 24, "predicted_ms": 24000 / tps, "predicted_per_second": tps}
 	reply := os.Getenv("FAKE_REPLY")
 	if reply == "" {
 		reply = "Merhaba! Ben yerel olarak çalışan bir modelim. Bu cevap test motorundan geliyor ve gerçek bir model kullanılmıyor."
