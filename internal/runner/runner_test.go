@@ -289,3 +289,35 @@ func TestSwitchKeepsModelARequestWaitsFor(t *testing.T) {
 		t.Fatalf("switched to %s", m.ID)
 	}
 }
+
+// A broken graphics driver must not keep a model from starting, and the next
+// model should not run into it again.
+func TestBrokenDriverFallsBack(t *testing.T) {
+	for _, c := range []struct {
+		bad, profile string
+		attempts     int
+		noGPU        bool
+	}{{"new", "basic", 2, false}, {"all", "nogpu", 3, true}} {
+		t.Run(c.bad, func(t *testing.T) {
+			eng, data := setup(t)
+			t.Setenv("FAKE_BAD_DRIVER", c.bad)
+			r := New(eng, func() Options { return Options{ContextSize: 8192, SaveMemory: true} })
+			defer r.Stop()
+			if err := r.Ensure(context.Background(), model(t, data, "one")); err != nil {
+				t.Fatal(err)
+			}
+			if st := r.Status(); st.Profile != c.profile || st.Attempt != c.attempts || st.NoGPU != c.noGPU {
+				t.Fatalf("first: %+v", st)
+			}
+			if err := r.Ensure(context.Background(), model(t, data, "two")); err != nil {
+				t.Fatal(err)
+			}
+			if st := r.Status(); st.Profile != c.profile || !strings.Contains(strings.Join(st.Args, " "), "-c 8192") {
+				t.Fatalf("second: %+v", st)
+			}
+			if n := strings.Count(strings.Join(r.Logs(0), "\n"), "failed:"); n != 0 {
+				t.Fatalf("the second start failed %d times", n)
+			}
+		})
+	}
+}

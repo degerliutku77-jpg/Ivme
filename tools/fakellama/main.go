@@ -56,6 +56,11 @@ func main() {
 			os.Exit(1)
 		}
 	}
+	// A broken graphics driver: "basic" works without new features, "all" never.
+	if d := os.Getenv("FAKE_BAD_DRIVER"); d != "" && os.Getenv("GGML_VK_VISIBLE_DEVICES") != "," && (d == "all" || os.Getenv("GGML_VK_DISABLE_F16") == "") {
+		fmt.Fprintln(os.Stderr, "ggml_vulkan: shader module creation failed for mul_f32_f32_f32: vk::Device::createShaderModule: ErrorInitializationFailed")
+		os.Exit(9)
+	}
 	model := get("-m")
 	b := make([]byte, 4)
 	f, err := os.Open(model)

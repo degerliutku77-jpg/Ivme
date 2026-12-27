@@ -160,6 +160,23 @@ func (e *Engine) ResetDevices() {
 	e.mu.Unlock()
 }
 
+// NoGPU are the environment variables that hide the graphics card from the
+// engine. Asking for zero layers on the card is not enough: the engine still
+// starts the driver for large batches, and a broken driver ends it.
+// The comma is a list without entries; Windows drops empty variables.
+var NoGPU = []string{"GGML_VK_VISIBLE_DEVICES=,", "CUDA_VISIBLE_DEVICES=-1"}
+
+// BasicGPU turns off the newer features of the card, which some graphics
+// drivers offer but cannot run.
+var BasicGPU = []string{"GGML_VK_DISABLE_F16=1", "GGML_VK_DISABLE_COOPMAT=1", "GGML_VK_DISABLE_COOPMAT2=1",
+	"GGML_VK_DISABLE_INTEGER_DOT_PRODUCT=1", "GGML_VK_DISABLE_BFLOAT16=1", "GGML_VK_DISABLE_DOT2=1"}
+
+var driverRe = regexp.MustCompile(`(?i)shader module creation|pipeline creation failed|createComputePipeline|ErrorInitializationFailed|ErrorDeviceLost|ErrorIncompatibleDriver|ErrorInvalidShader|ErrorFeatureNotPresent|ErrorExtensionNotPresent|ErrorUnknown`)
+
+// DriverFailed reports whether an engine message means that the graphics
+// driver broke, not that something was too big for the card.
+func DriverFailed(msg string) bool { return driverRe.MatchString(msg) }
+
 // LibraryEnv lets the server find the shared libraries shipped next to it.
 func LibraryEnv(dir string) []string {
 	env := os.Environ()

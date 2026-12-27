@@ -111,7 +111,7 @@ const I18N = {
     'chat.placeholder': 'Message {name}', 'chat.send': 'Send', 'chat.stop': 'Stop', 'chat.hint': 'Enter to send, Shift+Enter for a new line',
     'chat.thinking': 'Thinking', 'chat.thought': 'Reasoning', 'chat.loadingModel': 'Loading the model, this can take a while the first time…',
     'chat.stats': '{tps} tokens/s · {n} tokens', 'chat.system': 'System prompt', 'chat.system.placeholder': 'Optional instructions for every answer',
-    'chat.st.ready': 'Ready', 'chat.st.loading': 'Loading', 'chat.st.stopped': 'Not loaded', 'chat.st.failed': 'Failed',
+    'chat.st.ready': 'Ready', 'chat.st.nogpu': 'Ready, on the processor', 'chat.nogpu.why': 'The graphics driver could not run the model, so it runs on the processor and is slower. Updating the driver may fix this.', 'chat.st.loading': 'Loading', 'chat.st.stopped': 'Not loaded', 'chat.st.failed': 'Failed',
     'conn.title': 'Connections', 'conn.sub': 'Use your local models from other apps and coding agents.',
     'conn.api': 'API', 'conn.base': 'OpenAI compatible base URL', 'conn.anthropic': 'Anthropic compatible base URL', 'conn.key': 'API key',
     'conn.key.local': 'Not needed on this computer. Any value works.', 'conn.models': 'Model names', 'conn.test': 'Test', 'conn.test.ok': 'Connected. {n} models available.',
@@ -292,7 +292,7 @@ const I18N = {
     'chat.placeholder': '{name} modeline yaz', 'chat.send': 'Gönder', 'chat.stop': 'Durdur', 'chat.hint': 'Göndermek için Enter, yeni satır için Shift+Enter',
     'chat.thinking': 'Düşünüyor', 'chat.thought': 'Düşünce', 'chat.loadingModel': 'Model yükleniyor, ilk seferde biraz sürebilir…',
     'chat.stats': 'saniyede {tps} token · {n} token', 'chat.system': 'Sistem talimatı', 'chat.system.placeholder': 'Her cevap için isteğe bağlı talimat',
-    'chat.st.ready': 'Hazır', 'chat.st.loading': 'Yükleniyor', 'chat.st.stopped': 'Yüklü değil', 'chat.st.failed': 'Başlatılamadı',
+    'chat.st.ready': 'Hazır', 'chat.st.nogpu': 'Hazır, işlemcide', 'chat.nogpu.why': 'Ekran kartı sürücüsü modeli çalıştıramadı, model işlemcide daha yavaş çalışıyor. Sürücüyü güncellemek çözebilir.', 'chat.st.loading': 'Yükleniyor', 'chat.st.stopped': 'Yüklü değil', 'chat.st.failed': 'Başlatılamadı',
     'conn.title': 'Bağlantılar', 'conn.sub': 'Yerel modellerini başka uygulamalardan ve kodlama ajanlarından kullan.',
     'conn.api': 'API', 'conn.base': 'OpenAI uyumlu adres', 'conn.anthropic': 'Anthropic uyumlu adres', 'conn.key': 'API anahtarı',
     'conn.key.local': 'Bu bilgisayarda gerekmez. Herhangi bir değer olur.', 'conn.models': 'Model adları', 'conn.test': 'Dene', 'conn.test.ok': 'Bağlandı. {n} model kullanılabilir.',
@@ -1517,7 +1517,7 @@ const Chat = {
         note = ['err', st.engine.error || t('chat.engine.missing'), st.engine.error ? t('common.retry') : t('lib.engine.install'), () => installEngine()];
       }
     } else if (m && r.modelId === m.id) {
-      if (r.state === 'ready') { cls = 'fast'; txt = t('chat.st.ready'); }
+      if (r.state === 'ready') { cls = r.noGpu ? 'warn' : 'fast'; txt = t(r.noGpu ? 'chat.st.nogpu' : 'chat.st.ready'); }
       else if (r.state === 'loading') { cls = 'run'; txt = t('lib.loading', { s: Math.max(0, Math.round((Date.now() - new Date(r.since).getTime()) / 1000)) }); }
       else if (r.state === 'failed') {
         cls = 'err'; txt = t('chat.st.failed');
@@ -1526,7 +1526,8 @@ const Chat = {
       }
     }
     this.status.className = 'badge ' + cls;
-    this.status.title = m && m.local && r.modelId === m.id && r.error ? r.error : '';
+    this.status.title = m && m.local && r.modelId === m.id ? r.error || (r.noGpu ? t('chat.nogpu.why') : '') : '';
+    if (r.noGpu && m && r.modelId === m.id && !S.noGpuTold) { S.noGpuTold = true; toast(t('chat.nogpu.why')); }
     this.status.textContent = txt;
     const noteSig = note ? note[0] + note[1] : '';
     if (this.note && noteSig !== this.noteSig) {

@@ -87,6 +87,8 @@ type Status struct {
 	Args     []string  `json:"args,omitempty"`
 	Active   int32     `json:"active"`
 	LastUse  time.Time `json:"lastUse"`
+	// NoGPU: the graphics driver failed and the model runs on the processor.
+	NoGPU bool `json:"noGpu,omitempty"`
 }
 
 // Runner owns the server process.
@@ -111,6 +113,7 @@ type Runner struct {
 	switchMu sync.Mutex
 	held     map[string]int     // requests waiting for a model, by model ID
 	drop     context.CancelFunc // gives up the last Switch
+	gpu      GPUUse             // lowered when the graphics driver fails
 	active   atomic.Int32
 	lastUse  atomic.Int64
 	logs     ring
@@ -205,6 +208,7 @@ func (r *Runner) Status() Status {
 	if r.state != Stopped {
 		s.ModelID, s.Name, s.Args = r.model.ID, r.model.Name, r.args
 		s.LastLine = r.logs.last()
+		s.NoGPU = r.state == Ready && r.gpu >= GPUNone
 	}
 	return s
 }
@@ -380,7 +384,19 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 
 	opts := r.opts()
 	var lastErr error
-	for i, p := range Plans(m, opts) {
+	r.mu.Lock()
+	use := r.gpu // what the driver could do last time
+	r.mu.Unlock()
+	plans := Plans(m, opts)
+	if use > GPUFull {
+		plans = driverPlans(m, opts)
+	}
+	for i := 0; len(plans) > 0; i++ {
+		p := plans[0]
+		plans = plans[1:]
+		if p.GPU < use {
+			continue
+		}
 		if !r.current(gen) {
 			return // stopped or replaced while loading
 		}
@@ -388,7 +404,7 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 		r.attempt, r.profile = i+1, p.Name
 		r.mu.Unlock()
 		r.logs.add(fmt.Sprintf("[ivme] attempt %d (%s): %s", i+1, p.Name, strings.Join(p.Args, " ")))
-		err := r.launch(gen, exe, prefix, dir, p.Args, loadTimeout(m.Size))
+		err := r.launch(gen, exe, prefix, dir, p, loadTimeout(m.Size))
 		if err == nil {
 			r.logs.add(fmt.Sprintf("[ivme] %s is ready", m.ID))
 			finish(Ready, "")
@@ -400,6 +416,16 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 			return
 		}
 		r.logs.add(fmt.Sprintf("[ivme] start %d (%s) failed: %v", i+1, p.Name, err))
+		if p.GPU < GPUNone && engine.DriverFailed(err.Error()) {
+			if use == GPUFull {
+				plans = driverPlans(m, opts)
+			}
+			use = p.GPU + 1
+			r.mu.Lock()
+			r.gpu = use
+			r.mu.Unlock()
+			r.logs.add("[ivme] the graphics driver failed, using less of the graphics card")
+		}
 	}
 	msg := "could not start the model"
 	if lastErr != nil {
@@ -435,16 +461,16 @@ func loadTimeout(size int64) time.Duration {
 }
 
 // launch starts one attempt and waits for /health.
-func (r *Runner) launch(gen int, exe string, prefix []string, dir string, planArgs []string, wait time.Duration) error {
+func (r *Runner) launch(gen int, exe string, prefix []string, dir string, plan Plan, wait time.Duration) error {
 	port, err := freePort()
 	if err != nil {
 		return err
 	}
-	args := append(append([]string{}, prefix...), planArgs...)
+	args := append(append([]string{}, prefix...), plan.Args...)
 	args = append(args, "--host", "127.0.0.1", "--port", strconv.Itoa(port))
 	cmd := exec.Command(exe, args...)
 	cmd.Dir = dir
-	cmd.Env = engine.LibraryEnv(dir)
+	cmd.Env = append(engine.LibraryEnv(dir), plan.Env...)
 	platform.PrepareChild(cmd)
 	pr, pw := io.Pipe()
 	cmd.Stdout, cmd.Stderr = pw, pw
@@ -585,6 +611,40 @@ func (r *Runner) IdleLoop(ctx context.Context, idle func() time.Duration) {
 type Plan struct {
 	Name string
 	Args []string
+	Env  []string
+	// GPU is what the plan asks of the graphics driver.
+	GPU GPUUse
+}
+
+// GPUUse orders the plans by how little they need from the graphics driver.
+type GPUUse int
+
+const (
+	GPUFull  GPUUse = iota
+	GPUBasic        // without the driver's newer features
+	GPUNone         // the engine does not see the card
+	GPULast         // last try, for any failure
+)
+
+// driverPlans are tried when the graphics driver itself failed: the usual
+// settings with less of the card.
+func driverPlans(m library.Model, o Options) []Plan {
+	plans := Plans(m, o)
+	std, last := plans[len(plans)-3], plans[len(plans)-1]
+	cpu := append(append([]string{}, std.Args...), "-ngl", "0")
+	return []Plan{
+		{Name: "basic", Args: std.Args, Env: engine.BasicGPU, GPU: GPUBasic},
+		{Name: "nogpu", Args: cpu, Env: engine.NoGPU, GPU: GPUNone},
+		last,
+	}
+}
+
+// ResetGPU tries the graphics card in full again, after the engine or the
+// settings changed.
+func (r *Runner) ResetGPU() {
+	r.mu.Lock()
+	r.gpu = GPUFull
+	r.mu.Unlock()
 }
 
 // Plans lists the start attempts for a model, from fastest to safest.
@@ -634,7 +694,7 @@ func Plans(m library.Model, o Options) []Plan {
 			if o.SaveMemory {
 				kv = []string{"-ctk", "q8_0", "-ctv", "q8_0"}
 			}
-			plans = append(plans, Plan{"tiered", withCtx(join(base, tier, kv, rec, m.Spec, extra), Context(m, o))})
+			plans = append(plans, Plan{Name: "tiered", Args: withCtx(join(base, tier, kv, rec, m.Spec, extra), Context(m, o))})
 		}
 	}
 	if o.SaveMemory || len(m.Spec) > 0 {
@@ -642,15 +702,15 @@ func Plans(m library.Model, o Options) []Plan {
 		if o.SaveMemory {
 			kv = []string{"-ctk", "q8_0", "-ctv", "q8_0"}
 		}
-		plans = append(plans, Plan{"fast", withCtx(join(base, manual, kv, rec, m.Spec, extra), ctxSize)})
+		plans = append(plans, Plan{Name: "fast", Args: withCtx(join(base, manual, kv, rec, m.Spec, extra), ctxSize)})
 	}
-	plans = append(plans, Plan{"standard", withCtx(join(base, manual, rec, extra), ctxSize)})
+	plans = append(plans, Plan{Name: "standard", Args: withCtx(join(base, manual, rec, extra), ctxSize)})
 	small := 4096
 	if ctxSize > 0 && ctxSize < small {
 		small = ctxSize
 	}
-	plans = append(plans, Plan{"safe", withCtx(join(base, rec, []string{"-fa", "off"}), small)})
-	plans = append(plans, Plan{"cpu", withCtx(join(base, rec, []string{"-ngl", "0", "-fa", "off"}), small)})
+	plans = append(plans, Plan{Name: "safe", Args: withCtx(join(base, rec, []string{"-fa", "off"}), small)})
+	plans = append(plans, Plan{Name: "cpu", Args: withCtx(join(base, rec, []string{"-ngl", "0", "-fa", "off"}), small), Env: engine.NoGPU, GPU: GPULast})
 	return plans
 }
 

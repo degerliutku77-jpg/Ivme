@@ -477,3 +477,4 @@ textarea.img-prompt { font-size: 16px; line-height: 1.5; resize: vertical; min-h
 .chat-main > .banner .text { flex: 1 1 340px; }
 .fail-line { margin-top: 6px; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
 .chat-main > .banner .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge.warn { background: var(--warn-weak); color: var(--warn); }
