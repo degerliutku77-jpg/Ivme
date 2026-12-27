@@ -24,6 +24,18 @@ func LatestRelease(ctx context.Context, client *http.Client, releases, goos, goa
 	if releases == "" {
 		releases = DefaultReleases
 	}
+	rel, err := LatestNamed(ctx, client, releases, func(tag string) []string { return guessAssets(tag, goos, goarch, backend) })
+	if errors.Is(err, errNoAssets) {
+		err = fmt.Errorf("llama.cpp %s has no build for %s/%s (%s)", rel.Tag, goos, goarch, backend)
+	}
+	return rel, err
+}
+
+var errNoAssets = errors.New("github: the newest release has no file for this computer")
+
+// LatestNamed finds the newest release from the web page redirect and keeps
+// the files of names(tag) that exist.
+func LatestNamed(ctx context.Context, client *http.Client, releases string, names func(tag string) []string) (Release, error) {
 	noFollow := *client
 	noFollow.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	req, err := http.NewRequestWithContext(ctx, "HEAD", releases+"/latest", nil)
@@ -46,7 +58,7 @@ func LatestRelease(ctx context.Context, client *http.Client, releases, goos, goa
 		return Release{}, fmt.Errorf("github: unexpected release address %q", loc)
 	}
 	rel := Release{Tag: tag, Published: time.Now()}
-	for _, name := range guessAssets(tag, goos, goarch, backend) {
+	for _, name := range names(tag) {
 		u := releases + "/download/" + tag + "/" + name
 		size, err := headSize(ctx, client, u)
 		if err != nil {
@@ -55,7 +67,7 @@ func LatestRelease(ctx context.Context, client *http.Client, releases, goos, goa
 		rel.Assets = append(rel.Assets, Asset{Name: name, URL: u, Size: size})
 	}
 	if len(rel.Assets) == 0 {
-		return Release{}, fmt.Errorf("llama.cpp %s has no build for %s/%s (%s)", tag, goos, goarch, backend)
+		return rel, errNoAssets
 	}
 	return rel, nil
 }
