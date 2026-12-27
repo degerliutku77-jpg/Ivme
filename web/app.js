@@ -60,7 +60,7 @@ const I18N = {
     'why.cloud.limit': '{p}: too many requests or the free limit is used up. Wait a little or pick another model.',
     'why.cloud.busy': '{p} is very busy right now (Ivme tried again). Press ↻ in a minute, or pick another model.',
     'why.ollama': 'This model comes from Ollama. Ollama keeps some new models (vision ones especially) in its own variant of the format, which llama.cpp cannot open. The regular GGUF build of the same model works: find it in Discover.',
-    'why.ollama.find': 'Find the GGUF build', 'why.crash': 'The engine stopped while reading the model without saying why. The file may be damaged or made for another program; the logs have the details.',
+    'why.ollama.find': 'Find the GGUF build', 'why.crash': 'The engine closed while reading the model. The logs have the details.',
     'fit.stream': 'From SSD', 'fitwhy.stream': 'Bigger than the memory, but only a few experts work per word: the rest is read from the SSD. Slow, but it runs.',
     'tier.gpu': 'Graphics card', 'tier.ram': 'RAM', 'tier.ssd': 'SSD', 'tier.allgpu': 'All on the graphics card',
     'tier.help': 'Where the model lives: the graphics card is fastest, then RAM, then the SSD. Experts are moved between them as they are needed.',
@@ -241,7 +241,7 @@ const I18N = {
     'why.cloud.limit': '{p}: çok fazla istek ya da ücretsiz kota doldu. Biraz bekle ya da başka bir model seç.',
     'why.cloud.busy': '{p} şu an çok yoğun (Ivme tekrar denedi). Bir dakika sonra ↻ butonuna bas ya da başka bir model seç.',
     'why.ollama': "Bu model Ollama'dan geliyor. Ollama bazı yeni modelleri (özellikle resim görebilenleri) kendine özel bir biçimde saklıyor ve llama.cpp bunları açamıyor. Aynı modelin normal GGUF sürümü çalışır, Keşfet'ten bulabilirsin.",
-    'why.ollama.find': 'GGUF sürümünü bul', 'why.crash': 'Motor modeli okurken bir şey söylemeden kapandı. Dosya bozuk olabilir ya da başka bir program için hazırlanmış olabilir; ayrıntılar günlüklerde.',
+    'why.ollama.find': 'GGUF sürümünü bul', 'why.crash': 'Motor modeli açarken kapandı. Ayrıntılar günlüklerde.',
     'fit.stream': "SSD'den", 'fitwhy.stream': "Bellekten büyük ama her kelimede sadece birkaç uzman çalışıyor: gerisi SSD'den okunur. Yavaş ama çalışır.",
     'tier.gpu': 'Ekran kartı', 'tier.ram': 'RAM', 'tier.ssd': 'SSD', 'tier.allgpu': 'Tamamı ekran kartında',
     'tier.help': "Modelin nerede durduğu: en hızlısı ekran kartı, sonra RAM, sonra SSD. Uzmanlar gerektikçe aralarında taşınır.",
@@ -499,7 +499,7 @@ function explain(msg) {
   if (/unable to allocate|failed to allocate|out of memory|ErrorOutOfDeviceMemory|cudaMalloc|\bOOM\b/i.test(msg)) return t('why.oom');
   if (/unknown (model )?architecture|unsupported model|invalid model|failed to load model.*(version|type)/i.test(msg)) return t('why.arch');
   if (/vulkan|vk_|no (usable )?devices|ggml_cuda_init|CUDA driver/i.test(msg)) return t('why.gpu');
-  if (/no such file|cannot find|not found/i.test(msg)) return t('why.file');
+  if (/no such file|cannot find|file not found|failed to open/i.test(msg)) return t('why.file');
   return '';
 }
 
@@ -1019,7 +1019,7 @@ const Library = {
         h('div', { class: 'sub', title: m.path, text: sub }),
         m.missing ? null : tierBar(m.split),
         mine && r.state === 'failed' && r.error ? h('div', { class: 'sub', style: { color: 'var(--bad)' }, title: r.error, text: failWhy(m, r.error) }) : null,
-        mine && r.state === 'failed' && m.source === 'ollama' ? h('button', { class: 'btn sm', style: { marginTop: '6px' }, onclick: () => findGGUF(m) }, t('why.ollama.find')) : null),
+        mine && r.state === 'failed' && ollamaFormat(m, r.error) ? h('button', { class: 'btn sm', style: { marginTop: '6px' }, onclick: () => findGGUF(m) }, t('why.ollama.find')) : null),
       h('div', { class: 'actions' }, actions));
   },
   async importOllama(ids) {
@@ -1536,10 +1536,10 @@ const Chat = {
       if (note) {
         this.note.className = 'banner ' + note[0];
         const lm = note[4];
-        this.note.append(h('div', { class: 'text' }, h('span', { class: 'small', text: note[1] })),
-          lm && lm.source === 'ollama' ? h('button', { class: 'btn sm primary', onclick: () => findGGUF(lm) }, t('why.ollama.find')) : null,
+        this.note.append(h('div', { class: 'text' }, h('span', { class: 'small', text: note[1] }), lm && failLine(r.error) ? h('div', { class: 'fail-line', text: failLine(r.error) }) : null),
+          h('div', { class: 'acts' }, ollamaFormat(lm, r.error) ? h('button', { class: 'btn sm primary', onclick: () => findGGUF(lm) }, t('why.ollama.find')) : null,
           h('button', { class: 'btn sm', onclick: note[3] }, note[2]),
-          h('button', { class: 'btn sm ghost', onclick: () => showLogs() }, t('st.logs')));
+          h('button', { class: 'btn sm ghost', onclick: () => showLogs() }, t('st.logs'))));
       }
     }
     // The engine finished installing while this page was open: load the model.
@@ -1982,10 +1982,16 @@ const Chat = {
 
 // failWhy explains why a model did not start, in a sentence or two; the
 // full engine output stays in the logs.
+function ollamaFormat(m, err) {
+  return !!m && m.source === 'ollama' && /key not found in model|missing tensor|wrong number of tensors|wrong shape|unknown (model )?architecture|error loading model hyperparameters/i.test(err || '');
+}
+// failLine is what the engine itself said, for the small print.
+function failLine(err) { return (err || '').replace(/^.*?exited while loading/, '').replace(/^\s*:\s*/, '').trim().slice(0, 300); }
 function failWhy(m, err) {
+  // Only these errors mean the file itself is Ollama's own variant.
+  if (ollamaFormat(m, err)) return t('why.ollama');
   const why = explain(err);
   if (why) return why;
-  if (m && m.source === 'ollama' && /exited while loading/.test(err || '')) return t('why.ollama');
   if (/exited while loading/.test(err || '')) return t('why.crash');
   return (err || '').length > 220 ? err.slice(0, 220) + '…' : (err || '');
 }
