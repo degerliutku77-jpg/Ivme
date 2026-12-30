@@ -679,7 +679,7 @@ const S = {
 
 function libSig(st) {
   return JSON.stringify([
-    (st.library || []).map((m) => [m.id, m.missing, m.bench && m.bench.generate, m.settings]),
+    (st.library || []).map((m) => [m.id, m.missing, m.bench && m.bench.generate, m.settings, m.split]),
     (st.downloads || []).map((d) => [d.id, d.state, d.phase]),
     st.runner.state, st.runner.modelId, st.runner.error, st.engine.installed, st.engine.tag,
     st.storage && st.storage.available, st.engine.error,

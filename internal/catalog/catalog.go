@@ -190,7 +190,7 @@ func Estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB fl
 	if g, ok := p.MainGPU(); ok && g.Shared && g.Vendor == "apple" {
 		mc = tiers.Machine{RAM: gpu}
 	}
-	f.Split = tiers.Plan(tiers.Model{Size: size, ExpertShare: share, KV: uint64(kvPerTok * float64(ctx))}, mc)
+	f.Split = tiers.Plan(tiers.Model{Size: size, Table: diskOnly, ExpertShare: share, KV: uint64(kvPerTok * float64(ctx))}, mc)
 	if size > p.DiskFree && p.DiskFree > 0 {
 		f.Level, f.Where = NoSpace, "disk"
 		return f

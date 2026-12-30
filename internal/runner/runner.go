@@ -71,7 +71,20 @@ func Tiers(m library.Model, o Options) tiers.Split {
 	if o.SaveMemory {
 		kv /= 2
 	}
-	return tiers.Plan(tiers.Model{Size: uint64(m.Size), ExpertShare: m.Info.ExpertShare, ExpertLayers: m.Info.ExpertLayers, KV: kv}, o.Machine)
+	t := tiers.Model{Size: uint64(m.Size), ExpertShare: m.Info.ExpertShare, ExpertLayers: m.Info.ExpertLayers}
+	if w := m.Weights; w.Total > w.Table {
+		t.Table, t.ExpertShare, t.ExpertLayers = w.Table, float64(w.Experts)/float64(w.Total-w.Table), w.ExpertLayers
+		if m.Info.Layers > 0 && w.KVLayers < m.Info.Layers {
+			kv = kv / uint64(m.Info.Layers) * uint64(w.KVLayers)
+		}
+	}
+	t.KV = kv
+	if p := m.MMProjPath(); p != "" {
+		if fi, err := os.Stat(p); err == nil {
+			t.Extra = uint64(fi.Size()) + 300<<20
+		}
+	}
+	return tiers.Plan(t, o.Machine)
 }
 
 // Status is reported to the UI.
@@ -711,7 +724,7 @@ func Plans(m library.Model, o Options) []Plan {
 	// cache and as many experts as fit go on the card, the other experts
 	// stay memory-mapped in RAM and on the SSD. This is the fastest layout
 	// llama.cpp has for these models, so it is tried first.
-	if len(manual) == 0 && m.Info.ExpertLayers > 0 {
+	if len(manual) == 0 {
 		if sp := Tiers(m, o); sp.CPUMoE > 0 {
 			tier := []string{"-ngl", "999", "--n-cpu-moe", strconv.Itoa(sp.CPUMoE), "-fa", "on", "-b", "2048", "-ub", "1024"}
 			var kv []string

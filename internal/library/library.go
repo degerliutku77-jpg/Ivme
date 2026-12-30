@@ -56,6 +56,8 @@ type Model struct {
 	// Filled in from the catalog when the model starts; never saved.
 	Args []string `json:"-"`
 	Spec []string `json:"-"`
+	// Weights is measured from the files, zero until then.
+	Weights gguf.Weights `json:"-"`
 }
 
 // Owned reports whether Ivme manages the files of this model.

@@ -205,7 +205,7 @@ func (a *App) State() StateView {
 	}
 	opts := runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory, Machine: a.machine()}
 	for _, m := range a.Lib.List() {
-		m = a.withExperts(m)
+		m = a.weigh(m, false)
 		mv := ModelView{Model: m, Path: m.Main(), Missing: len(m.Missing()) > 0, Owned: m.Owned(), CanSkipThinking: a.canSkipThinking(m), Split: runner.Tiers(m, opts)}
 		if m.Owned() {
 			st.Used += m.Size

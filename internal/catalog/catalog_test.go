@@ -144,3 +144,16 @@ func TestRecommendForSmallLaptop(t *testing.T) {
 		t.Fatalf("recommended: %v", rec)
 	}
 }
+
+// The engine places a model on the graphics card by itself, but only while
+// nothing names a place for single tensors.
+func TestArgsLeavePlacementToTheEngine(t *testing.T) {
+	for _, m := range Builtin().Models {
+		for _, a := range append(append([]string{}, m.Args...), m.Spec...) {
+			switch a {
+			case "-ot", "--override-tensor", "-ngl", "--n-cpu-moe", "--cpu-moe":
+				t.Errorf("%s: %s turns off the automatic placement", m.ID, a)
+			}
+		}
+	}
+}

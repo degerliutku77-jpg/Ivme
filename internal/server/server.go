@@ -66,7 +66,7 @@ type App struct {
 	profile  hw.Profile
 	profAt   time.Time
 	hfMu     sync.Mutex
-	experts  sync.Map // model file -> [expert share, expert layers]
+	weights  sync.Map // model file -> gguf.Weights
 	thinks   sync.Map // model file -> whether its thinking can be turned off
 	hfCache  map[string]hfEntry
 	clients  atomic.Int32
@@ -133,25 +133,33 @@ func (a *App) prepare(m library.Model) library.Model {
 	if ok {
 		m.Args, m.Spec = c.Args, c.Spec
 	}
-	return a.withExperts(m)
+	return a.weigh(m, true)
 }
 
-// withExperts fills in how much of an MoE model is experts, for models
-// added before Ivme measured it. The answer is kept for each file.
-func (a *App) withExperts(m library.Model) library.Model {
-	if m.Info.Experts <= 1 || m.Info.ExpertLayers > 0 || len(m.Missing()) > 0 {
-		return m
-	}
+// weigh fills in what the model's tensors take. Every file is read once: at
+// once when the model is about to start, else in the background.
+func (a *App) weigh(m library.Model, now bool) library.Model {
 	path := m.Main()
-	if v, ok := a.experts.Load(path); ok {
-		e := v.([2]float64)
-		m.Info.ExpertShare, m.Info.ExpertLayers = e[0], int(e[1])
+	if v, ok := a.weights.Load(path); ok && (!now || v.(gguf.Weights).Total > 0) {
+		m.Weights = v.(gguf.Weights)
 		return m
 	}
-	if info, err := gguf.ReadFile(path); err == nil {
-		m.Info.ExpertShare, m.Info.ExpertLayers = info.ExpertShare, info.ExpertLayers
+	if len(m.Missing()) > 0 {
+		return m
 	}
-	a.experts.Store(path, [2]float64{m.Info.ExpertShare, float64(m.Info.ExpertLayers)})
+	paths := make([]string, len(m.Files))
+	for i := range m.Files {
+		paths[i] = m.Path(i)
+	}
+	if now {
+		m.Weights, _ = gguf.Measure(paths)
+		a.weights.Store(path, m.Weights)
+	} else if _, busy := a.weights.LoadOrStore(path, gguf.Weights{}); !busy {
+		go func() {
+			w, _ := gguf.Measure(paths)
+			a.weights.Store(path, w)
+		}()
+	}
 	return m
 }
 
