@@ -22,6 +22,7 @@ import (
 	"ivme/internal/hw"
 	"ivme/internal/library"
 	"ivme/internal/ollama"
+	"ivme/internal/runner"
 )
 
 // QuantView is a downloadable variant with its verdict for this machine.
@@ -327,7 +328,55 @@ func (a *App) InstallEngine(ctx context.Context, backend string) (string, error)
 		a.forgetProfile()
 		return nil
 	}
+	job.Urgent = true // small, and models wait for it
 	return a.DL.Add(job), nil
+}
+
+// withEngine starts a model with start. When the installed engine cannot run
+// it, the newest one is installed and start gets a second try. stay reports
+// whether the model is still wanted by then.
+func (a *App) withEngine(ctx context.Context, id string, stay func() bool, start func() error) error {
+	err := start()
+	if err == nil || ctx.Err() != nil || !engine.Unfit(err.Error()) {
+		return err
+	}
+	if uerr := a.renewEngine(ctx, id); uerr != nil {
+		a.Log.Printf("%s: %v; looking for a newer engine: %v", id, err, uerr)
+		return err
+	}
+	if !stay() {
+		return runner.ErrReplaced
+	}
+	a.Log.Printf("%s: trying again with the new engine", id)
+	return start()
+}
+
+// renewEngine installs the newest engine for a model that needs it.
+func (a *App) renewEngine(ctx context.Context, id string) error {
+	before, _ := a.Eng.Current()
+	a.renewMu.Lock()
+	defer a.renewMu.Unlock()
+	if now, _ := a.Eng.Current(); now.Server != before.Server {
+		return nil // another request just did it
+	}
+	a.renewing.Store(id)
+	defer a.renewing.Store("")
+	job := ""
+	for _, s := range a.DL.List() {
+		if s.Kind == "engine" && (s.State == download.Queued || s.State == download.Running) {
+			job = s.ID
+		}
+	}
+	if job == "" {
+		var err error
+		if job, err = a.InstallEngine(ctx, before.Backend); err != nil {
+			return err
+		}
+	}
+	if s := a.DL.Wait(ctx, job); s.State != download.Done {
+		return fmt.Errorf("engine download %s: %s", s.State, s.Error)
+	}
+	return nil
 }
 
 // ImportLocal registers GGUF files that already exist on disk.

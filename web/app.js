@@ -101,7 +101,7 @@ const I18N = {
     'lib.speed': '{v} tokens/s', 'lib.nospeed': 'Speed not measured',
     'lib.src.catalog': 'Catalog', 'lib.src.hf': 'Hugging Face', 'lib.src.ollama': 'Ollama', 'lib.src.local': 'Local file',
     'lib.pause': 'Pause', 'lib.resume': 'Resume', 'lib.dismiss': 'Dismiss', 'lib.eta': '{t} left',
-    'lib.st.queued': 'Waiting', 'lib.st.paused': 'Paused', 'lib.st.failed': 'Failed', 'lib.st.done': 'Done', 'lib.st.canceled': 'Canceled', 'lib.st.verify': 'Checking the file', 'lib.st.move': 'Moving', 'lib.st.finish': 'Finishing',
+    'lib.st.queued': 'Waiting', 'lib.st.paused': 'Paused', 'lib.st.failed': 'Failed', 'lib.st.done': 'Done', 'lib.st.canceled': 'Canceled', 'lib.st.verify': 'Checking the file, big ones take a few minutes', 'lib.st.move': 'Moving', 'lib.st.finish': 'Finishing',
     'lib.removeq': 'Remove {name}?', 'lib.removeq.owned': 'The downloaded files ({s}) will be deleted.', 'lib.removeq.ref': 'Only the entry is removed; the file stays where it is.',
     'lib.removed': 'Removed',
     'lib.benched': '{name}: {v} tokens/s',
@@ -201,7 +201,8 @@ const I18N = {
     'side.model.none': 'No model loaded', 'side.model.loading': 'Loading {name}',
     'err.engine': 'The engine is still being installed.',
     'why.oom': 'Not enough memory. Try a smaller variant, a shorter context in Settings, or close other programs.',
-    'why.arch': 'This engine version does not know this model yet. Update the engine in Settings.',
+    'why.arch': 'The installed engine does not know this model. Ivme looks for a newer engine each time you start it, so check your internet connection and try again.',
+    'app.refresh': 'Refresh page', 'app.refresh.busy': 'An answer is still being written. Refreshing stops it.', 'app.newer': 'Ivme {v} is out', 'app.newer.get': 'Download', 'eng.renew': 'Updating engine', 'eng.renew.p': 'Updating engine {p}%', 'eng.renew.sub': '{name} needs a newer engine. Ivme is installing it and starts the model by itself.',
     'why.gpu': 'The graphics driver could not start the engine. Update the driver or choose CPU in Settings.',
     'why.file': 'A model file is missing or was moved.',
   },
@@ -302,7 +303,7 @@ const I18N = {
     'lib.speed': 'saniyede {v} token', 'lib.nospeed': 'Hız ölçülmedi',
     'lib.src.catalog': 'Katalog', 'lib.src.hf': 'Hugging Face', 'lib.src.ollama': 'Ollama', 'lib.src.local': 'Yerel dosya',
     'lib.pause': 'Duraklat', 'lib.resume': 'Devam et', 'lib.dismiss': 'Gizle', 'lib.eta': '{t} kaldı',
-    'lib.st.queued': 'Sırada', 'lib.st.paused': 'Duraklatıldı', 'lib.st.failed': 'Başarısız', 'lib.st.done': 'Tamamlandı', 'lib.st.canceled': 'İptal edildi', 'lib.st.verify': 'Dosya kontrol ediliyor', 'lib.st.move': 'Taşınıyor', 'lib.st.finish': 'Bitiriliyor',
+    'lib.st.queued': 'Sırada', 'lib.st.paused': 'Duraklatıldı', 'lib.st.failed': 'Başarısız', 'lib.st.done': 'Tamamlandı', 'lib.st.canceled': 'İptal edildi', 'lib.st.verify': 'Dosya kontrol ediliyor, büyük dosyalarda birkaç dakika sürer', 'lib.st.move': 'Taşınıyor', 'lib.st.finish': 'Bitiriliyor',
     'lib.removeq': '{name} kaldırılsın mı?', 'lib.removeq.owned': 'İndirilen dosyalar ({s}) silinecek.', 'lib.removeq.ref': 'Sadece listeden çıkar, dosya yerinde kalır.',
     'lib.removed': 'Kaldırıldı',
     'lib.benched': '{name}: saniyede {v} token',
@@ -402,7 +403,8 @@ const I18N = {
     'side.model.none': 'Yüklü model yok', 'side.model.loading': '{name} yükleniyor',
     'err.engine': 'Motor hâlâ kuruluyor.',
     'why.oom': 'Bellek yetmedi. Daha küçük bir sürüm dene, Ayarlar\'dan bağlam uzunluğunu düşür ya da diğer programları kapat.',
-    'why.arch': 'Motorun bu sürümü bu modeli henüz tanımıyor. Ayarlar\'dan motoru güncelle.',
+    'why.arch': 'Kurulu motor bu modeli tanımıyor. Ivme her başlatmada daha yeni motor arar: internet bağlantını kontrol edip tekrar dene.',
+    'app.refresh': 'Sayfayı yenile', 'app.refresh.busy': 'Şu an bir cevap yazılıyor. Yenilersen yarıda kesilir.', 'app.newer': 'Ivme {v} çıktı', 'app.newer.get': 'İndir', 'eng.renew': 'Motor yenileniyor', 'eng.renew.p': 'Motor yenileniyor %{p}', 'eng.renew.sub': '{name} daha yeni bir motor istiyor. Ivme onu kuruyor, bitince modeli kendisi başlatacak.',
     'why.gpu': 'Ekran kartı sürücüsü motoru başlatamadı. Sürücüyü güncelle ya da Ayarlar\'dan CPU\'yu seç.',
     'why.file': 'Model dosyalarından biri eksik ya da yeri değişmiş.',
   },
@@ -546,7 +548,7 @@ function explain(msg) {
   if (!msg) return '';
   if (/engine is not installed/.test(msg)) return t('why.engine');
   if (/unable to allocate|failed to allocate|out of memory|ErrorOutOfDeviceMemory|cudaMalloc|\bOOM\b/i.test(msg)) return t('why.oom');
-  if (/unknown (model )?architecture|unsupported model|invalid model|failed to load model.*(version|type)/i.test(msg)) return t('why.arch');
+  if (/unknown (model )?architecture|error loading model:.*(tensor|key not found|pre-tokenizer)|unsupported model|invalid model|failed to load model.*(version|type)/i.test(msg)) return t('why.arch');
   if (/vulkan|vk_|no (usable )?devices|ggml_cuda_init|CUDA driver/i.test(msg)) return t('why.gpu');
   if (/no such file|cannot find|file not found|failed to open/i.test(msg)) return t('why.file');
   return '';
@@ -681,9 +683,21 @@ function libSig(st) {
   return JSON.stringify([
     (st.library || []).map((m) => [m.id, m.missing, m.bench && m.bench.generate, m.settings, m.split]),
     (st.downloads || []).map((d) => [d.id, d.state, d.phase]),
-    st.runner.state, st.runner.modelId, st.runner.error, st.engine.installed, st.engine.tag,
+    st.runner.state, st.runner.modelId, st.runner.error, st.engine.installed, st.engine.tag, st.engine.renewing,
     st.storage && st.storage.available, st.engine.error,
   ]);
+}
+
+// jobPct is what the bar shows: the check of a file has its own.
+function jobPct(j) {
+  if (j.state === 'running' && j.phase === 'verify') return j.checked || 0;
+  return j.total ? j.done * 100 / j.total : 0;
+}
+
+// renewText says how far the engine update for a model is.
+function renewText() {
+  const j = (S.state.downloads || []).find((d) => d.kind === 'engine' && d.state === 'running');
+  return j && j.total ? t('eng.renew.p', { p: Math.floor(j.done * 100 / j.total) }) : t('eng.renew');
 }
 
 function jobTitle(j) {
@@ -1116,7 +1130,7 @@ const Library = {
   },
   jobText(j) {
     if (j.state === 'running') {
-      if (j.phase === 'verify') return t('lib.st.verify');
+      if (j.phase === 'verify') return t('lib.st.verify') + ' · ' + (j.checked || 0) + '%';
       if (j.phase === 'finish') return t('lib.st.finish');
       const parts = [(j.kind === 'move' ? t('lib.st.move') + ' · ' : '') + fmtSize(j.done) + ' / ' + fmtSize(j.total)];
       if (j.speed > 0) parts.push(fmtNum(j.speed / 1e6, 1) + ' MB/s');
@@ -1127,7 +1141,7 @@ const Library = {
     return t('lib.st.' + j.state) + ' · ' + fmtSize(j.done) + ' / ' + fmtSize(j.total);
   },
   jobRow(j) {
-    const pct = j.total ? (j.done * 100 / j.total) : 0;
+    const pct = jobPct(j);
     const act = (a) => async () => { try { await api('/ivme/download', { id: j.id, action: a }); } catch (e) { fail(e); } };
     const buttons = [];
     if (j.state === 'running' || j.state === 'queued') buttons.push(h('button', { class: 'btn sm', onclick: act('pause') }, t('lib.pause')));
@@ -1146,7 +1160,7 @@ const Library = {
       const row = this.root.querySelector('[data-job="' + j.id + '"]');
       if (!row) continue;
       const bar = row.querySelector('.progress > div');
-      if (bar) bar.style.width = (j.total ? j.done * 100 / j.total : 0).toFixed(1) + '%';
+      if (bar) bar.style.width = jobPct(j).toFixed(1) + '%';
       const txt = row.querySelector('.job-text');
       if (txt) txt.textContent = this.jobText(j);
     }
@@ -1172,6 +1186,8 @@ const Library = {
       const secs = Math.max(0, Math.round((Date.now() - new Date(r.since).getTime()) / 1000));
       status.push(h('span', { class: 'badge run' }, h('span', { 'data-loading': '1', text: t('lib.loading', { s: secs }) })));
       actions.push(h('button', { class: 'btn sm', onclick: stopModel }, t('common.cancel')));
+    } else if (mine && r.state === 'failed' && st.engine.renewing === m.id) {
+      status.push(h('span', { class: 'badge run', title: t('eng.renew.sub', { name: m.name }), text: t('eng.renew') }));
     } else if (mine && r.state === 'failed') {
       status.push(h('span', { class: 'badge err', title: r.error, text: t('lib.failed') }));
       actions.push(h('button', { class: 'btn sm', onclick: () => startModel(m.id) }, t('common.retry')));
@@ -1427,7 +1443,7 @@ const Starter = {
     const more = h('div', { class: 'starter-more' }, h('button', { class: 'btn ghost', onclick: () => go('discover') }, icon('search'), t('start.all')), h('button', { class: 'btn ghost', onclick: () => goCloud() }, icon('cloud'), t('chat.addCloud')));
     if (job) {
       const cat = all.find((m) => (m.repo || '').toLowerCase() === ((job.meta && job.meta.repo) || '').toLowerCase());
-      const pct = job.total ? job.done * 100 / job.total : 0;
+      const pct = jobPct(job);
       const act = (action) => () => api('/ivme/download', { id: job.id, action }).catch(fail);
       const halted = job.state === 'paused' || job.state === 'failed';
       this.box.replaceChildren(h('div', { class: 'panel start-card' }, logo(cat ? cat.name + ' ' + cat.repo : job.title),
@@ -1539,7 +1555,8 @@ const Chat = {
     const toggleSide = h('button', { class: 'btn ghost sm icon', title: t('side.toggle'), 'aria-label': t('side.toggle'), onclick: toggleSidebar }, icon('list'));
     const newBtn = h('button', { class: 'btn ghost sm icon top-new', title: t('chat.new'), onclick: () => this.newChat() }, icon('plus'));
     this.exportBtn = h('button', { class: 'btn ghost sm icon', title: t('chat.export'), onclick: () => this.exportChat() }, icon('download'));
-    const top = h('div', { class: 'chat-top' }, toggleSide, this.select, this.status, h('span', { class: 'spacer' }), newBtn, this.exportBtn, sys);
+    const top = h('div', { class: 'chat-top' }, toggleSide,
+      h('button', { class: 'btn ghost sm icon top-new chat-refresh', title: t('app.refresh'), 'aria-label': t('app.refresh'), onclick: refresh }, icon('refresh')), this.select, this.status, h('span', { class: 'spacer' }), newBtn, this.exportBtn, sys);
 
     this.note = h('div', { class: 'banner', hidden: true, style: { margin: '8px 24px 0' } });
     this.noteSig = null;
@@ -1799,7 +1816,10 @@ const Chat = {
     } else if (m && r.modelId === m.id) {
       if (r.state === 'ready') { cls = r.noGpu ? 'warn' : 'fast'; txt = t(r.noGpu ? 'chat.st.nogpu' : 'chat.st.ready'); }
       else if (r.state === 'loading') { cls = 'run'; txt = t('lib.loading', { s: Math.max(0, Math.round((Date.now() - new Date(r.since).getTime()) / 1000)) }); }
-      else if (r.state === 'failed') {
+      else if (r.state === 'failed' && st.engine.renewing === m.id) {
+        cls = 'run'; txt = renewText();
+        note = ['', t('eng.renew.sub', { name: m.name }), t('st.logs'), () => showLogs()];
+      } else if (r.state === 'failed') {
         cls = 'err'; txt = t('chat.st.failed');
         const lm = (st.library || []).find((x) => x.id === m.id);
         note = ['err', t('chat.failed') + ' ' + failWhy(lm, r.error), t('common.retry'), () => startModel(m.id), lm];
@@ -1820,7 +1840,7 @@ const Chat = {
         this.note.append(h('div', { class: 'text' }, h('span', { class: 'small', text: note[1] }), lm && failLine(r.error) ? h('div', { class: 'fail-line', text: failLine(r.error) }) : null),
           h('div', { class: 'acts' }, ollamaFormat(lm, r.error) ? h('button', { class: 'btn sm primary', onclick: () => findGGUF(lm) }, t('why.ollama.find')) : null,
           h('button', { class: 'btn sm', onclick: note[3] }, note[2]),
-          h('button', { class: 'btn sm ghost', onclick: () => showLogs() }, t('st.logs'))));
+          note[0] ? h('button', { class: 'btn sm ghost', onclick: () => showLogs() }, t('st.logs')) : null));
       }
     }
     // The engine finished installing while this page was open: load the model.
@@ -3666,6 +3686,7 @@ function applyLanguage(setting) {
   const menu = document.getElementById('menu-btn');
   menu.title = t('side.toggle');
   menu.setAttribute('aria-label', t('side.toggle'));
+  document.querySelectorAll('.refresh').forEach((b) => { b.title = t('app.refresh'); b.setAttribute('aria-label', t('app.refresh')); });
 }
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -3674,6 +3695,24 @@ function applyTheme(setting) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 }
 darkQuery.addEventListener('change', () => { if (S.state) applyTheme(S.state.settings.theme); });
+
+// refresh loads the page anew and comes back to the same chat and text.
+async function refresh() {
+  if ((S.chat.busy || S.tr.busy) && !await confirmDialog(t('app.refresh') + '?', t('app.refresh.busy'), t('app.refresh'))) return;
+  const was = { chat: S.chat.messages.length ? S.chat.id : '', typed: S.chat.typed || '', model: S.chat.model, tr: S.tr.text };
+  try { sessionStorage.setItem('ivme.back', JSON.stringify(was)); } catch (_) { /* storage unavailable */ }
+  location.reload();
+}
+// comeBack restores what refresh left.
+function comeBack() {
+  let was = null;
+  try { was = JSON.parse(sessionStorage.getItem('ivme.back')); sessionStorage.removeItem('ivme.back'); } catch (_) { /* nothing left */ }
+  if (!was) return;
+  S.chat.draft = was.typed;
+  S.chat.next = was.chat;
+  S.chat.model = was.model || S.chat.model;
+  S.tr.text = was.tr || '';
+}
 
 function sidebar() {
   const st = S.state;
@@ -3684,11 +3723,13 @@ function sidebar() {
   if (!st.engine.installed) items.push(ej ? row('busy', t('side.engine.dl', { p: ej.total ? Math.floor(ej.done * 100 / ej.total) : 0 })) : row('', t('side.engine.none')));
   const r = st.runner;
   const stop = h('button', { class: 'btn ghost sm icon', title: t('side.stop'), 'aria-label': t('side.stop'), onclick: stopModel }, icon('x'));
-  const eng = t('side.engine', { v: st.engine.tag }) + ' · ' + st.engine.backend;
+  const eng = t('side.engine', { v: r.state !== 'stopped' && r.engine || st.engine.tag }) + ' · ' + st.engine.backend;
   if (r.state === 'ready') items.push(h('div', { class: 'row', title: eng }, h('span', { class: 'dot on' }), h('span', { class: 'who', text: r.name }), stop));
   else if (r.state === 'loading') items.push(h('div', { class: 'row', title: eng }, h('span', { class: 'dot busy' }), h('span', { class: 'who', text: t('side.model.loading', { name: r.name }) }), stop));
+  else if (r.state === 'failed' && st.engine.renewing) items.push(row('busy', renewText()));
   else if (r.state === 'failed') items.push(row('err', r.name, r.error));
   else if (st.engine.installed) items.push(row('', t('side.model.none'), eng));
+  if (st.newer) items.push(h('div', { class: 'row newer' }, h('span', { class: 'who', text: t('app.newer', { v: st.newer }) }), h('a', { href: 'https://github.com/degerliutku77-jpg/Ivme/releases/latest', target: '_blank', rel: 'noopener' }, t('app.newer.get'))));
   foot.replaceChildren(...items);
   const n = activeDownloads(st).length;
   const badge = document.getElementById('dl-count');
@@ -3704,7 +3745,7 @@ function onState(prev) {
   }
   if (!prev || prev.settings.theme !== st.settings.theme) applyTheme(st.settings.theme);
   sidebar();
-  if (!prev) { route(); Chat.loadList(); return; }
+  if (!prev) { comeBack(); route(); Chat.loadList(); return; }
   if (S.page && S.page.update) S.page.update(prev);
 }
 
@@ -3732,6 +3773,7 @@ function connect() {
 
 window.addEventListener('hashchange', route);
 document.getElementById('menu-btn').addEventListener('click', toggleSidebar);
+document.querySelectorAll('.refresh').forEach((b) => b.addEventListener('click', refresh));
 document.getElementById('chat-find').addEventListener('input', () => Chat.drawList());
 document.getElementById('lang-pick').addEventListener('change', (e) => setLanguage(e.target.value));
 document.getElementById('side-shade').addEventListener('click', toggleSidebar);

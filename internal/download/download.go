@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -63,6 +64,9 @@ type Job struct {
 	// through progress. Total is then taken from WorkSize.
 	Work     func(ctx context.Context, j *Job, progress func(int64)) error `json:"-"`
 	WorkSize int64                                                         `json:"-"`
+	// Urgent jobs go first. A download that is running waits for them and
+	// continues afterwards where it was.
+	Urgent bool `json:"-"`
 
 	total   int64
 	done    atomic.Int64
@@ -84,6 +88,7 @@ type Snapshot struct {
 	Meta    map[string]string `json:"meta,omitempty"`
 	State   State             `json:"state"`
 	Phase   string            `json:"phase,omitempty"`
+	Checked int               `json:"checked"` // percent, in the phase "verify"
 	Total   int64             `json:"total"`
 	Done    int64             `json:"done"`
 	Speed   float64           `json:"speed"`
@@ -148,6 +153,16 @@ func (m *Manager) add(j *Job, st State) string {
 		j.total += t.Size
 	}
 	m.jobs = append(m.jobs, j)
+	if j.Urgent {
+		copy(m.jobs[1:], m.jobs)
+		m.jobs[0] = j
+		for _, o := range m.jobs {
+			if o.state == Running && !o.Urgent && o.Work == nil && o.reason == "" {
+				o.reason = "yield"
+				o.cancel()
+			}
+		}
+	}
 	m.mu.Unlock()
 	if st == Queued {
 		m.kick()
@@ -288,7 +303,9 @@ func (m *Manager) Get(id string) (Snapshot, bool) {
 
 func (m *Manager) snapshot(j *Job) Snapshot {
 	phase, _ := j.phase.Load().(string)
-	s := Snapshot{ID: j.ID, Title: j.Title, Kind: j.Kind, Meta: j.Meta, State: j.state, Phase: phase,
+	phase, pct, _ := strings.Cut(phase, ":")
+	checked, _ := strconv.Atoi(pct)
+	s := Snapshot{ID: j.ID, Title: j.Title, Kind: j.Kind, Meta: j.Meta, State: j.state, Phase: phase, Checked: checked,
 		Total: j.total, Done: j.done.Load(), Error: j.err, Created: j.created, Ended: j.ended}
 	if j.state == Done && s.Total > 0 {
 		s.Done = s.Total // nothing is missing, whatever the last progress tick said
@@ -364,6 +381,8 @@ func (m *Manager) worker() {
 		switch {
 		case err == nil:
 			next.state = Done
+		case reason == "yield":
+			next.state = Queued
 		case reason == "pause":
 			next.state = Paused
 		case reason == "cancel":
@@ -513,13 +532,10 @@ func Fetch(ctx context.Context, client *http.Client, t Task, progress func(int64
 	if t.SHA256 != "" {
 		h = sha256.New()
 		if offset > 0 {
-			if phase != nil {
-				phase("verify")
-			}
 			if _, err := f.Seek(0, io.SeekStart); err != nil {
 				return err
 			}
-			if _, err := io.CopyN(h, f, offset); err != nil {
+			if err := check(ctx, h, f, offset, phase); err != nil {
 				return err
 			}
 			if phase != nil {

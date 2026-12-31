@@ -69,6 +69,8 @@ type Engine struct {
 	dir      string
 	mu       sync.Mutex
 	cur      *Installed
+	others   []Installed       // older engines kept for models the current one cannot run
+	picks    map[string]string // model ID -> server of the engine that ran it, when not cur
 	devices  []hw.GPU
 	probed   bool
 	probeErr string
@@ -86,7 +88,88 @@ func New(dataDir string) *Engine {
 			}
 		}
 	}
+	if e.cur != nil {
+		files, _ := filepath.Glob(filepath.Join(e.dir, "*", infoFile))
+		for _, f := range files {
+			var in Installed
+			b, err := os.ReadFile(f)
+			if err != nil || json.Unmarshal(b, &in) != nil || in.Server == "" || in.Server == e.cur.Server {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(e.dir, filepath.FromSlash(in.Server))); err == nil {
+				e.others = append(e.others, in)
+			}
+		}
+	}
+	if b, err := os.ReadFile(filepath.Join(e.dir, "picks.json")); err == nil {
+		json.Unmarshal(b, &e.picks)
+	}
 	return e
+}
+
+// infoFile describes an engine inside its own folder.
+const infoFile = "ivme-engine.json"
+
+func (e *Engine) folder(in Installed) string {
+	top, _, _ := strings.Cut(in.Server, "/")
+	return top
+}
+
+// For lists the installed engines in the order they should try a model: the
+// one that ran it last time, the current one, then the older one.
+func (e *Engine) For(modelID string) []Installed {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.cur == nil {
+		return nil
+	}
+	all := append([]Installed{*e.cur}, e.others...)
+	for i, in := range all {
+		if i > 0 && in.Server == e.picks[modelID] {
+			all = append(append([]Installed{in}, all[:i]...), all[i+1:]...)
+			break
+		}
+	}
+	return all
+}
+
+// Remember notes which engine runs a model.
+func (e *Engine) Remember(modelID string, in Installed) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	pick := in.Server
+	if e.cur != nil && pick == e.cur.Server {
+		pick = ""
+	}
+	if e.picks[modelID] == pick {
+		return
+	}
+	if e.picks == nil {
+		e.picks = map[string]string{}
+	}
+	if pick == "" {
+		delete(e.picks, modelID)
+	} else {
+		e.picks[modelID] = pick
+	}
+	e.savePicks()
+}
+
+func (e *Engine) savePicks() {
+	b, _ := json.MarshalIndent(e.picks, "", "  ")
+	os.WriteFile(filepath.Join(e.dir, "picks.json"), b, 0o644)
+}
+
+// Exe is where the server of an installed engine is.
+func (e *Engine) Exe(in Installed) string { return filepath.Join(e.dir, filepath.FromSlash(in.Server)) }
+
+var unfitRe = regexp.MustCompile(`(?i)unknown (model )?architecture|unknown pre-tokenizer|unknown projector|unsupported|not supported|unknown argument|invalid argument|error loading model|missing tensor|wrong number of tensors|GGML_ASSERT|exited while loading \(`)
+var memoryRe = regexp.MustCompile(`(?i)allocate|out of memory|OutOfDeviceMemory|OutOfHostMemory|cudaMalloc|failed to open|no such file`)
+
+// Unfit reports whether an engine message means that this engine cannot run
+// the model and another version might. Lack of memory is not such a case.
+func Unfit(msg string) bool {
+	return unfitRe.MatchString(msg) && !memoryRe.MatchString(msg) && !DriverFailed(msg)
 }
 
 // Dir is the engine folder.
@@ -341,15 +424,28 @@ func (e *Engine) InstallJob(rel Release, assets []Asset, backend string) *downlo
 			relPath, _ := filepath.Rel(e.dir, server)
 			in := Installed{Tag: releaseTag(j), Backend: backend, Server: filepath.ToSlash(relPath), Prefix: prefix, Installed: time.Now()}
 			b, _ := json.MarshalIndent(in, "", "  ")
+			os.WriteFile(filepath.Join(target, infoFile), b, 0o644)
 			if err := os.WriteFile(filepath.Join(e.dir, "current.json"), b, 0o644); err != nil {
 				return err
 			}
 			e.mu.Lock()
+			// The engine used until now stays: should the new one fail with
+			// a model, the old one still runs it.
+			prev := ""
+			e.others = nil
+			if old := e.cur; old != nil && e.folder(*old) != folder {
+				prev = e.folder(*old)
+				e.others = []Installed{*old}
+				b, _ := json.MarshalIndent(old, "", "  ")
+				os.WriteFile(filepath.Join(e.dir, prev, infoFile), b, 0o644)
+			}
+			e.picks = nil // every model gets to try the new engine
+			e.savePicks()
 			e.cur = &in
 			e.probed, e.devices, e.probeErr = false, nil, ""
 			e.mu.Unlock()
 			os.RemoveAll(staging)
-			e.removeOthers(folder)
+			e.removeOthers(folder, prev)
 			return nil
 		},
 		OnCancel: func(*download.Job) { os.RemoveAll(staging) },
@@ -358,10 +454,10 @@ func (e *Engine) InstallJob(rel Release, assets []Asset, backend string) *downlo
 
 func releaseTag(j *download.Job) string { return j.Meta["tag"] }
 
-func (e *Engine) removeOthers(keep string) {
+func (e *Engine) removeOthers(keep, prev string) {
 	entries, _ := os.ReadDir(e.dir)
 	for _, en := range entries {
-		if en.IsDir() && en.Name() != keep && en.Name() != "downloads" {
+		if en.IsDir() && en.Name() != keep && en.Name() != prev && en.Name() != "downloads" {
 			os.RemoveAll(filepath.Join(e.dir, en.Name()))
 		}
 	}

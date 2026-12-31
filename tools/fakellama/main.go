@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -63,6 +64,14 @@ func main() {
 	}
 	if os.Getenv("FAKE_BAD_DRIVER") == "hang" && os.Getenv("GGML_VK_VISIBLE_DEVICES") != "," {
 		time.Sleep(time.Hour) // only reached without the new features
+	}
+	// An engine that is too old for every model: a file "old" next to it.
+	if exe, err := os.Executable(); err == nil {
+		if _, err := os.Stat(filepath.Join(filepath.Dir(exe), "old")); err == nil {
+			fmt.Fprintln(os.Stderr, "llama_model_load: error loading model: unknown model architecture: 'new'")
+			fmt.Fprintln(os.Stderr, "srv  server_run_i: exiting due to model loading error")
+			os.Exit(1)
+		}
 	}
 	model := get("-m")
 	b := make([]byte, 4)

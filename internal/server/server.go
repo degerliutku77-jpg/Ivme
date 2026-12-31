@@ -8,12 +8,14 @@ import (
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log"
 	"net"
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -57,7 +59,11 @@ type App struct {
 	GitHubReleases string // web page used when the API refuses (rate limit)
 	ImageAPI       string // the same two for the picture engine
 	ImageReleases  string
+	Home           string // releases of Ivme itself
 
+	renewMu   sync.Mutex   // one engine update for a model at a time
+	renewing  atomic.Value // string: model the engine is being updated for
+	newer     atomic.Value // string: newer Ivme version, "" when up to date
 	engineErr atomic.Value // string: why the engine could not be installed
 
 	catalog atomic.Value // catalog.Catalog
@@ -212,6 +218,7 @@ func (a *App) Background(ctx context.Context) {
 		return time.Duration(a.Cfg.Get().IdleMinutes) * time.Minute
 	})
 	go a.updateCatalog(ctx)
+	go a.watchVersion(ctx)
 	go a.exitWatcher(ctx)
 	go func() { a.Profile(false) }() // warm the cache
 	// Models but no engine: an earlier install failed (offline, GitHub
@@ -267,6 +274,45 @@ func (a *App) updateCatalog(ctx context.Context) {
 		case <-time.After(24 * time.Hour):
 		}
 	}
+}
+
+// DefaultHome is the web page with the releases of Ivme.
+const DefaultHome = "https://github.com/degerliutku77-jpg/Ivme/releases"
+
+// watchVersion looks for a newer Ivme once a day. It only tells; installing
+// stays with the user.
+func (a *App) watchVersion(ctx context.Context) {
+	home := a.Home
+	if home == "" {
+		home = DefaultHome
+	}
+	for {
+		c, cancel := context.WithTimeout(ctx, 20*time.Second)
+		tag, err := engine.LatestTag(c, a.DL.Client(), home)
+		cancel()
+		if err != nil {
+			a.Log.Printf("version check: %v", err)
+		} else if newerVersion(tag, a.Version) {
+			a.newer.Store(strings.TrimPrefix(tag, "v"))
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(24 * time.Hour):
+		}
+	}
+}
+
+// newerVersion compares versions such as v0.10.1 and 0.9.2. A build without
+// a version number is never out of date.
+func newerVersion(tag, have string) bool {
+	parse := func(s string) (v [3]int, ok bool) {
+		n, err := fmt.Sscanf(strings.TrimPrefix(s, "v"), "%d.%d.%d", &v[0], &v[1], &v[2])
+		return v, err == nil && n == 3
+	}
+	a, ok1 := parse(tag)
+	b, ok2 := parse(have)
+	return ok1 && ok2 && slices.Compare(a[:], b[:]) > 0
 }
 
 func fetchCatalog(ctx context.Context, u string) (catalog.Catalog, error) {
