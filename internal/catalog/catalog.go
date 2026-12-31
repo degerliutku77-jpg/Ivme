@@ -190,7 +190,7 @@ func Estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB fl
 	if g, ok := p.MainGPU(); ok && g.Shared && g.Vendor == "apple" {
 		mc = tiers.Machine{RAM: gpu}
 	}
-	f.Split = tiers.Plan(tiers.Model{Size: size, ExpertShare: share, KV: uint64(kvPerTok * float64(ctx))}, mc)
+	f.Split = tiers.Plan(tiers.Model{Size: size, Table: diskOnly, ExpertShare: share, KV: uint64(kvPerTok * float64(ctx))}, mc)
 	if size > p.DiskFree && p.DiskFree > 0 {
 		f.Level, f.Where = NoSpace, "disk"
 		return f
@@ -229,7 +229,7 @@ func Estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB fl
 			f.Level = pick2(moe, Good, Slow)
 		default:
 			f.Where = "cpu"
-			f.Level = pick2(moe && activeB <= 5, Good, Slow)
+			f.Level = pick2(moe && activeB <= 5 || !moe && size-diskOnly <= 3*hw.GiB, Good, Slow)
 		}
 	case need <= gpu+ramTotal:
 		// Fits only if other programs give memory back.
@@ -388,14 +388,19 @@ func Recommend(rated []Rated, n int) []string {
 			cand = append(cand, r)
 		}
 	}
-	if len(cand) == 0 {
+	smooth := len(cand)
+	if smooth < n {
+		// Small computers get slower, smarter models too, after the smooth ones.
 		for _, r := range rated {
-			if r.Fit.Level == Slow && !r.Fit.Tight && !r.Fit.DiskSpill {
+			if r.Fit.Level == Slow && !r.Fit.DiskSpill && (!r.Fit.Tight || smooth > 0) {
 				cand = append(cand, r)
 			}
 		}
 	}
 	sort.SliceStable(cand, func(i, j int) bool {
+		if a, b := cand[i].Fit.Level == Slow, cand[j].Fit.Level == Slow; a != b {
+			return b
+		}
 		if cand[i].Score != cand[j].Score {
 			return cand[i].Score > cand[j].Score
 		}

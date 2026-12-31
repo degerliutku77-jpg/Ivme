@@ -121,6 +121,24 @@ type reader struct {
 // Read parses a GGUF header from r.
 func Read(src io.Reader) (Info, error) {
 	rd := reader{r: bufio.NewReaderSize(src, 1<<16)}
+	info, err := rd.info()
+	if err != nil {
+		return info, err
+	}
+	// The tensor list says how much of the model is experts. A short or
+	// odd list only loses that figure.
+	if info.Experts > 1 {
+		if ts, err := rd.tensors(info.TensorCount); err == nil {
+			if w := weigh(ts); w.Experts > 0 {
+				info.ExpertShare, info.ExpertLayers = float64(w.Experts)/float64(w.Total), w.ExpertLayers
+			}
+		}
+	}
+	return info, nil
+}
+
+// info reads everything before the tensor list.
+func (rd reader) info() (Info, error) {
 	var m [4]byte
 	if _, err := io.ReadFull(rd.r, m[:]); err != nil {
 		return Info{}, err
@@ -187,48 +205,136 @@ func Read(src io.Reader) (Info, error) {
 	if a == "clip" || strings.HasSuffix(info.Type, "mmproj") {
 		info.Type = "mmproj"
 	}
-	// The tensor list says how much of the model is experts. A short or
-	// odd list only loses that figure.
-	if info.Experts > 1 {
-		info.ExpertShare, info.ExpertLayers = rd.experts(info.TensorCount)
-	}
 	return info, nil
 }
 
-// experts reads the tensor list and measures the expert tensors by the
-// distance between data offsets.
-func (rd reader) experts(n uint64) (float64, int) {
-	if n == 0 || n > 1<<20 {
-		return 0, 0
+// Weights is what the tensors of a model take, over all its files.
+type Weights struct {
+	Total   uint64 // all tensors
+	Experts uint64 // mixture-of-experts tensors
+	// Table is the per-layer embedding table: only looked up, never
+	// computed with, so the engine keeps it off the graphics card.
+	Table        uint64
+	ExpertLayers int // layers with experts
+	KVLayers     int // layers with an attention cache; the rest are recurrent
+}
+
+// Measure adds up the tensors of a model from the headers of its files. One
+// file of a split model says nothing about the layers in the others.
+func Measure(paths []string) (Weights, error) {
+	var all []tensor
+	for _, p := range paths {
+		ts, err := fileTensors(p)
+		if err != nil {
+			return Weights{}, err
+		}
+		all = append(all, ts...)
 	}
-	type tensor struct {
-		off uint64
-		exp bool
-		blk int
+	return weigh(all), nil
+}
+
+func fileTensors(path string) ([]tensor, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	rd := reader{r: bufio.NewReaderSize(f, 1<<16)}
+	info, err := rd.info()
+	if err != nil {
+		return nil, err
+	}
+	ts, err := rd.tensors(info.TensorCount)
+	if err != nil {
+		return nil, err
+	}
+	pos, err := f.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return nil, err
+	}
+	// The last tensor ends with the file.
+	if n := len(ts); n > 0 {
+		if data := uint64(fi.Size() - pos + int64(rd.r.Buffered())); data > ts[n-1].off {
+			ts[n-1].size = data - ts[n-1].off
+		}
+	}
+	return ts, nil
+}
+
+type tensor struct {
+	name string
+	blk  int // layer, or -1
+	off  uint64
+	size uint64
+}
+
+func weigh(ts []tensor) Weights {
+	var w Weights
+	experts, recurrent, attention, layers := map[int]bool{}, map[int]bool{}, map[int]bool{}, map[int]bool{}
+	for _, t := range ts {
+		w.Total += t.size
+		if strings.HasPrefix(t.name, "per_layer_token_embd") {
+			w.Table += t.size
+		}
+		if t.blk < 0 {
+			continue
+		}
+		layers[t.blk] = true
+		switch {
+		case strings.Contains(t.name, "_exps"):
+			w.Experts += t.size
+			experts[t.blk] = true
+		case strings.Contains(t.name, ".ssm_"):
+			recurrent[t.blk] = true
+		case strings.Contains(t.name, ".attn_k.") || strings.Contains(t.name, ".attn_qkv.") || strings.Contains(t.name, ".attn_kv_a"):
+			attention[t.blk] = true
+		}
+	}
+	for b := range layers {
+		if attention[b] || !recurrent[b] {
+			w.KVLayers++
+		}
+	}
+	w.ExpertLayers = len(experts)
+	return w
+}
+
+// tensors reads the tensor list, in file order. Sizes are the distances
+// between data offsets, so the last one stays unknown.
+func (rd reader) tensors(n uint64) ([]tensor, error) {
+	if n > 1<<20 {
+		return nil, errors.New("corrupt GGUF header")
 	}
 	ts := make([]tensor, 0, n)
 	for i := uint64(0); i < n; i++ {
 		name, err := rd.str(1 << 12)
 		if err != nil {
-			return 0, 0
+			return nil, err
 		}
 		nd, err := rd.u32()
-		if err != nil || nd > 8 {
-			return 0, 0
+		if err != nil {
+			return nil, err
+		}
+		if nd > 8 {
+			return nil, errors.New("corrupt GGUF tensor")
 		}
 		for j := uint32(0); j < nd; j++ {
 			if _, err := rd.u64(); err != nil {
-				return 0, 0
+				return nil, err
 			}
 		}
 		if _, err := rd.u32(); err != nil { // type
-			return 0, 0
+			return nil, err
 		}
 		off, err := rd.u64()
 		if err != nil {
-			return 0, 0
+			return nil, err
 		}
-		t := tensor{off: off, exp: strings.Contains(name, "_exps"), blk: -1}
+		t := tensor{name: name, off: off, blk: -1}
 		if rest, ok := strings.CutPrefix(name, "blk."); ok {
 			if k := strings.IndexByte(rest, '.'); k > 0 {
 				if v, err := strconv.Atoi(rest[:k]); err == nil {
@@ -239,20 +345,10 @@ func (rd reader) experts(n uint64) (float64, int) {
 		ts = append(ts, t)
 	}
 	sort.Slice(ts, func(i, j int) bool { return ts[i].off < ts[j].off })
-	var total, exp uint64
-	layers := map[int]bool{}
 	for i := 0; i+1 < len(ts); i++ {
-		sz := ts[i+1].off - ts[i].off
-		total += sz
-		if ts[i].exp {
-			exp += sz
-			layers[ts[i].blk] = true
-		}
+		ts[i].size = ts[i+1].off - ts[i].off
 	}
-	if total == 0 || exp == 0 {
-		return 0, 0
-	}
-	return float64(exp) / float64(total), len(layers)
+	return ts, nil
 }
 
 func wanted(key string) bool {

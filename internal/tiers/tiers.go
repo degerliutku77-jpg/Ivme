@@ -11,7 +11,9 @@ package tiers
 // Model describes the weights to place.
 type Model struct {
 	Size         uint64  // bytes of weights
-	ExpertShare  float64 // part of Size in expert tensors, 0 for dense models
+	Table        uint64  // part of Size that is only looked up and never goes on the card
+	Extra        uint64  // graphics memory for what runs next to the model (picture reader)
+	ExpertShare  float64 // part of Size-Table in expert tensors, 0 for dense models
 	ExpertLayers int     // layers with experts; 0 places experts as one block
 	KV           uint64  // attention cache for the chosen context
 }
@@ -43,8 +45,12 @@ func Plan(m Model, mc Machine) Split {
 	s := Split{CPUMoE: -1}
 	moe := m.ExpertShare > 0.2 && m.ExpertShare < 1
 	s.MoE = moe
-	if mc.VRAM > 0 && m.Size+m.KV+overhead(m.Size) <= mc.VRAM {
+	table := min(m.Table, m.Size)
+	m.Size -= table
+	need := m.KV + overhead(m.Size) + m.Extra // on the card besides the weights
+	if mc.VRAM > 0 && m.Size+need <= mc.VRAM {
 		s.GPU = m.Size + m.KV
+		s.lookup(table, 0, mc.RAM)
 		if moe {
 			s.CPUMoE = 0
 		}
@@ -54,7 +60,7 @@ func Plan(m Model, mc Machine) Split {
 	if moe && mc.VRAM > 0 {
 		experts := uint64(float64(m.Size) * m.ExpertShare)
 		shared := m.Size - experts
-		base := shared + m.KV + overhead(m.Size)
+		base := shared + need
 		if base <= mc.VRAM {
 			room := mc.VRAM - base
 			onGPU := experts
@@ -74,8 +80,8 @@ func Plan(m Model, mc Machine) Split {
 		}
 	} else if mc.VRAM > 0 {
 		// Dense model: whole layers go to the graphics card until it is full.
-		if room := mc.VRAM; room > m.KV+overhead(m.Size) {
-			onGPU := room - m.KV - overhead(m.Size)
+		if room := mc.VRAM; room > need {
+			onGPU := room - need
 			if onGPU > m.Size {
 				onGPU = m.Size
 			}
@@ -88,5 +94,18 @@ func Plan(m Model, mc Machine) Split {
 		s.RAM = mc.RAM
 	}
 	s.SSD = rest - s.RAM
+	s.lookup(table, s.RAM, mc.RAM)
 	return s
 }
+
+// lookup places the table: the engine reads a big one from the disk as
+// needed and loads a small one.
+func (s *Split) lookup(table, used, ram uint64) {
+	if table > lazyTable || used+table > ram {
+		s.SSD += table
+	} else {
+		s.RAM += table
+	}
+}
+
+const lazyTable = 4 << 30

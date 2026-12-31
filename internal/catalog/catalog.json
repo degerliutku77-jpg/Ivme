@@ -19,7 +19,7 @@
         {"q": "UD-IQ4_XS", "size": 32.0, "diskOnly": 11.5},
         {"q": "UD-Q4_K_XL", "size": 36.2, "diskOnly": 11.5}
       ],
-      "args": ["--load-mode", "mmap", "--lazy-mode", "on", "-ot", "per_layer_token_embd=CPU", "--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0"],
+      "args": ["--load-mode", "mmap", "--lazy-mode", "on", "--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0.0"],
       "spec": ["--spec-type", "draft-mtp", "--spec-draft-n-max", "2"],
       "desc": {
         "en": "Newest Qwen generation. Mixture-of-experts with 3B active parameters, strong at coding and agent work. Part of the weights (the n-gram table) can stay on disk.",
@@ -137,7 +137,7 @@
       "tags": ["small", "multilingual"],
       "repo": "unsloth/gemma-4-E2B-it-GGUF",
       "quants": [
-        {"q": "Q4_K_M", "size": 3.1},
+        {"q": "Q4_K_M", "size": 3.1, "diskOnly": 1.6},
         {"q": "Q8_0", "size": 5.1}
       ],
       "desc": {

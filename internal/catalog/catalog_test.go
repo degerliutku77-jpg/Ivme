@@ -134,3 +134,26 @@ func TestStreamTooSlow(t *testing.T) {
 		t.Fatalf("too slow to stream: %+v", f)
 	}
 }
+
+// A 7 GB laptop without a card of its own: the tiny model runs best, but one
+// that writes well and still runs comes first. The rest is offered as slower.
+func TestRecommendForSmallLaptop(t *testing.T) {
+	p := profile(0, 7*hw.GiB, 2900*hw.MiB, false)
+	rec := Recommend(Rate(Builtin(), p, Options{ContextSize: 8192, SaveMemory: true}), 3)
+	if len(rec) != 3 || rec[0] != "gemma-4-e2b" {
+		t.Fatalf("recommended: %v", rec)
+	}
+}
+
+// The engine places a model on the graphics card by itself, but only while
+// nothing names a place for single tensors.
+func TestArgsLeavePlacementToTheEngine(t *testing.T) {
+	for _, m := range Builtin().Models {
+		for _, a := range append(append([]string{}, m.Args...), m.Spec...) {
+			switch a {
+			case "-ot", "--override-tensor", "-ngl", "--n-cpu-moe", "--cpu-moe":
+				t.Errorf("%s: %s turns off the automatic placement", m.ID, a)
+			}
+		}
+	}
+}

@@ -8,7 +8,7 @@ const I18N = {
     'side.toggle': 'Show or hide the sidebar', 'side.stop': 'Unload the model',
     'mod.sub': 'Everything here runs on this computer.', 'mod.mine': 'My models', 
     'mc.gpu': 'Graphics card', 'mc.ram': 'RAM', 'mc.disk': 'Disk', 'mc.model': 'Model', 'mc.other': 'Other programs', 'mc.of': '{v} free of {t}', 'mc.idle': 'No model in memory', 'mc.shared': 'shares the RAM', 'mc.none': 'No graphics card found, models run on the processor', 'mc.est': 'Model sizes in memory are estimates.',
-    'ex.title': 'Every open model', 'ex.sub': 'Live from Hugging Face, where the world shares open models.', 'ex.search': 'Search all open models or paste a link', 'ex.fits': 'Runs well here',
+    'ex.title': 'Every open model', 'ex.sub': 'Live from Hugging Face, where the world shares open models.', 'ex.search': 'Search all open models or paste a link', 'ex.fits': 'Runs here',
     'ex.k.all': 'All', 'ex.k.picks': "Ivme's picks", 'ex.k.coding': 'Coding', 'ex.k.vision': 'Sees pictures',
     'ex.s.trend': 'Popular now', 'ex.s.downloads': 'Most downloaded', 'ex.s.likes': 'Most liked', 'ex.s.new': 'Newest',
     'ex.more': 'Show more', 'ex.none': 'No model found. Try a shorter name.', 'ex.fail': 'Hugging Face cannot be reached', 'ex.fail.sub': "Until you are online, you can look at Ivme's picks.",
@@ -116,6 +116,18 @@ const I18N = {
     'set.threads': 'Processor threads', 'set.extra': 'Extra engine flags', 'set.extra.help': 'Passed to llama-server as is. For experienced users.',
     'set.restart': 'Saved. Restart the model to apply.', 'set.folder': 'Show folder',
     'chat.new': 'New chat', 'chat.empty': 'Ask anything', 'chat.empty.sub': 'Answers are generated on this computer.',
+    "start.title": "Start with one click",
+    "start.sub": "This model suits your computer. It is free, private and works offline.",
+    "start.go": "Install and start",
+    "start.alt": "Or one of these",
+    "start.all": "See all models",
+    "start.wait": "Just wait: it opens by itself when it is ready.",
+    "chat.search": "Search chats",
+    "chat.del.ask": "Delete this chat?",
+    "chat.wait": "An answer is being written. Wait for it or press Stop.",
+    "ex.none.fits": "No match that runs on this computer.",
+    "ex.showall": "Show the others too",
+    "why.engine": "The engine that runs models is not installed yet. Check your internet connection and press Try again at the top.",
     'chat.nomodels': 'Download a model first', 'chat.goDiscover': 'Go to Discover',
     'chat.placeholder': 'Message {name}', 'chat.send': 'Send', 'chat.stop': 'Stop', 'chat.hint': 'Enter to send, Shift+Enter for a new line',
     'chat.thought': 'Reasoning', 'chat.loadingModel': 'Loading the model, this can take a while the first time…',
@@ -157,7 +169,7 @@ const I18N = {
     'chat.regenerate': 'Answer again',
     'chat.edit': 'Edit', 'chat.edit.send': 'Send', 'chat.speak': 'Read aloud', 'chat.speak.stop': 'Stop reading', 'chat.export': 'Save as file',
     'chat.rename': 'Rename', 'chat.rename.title': 'Rename chat', 'chat.image': 'Add image', 'chat.image.no': '{name} cannot see images',
-    'chat.you': 'You', 'chat.copyCode': 'Copy code',
+    'chat.you': 'You',
     'chat.title.prompt': 'Give this conversation a short title of 2 to 5 words that says what it is about, in the language the conversation is in. Reply with the title only: no quotes, no period, no emoji.',
     'chat.sug.explain': 'Explain something', 'chat.sug.explain.t': 'Explain this simply: ',
     'chat.sug.sum': 'Summarize', 'chat.sug.sum.t': 'Summarize this text in a few sentences:\n',
@@ -197,7 +209,7 @@ const I18N = {
     'side.toggle': 'Kenar çubuğunu göster ya da gizle', 'side.stop': 'Modeli bellekten çıkar',
     'mod.sub': 'Buradaki her şey bu bilgisayarda çalışır.', 'mod.mine': 'Modellerim', 
     'mc.gpu': 'Ekran kartı', 'mc.ram': 'RAM', 'mc.disk': 'Disk', 'mc.model': 'Model', 'mc.other': 'Diğer programlar', 'mc.of': '{t} içinde {v} boş', 'mc.idle': 'Bellekte model yok', 'mc.shared': 'RAM\'i paylaşır', 'mc.none': 'Ekran kartı bulunamadı, modeller işlemcide çalışır', 'mc.est': 'Modellerin bellekteki boyutu tahmindir.',
-    'ex.title': 'Bütün açık modeller', 'ex.sub': 'Dünyanın açık modelleri paylaştığı Hugging Face\'ten canlı gelir.', 'ex.search': 'Bütün açık modellerde ara ya da bağlantı yapıştır', 'ex.fits': 'Burada iyi çalışanlar',
+    'ex.title': 'Bütün açık modeller', 'ex.sub': 'Dünyanın açık modelleri paylaştığı Hugging Face\'ten canlı gelir.', 'ex.search': 'Bütün açık modellerde ara ya da bağlantı yapıştır', 'ex.fits': 'Burada çalışanlar',
     'ex.k.all': 'Hepsi', 'ex.k.picks': 'Ivme\'nin seçtikleri', 'ex.k.coding': 'Kodlama', 'ex.k.vision': 'Resim gören',
     'ex.s.trend': 'Şu an popüler', 'ex.s.downloads': 'En çok indirilen', 'ex.s.likes': 'En beğenilen', 'ex.s.new': 'En yeni',
     'ex.more': 'Daha fazla göster', 'ex.none': 'Model bulunamadı. Daha kısa bir ad dene.', 'ex.fail': 'Hugging Face\'e ulaşılamadı', 'ex.fail.sub': 'İnternet gelene kadar Ivme\'nin seçtiklerine bakabilirsin.',
@@ -305,6 +317,18 @@ const I18N = {
     'set.threads': 'İşlemci iş parçacığı', 'set.extra': 'Ek motor parametreleri', 'set.extra.help': 'llama-server\'a olduğu gibi verilir. Deneyimli kullanıcılar için.',
     'set.restart': 'Kaydedildi. Uygulamak için modeli yeniden başlat.', 'set.folder': 'Klasörü göster',
     'chat.new': 'Yeni sohbet', 'chat.empty': 'Bir şey sor', 'chat.empty.sub': 'Cevaplar bu bilgisayarda üretilir.',
+    "start.title": "Tek tıkla başla",
+    "start.sub": "Bu model bilgisayarına uygun. Ücretsiz, özel ve internetsiz çalışır.",
+    "start.go": "Kur ve başla",
+    "start.alt": "Ya da bunlardan biri",
+    "start.all": "Bütün modellere bak",
+    "start.wait": "Beklemen yeterli, hazır olunca kendiliğinden açılır.",
+    "chat.search": "Sohbetlerde ara",
+    "chat.del.ask": "Bu sohbet silinsin mi?",
+    "chat.wait": "Şu an cevap yazılıyor. Bitmesini bekle ya da Durdur'a bas.",
+    "ex.none.fits": "Bu bilgisayarda çalışan bir eşleşme yok.",
+    "ex.showall": "Diğerlerini de göster",
+    "why.engine": "Modelleri çalıştıran motor henüz kurulmadı. İnternet bağlantını kontrol et, sonra yukarıdaki Tekrar dene'ye bas.",
     'chat.nomodels': 'Önce bir model indir', 'chat.goDiscover': 'Keşfet\'e git',
     'chat.placeholder': '{name} modeline yaz', 'chat.send': 'Gönder', 'chat.stop': 'Durdur', 'chat.hint': 'Göndermek için Enter, yeni satır için Shift+Enter',
     'chat.thought': 'Düşünce', 'chat.loadingModel': 'Model yükleniyor, ilk seferde biraz sürebilir…',
@@ -346,7 +370,7 @@ const I18N = {
     'chat.regenerate': 'Yeniden cevapla',
     'chat.edit': 'Düzenle', 'chat.edit.send': 'Gönder', 'chat.speak': 'Sesli oku', 'chat.speak.stop': 'Okumayı durdur', 'chat.export': 'Dosya olarak kaydet',
     'chat.rename': 'Yeniden adlandır', 'chat.rename.title': 'Sohbeti yeniden adlandır', 'chat.image': 'Resim ekle', 'chat.image.no': '{name} resim göremiyor',
-    'chat.you': 'Sen', 'chat.copyCode': 'Kodu kopyala',
+    'chat.you': 'Sen',
     'chat.title.prompt': 'Bu sohbete ne hakkında olduğunu anlatan 2-5 kelimelik kısa bir başlık ver. Başlık sohbetin dilinde olsun. Sadece başlığı yaz: tırnak, nokta ve emoji koyma.',
     'chat.sug.explain': 'Bir şeyi açıkla', 'chat.sug.explain.t': 'Bana şunu basitçe açıkla: ',
     'chat.sug.sum': 'Özetle', 'chat.sug.sum.t': 'Şu metni birkaç cümleyle özetle:\n',
@@ -520,6 +544,7 @@ function cleanName(s) {
 // explain turns common engine errors into a sentence people can act on.
 function explain(msg) {
   if (!msg) return '';
+  if (/engine is not installed/.test(msg)) return t('why.engine');
   if (/unable to allocate|failed to allocate|out of memory|ErrorOutOfDeviceMemory|cudaMalloc|\bOOM\b/i.test(msg)) return t('why.oom');
   if (/unknown (model )?architecture|unsupported model|invalid model|failed to load model.*(version|type)/i.test(msg)) return t('why.arch');
   if (/vulkan|vk_|no (usable )?devices|ggml_cuda_init|CUDA driver/i.test(msg)) return t('why.gpu');
@@ -654,7 +679,7 @@ const S = {
 
 function libSig(st) {
   return JSON.stringify([
-    (st.library || []).map((m) => [m.id, m.missing, m.bench && m.bench.generate, m.settings]),
+    (st.library || []).map((m) => [m.id, m.missing, m.bench && m.bench.generate, m.settings, m.split]),
     (st.downloads || []).map((d) => [d.id, d.state, d.phase]),
     st.runner.state, st.runner.modelId, st.runner.error, st.engine.installed, st.engine.tag,
     st.storage && st.storage.available, st.engine.error,
@@ -679,10 +704,9 @@ function jobFor(st, modelPrefix) {
 const Discover = {
   filter: 'all',
   query: '',
-  kind: 'all', sort: 'trend', fits: false, world: null, seq: 0,
+  kind: 'all', sort: 'trend', fits: true, world: null, seq: 0,
   render(root) {
-    root.append(modelsHead('discover'), h('div', { id: 'machine' }), h('div', { id: 'disc-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' }))));
-    machineCard();
+    root.append(modelsHead('discover'), h('div', { id: 'disc-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' }))));
     this.world = null;
     this.load();
   },
@@ -699,7 +723,8 @@ const Discover = {
     body.replaceChildren();
     const models = S.catalog.models || [];
     const rec = (S.catalog.recommended || []).map((id) => models.find((m) => m.id === id)).filter(Boolean);
-    body.append(h('h2', { text: t('disc.rec') }));
+    const p = S.state.profile;
+    body.append(h('h2', { text: t('disc.rec') }), h('p', { class: 'h2-sub', text: [cleanName(((p.gpus || [])[0] || {}).name), cleanName(p.cpu), fmtMem(p.ramTotal) + ' RAM', p.diskFree ? t('mc.disk') + ': ' + t('disc.available', { v: fmtSize(p.diskFree) }) : ''].filter(Boolean).join(' · ') }));
     if (rec.length) {
       body.append(h('div', { class: 'cards' }, rec.map((m) => this.card(m))));
     } else {
@@ -734,7 +759,7 @@ const Discover = {
     const q = this.query.trim().toLowerCase();
     const out = (m) => (m.fit.level === 'toobig' || m.fit.level === 'nospace' ? 1 : 0);
     const items = (S.catalog.models || []).filter((m) => (!q || (m.name + ' ' + m.publisher + ' ' + (m.tags || []).join(' ')).toLowerCase().includes(q)) &&
-      (!this.fits || m.fit.level === 'fast' || m.fit.level === 'good'));
+      (!this.fits || !out(m)));
     items.sort((a, b) => (out(a) - out(b)) || (b.score - a.score) || (b.released > a.released ? 1 : -1));
     list.replaceChildren(...(items.length ? items.map((m) => this.row(m)) : [h('div', { class: 'empty', text: t('disc.nomatch') })]));
   },
@@ -763,7 +788,7 @@ const Discover = {
     this.world = { key: fresh ? key : this.world.key, next: res.next, models: fresh ? models : this.world.models.concat(models) };
     if (fresh) list.replaceChildren();
     list.append(...models.map((m) => this.worldRow(m)));
-    if (!this.world.models.length) list.append(h('div', { class: 'empty', text: t('ex.none') }));
+    if (!this.world.models.length) list.append(this.fits ? h('div', { class: 'empty' }, t('ex.none.fits'), h('div', { style: { marginTop: '10px' } }, h('button', { class: 'btn', onclick: () => { this.fits = false; this.renderBody(); } }, t('ex.showall')))) : h('div', { class: 'empty', text: t('ex.none') }));
     this.moreBtn();
   },
   moreBtn() {
@@ -833,7 +858,6 @@ const Discover = {
   },
   update(prev) {
     const st = S.state;
-    machineCard();
     if (!S.catalog) return;
     const jobs = (x) => JSON.stringify([(x.downloads || []).map((d) => [d.id, d.state, d.total && Math.floor(d.done * 100 / d.total)]), (x.library || []).map((m) => m.id)]);
     if (prev && jobs(prev) !== jobs(st)) document.querySelectorAll('[data-repo]').forEach((el) => el.replaceChildren(this.worldAction({ repo: el.dataset.repo })));
@@ -1298,38 +1322,140 @@ function escapeHTML(s) {
 // A small, safe markdown renderer: everything is escaped before formatting.
 function markdown(src) {
   const blocks = [];
-  src = src.replace(/```([\w+-]*)\n?([\s\S]*?)(```|$)/g, (_, lang, code) => {
-    blocks.push('<pre><code>' + escapeHTML(code.replace(/\n$/, '')) + '</code></pre>');
-    return '\u0000' + (blocks.length - 1) + '\u0000';
+  src = src.replace(/\r/g, '').replace(/^([ \t]*)```([\w+#.-]*)[^\n]*\n?([\s\S]*?)(^[ \t]*```[ \t]*$|$(?![\s\S]))/gm, (_, pad, lang, code) => {
+    blocks.push('<div class="code"><div class="code-head"><span>' + escapeHTML(lang) + '</span><button type="button" class="btn sm ghost" data-copy-code>' + escapeHTML(t('common.copy')) + '</button></div><pre><code>' +
+      escapeHTML(code.replace(/\n$/, '')) + '</code></pre></div>');
+    return '\n\u0000' + (blocks.length - 1) + '\u0000\n';
   });
-  const inline = (s) => escapeHTML(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  // Code spans are set aside, so that stars and links inside them stay text.
+  const inline = (s) => {
+    const spans = [];
+    return escapeHTML(s.replace(/`([^`]+)`/g, (_, c) => { spans.push(c); return '\u0001' + (spans.length - 1) + '\u0001'; }))
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+      .replace(/~~([^~]+)~~/g, '<del>$1</del>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\u0001(\d+)\u0001/g, (_, i) => (spans[+i] === undefined ? '' : '<code>' + escapeHTML(spans[+i]) + '</code>'));
+  };
+  const cells = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
   const out = [];
-  let list = null;
-  const flushList = () => { if (list) { out.push('<' + list.type + '>' + list.items.map((i) => '<li>' + i + '</li>').join('') + '</' + list.type + '>'); list = null; } };
+  let stack = []; // open lists, outermost first
+  const closeTo = (n) => { while (stack.length > n) out.push('</li></' + stack.pop().type + '>'); };
   let para = [];
-  const flushPara = () => { if (para.length) { out.push('<p>' + para.join('<br>') + '</p>'); para = []; } };
-  for (const line of src.split('\n')) {
-    const block = line.match(/^\u0000(\d+)\u0000$/);
-    const ul = line.match(/^\s*[-*+]\s+(.*)$/);
-    const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
-    const hd = line.match(/^(#{1,4})\s+(.*)$/);
-    if (block) { flushPara(); flushList(); out.push(blocks[+block[1]]); }
-    else if (ul || ol) {
-      flushPara();
-      const type = ul ? 'ul' : 'ol';
-      if (!list || list.type !== type) { flushList(); list = { type, items: [] }; }
-      list.items.push(inline((ul || ol)[1]));
-    } else if (hd) { flushPara(); flushList(); out.push('<h4>' + inline(hd[2]) + '</h4>'); }
-    else if (!line.trim()) { flushPara(); flushList(); }
-    else { flushList(); para.push(inline(line)); }
+  const flush = () => { if (para.length) { out.push('<p>' + para.join('<br>') + '</p>'); para = []; } };
+  const lines = src.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const block = line.match(/^\s*\u0000(\d+)\u0000\s*$/);
+    const li = line.match(/^(\s*)(?:([-*+])|(\d+)[.)])\s+(.*)$/);
+    const hd = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*$/);
+    if (block) { flush(); out.push(blocks[+block[1]] || ''); }
+    else if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); closeTo(0); out.push('<hr>'); }
+    else if (li) {
+      flush();
+      const depth = li[1].replace(/\t/g, '    ').length, type = li[2] ? 'ul' : 'ol';
+      while (stack.length && stack[stack.length - 1].depth > depth) closeTo(stack.length - 1);
+      const top = stack[stack.length - 1];
+      if (top && depth < top.depth + 2 && top.type === type) out.push('</li>');
+      else {
+        if (top && depth < top.depth + 2) closeTo(stack.length - 1);
+        stack.push({ type, depth });
+        out.push('<' + type + (type === 'ol' && li[3] !== '1' ? ' start="' + (+li[3]) + '"' : '') + '>');
+      }
+      const box = li[4].match(/^\[([ xX])\]\s+(.*)$/);
+      out.push('<li>' + (box ? (box[1] === ' ' ? '☐ ' : '☑ ') + inline(box[2]) : inline(li[4])));
+    } else if (hd) { flush(); closeTo(0); out.push('<h' + (hd[1].length < 3 ? 3 : 4) + '>' + inline(hd[2]) + '</h' + (hd[1].length < 3 ? 3 : 4) + '>'); }
+    else if (line.includes('|') && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1] || '') && (lines[i + 1] || '').includes('|')) {
+      flush(); closeTo(0);
+      const align = cells(lines[i + 1]).map((c) => (/^:-+:$/.test(c) ? ' class="mid"' : /-:$/.test(c) ? ' class="end"' : ''));
+      const row = (l, tag) => { const c = cells(l); return '<tr>' + align.map((al, k) => '<' + tag + al + '>' + inline(c[k] || '') + '</' + tag + '>').join('') + '</tr>'; };
+      let body = '';
+      const head = row(line, 'th');
+      for (i += 2; i < lines.length && lines[i].includes('|') && lines[i].trim(); i++) body += row(lines[i], 'td');
+      i--;
+      out.push('<div class="table"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>');
+    } else if (/^\s{0,3}>/.test(line)) {
+      flush(); closeTo(0);
+      const quote = [];
+      for (; i < lines.length && /^\s{0,3}>/.test(lines[i]); i++) quote.push(inline(lines[i].replace(/^\s*>+\s?/, '')));
+      i--;
+      out.push('<blockquote>' + quote.join('<br>') + '</blockquote>');
+    } else if (!line.trim()) {
+      flush();
+      // A list goes on when its next line is indented or another item.
+      let n = i + 1;
+      while (n < lines.length && !lines[n].trim()) n++;
+      if (!/^\s+\S|^([-*+]|\d+[.)])\s|^\u0000/.test(lines[n] || '')) closeTo(0);
+    } else if (stack.length && !para.length && /^\s+/.test(line)) out.push('<br>' + inline(line.trim()));
+    else { if (!/^\s/.test(line)) closeTo(0); para.push(inline(line)); }
   }
-  flushPara(); flushList();
-  return out.join('').replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[+i]);
+  flush(); closeTo(0);
+  return out.join('');
 }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-copy-code]');
+  if (b) copyText(b.closest('.code').querySelector('code').textContent, b);
+});
+
+// starter offers the best model for this computer and installs it in one
+// click. The page around it draws itself again once a model is there.
+const Starter = {
+  show(root) {
+    this.box = h('div', { class: 'starter' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
+    this.sig = '';
+    root.append(this.box);
+    if (S.catalog) { this.draw(); return; }
+    api('/ivme/catalog').then((c) => { S.catalog = c; S.catalogKey = JSON.stringify(S.state.settings.contextSize) + S.state.settings.saveMemory; this.draw(); }, (e) => { fail(e); S.catalog = null; this.draw(); });
+  },
+  async install(m) {
+    this.asked = m.id;
+    this.draw();
+    try {
+      await api('/ivme/pull', { repo: m.repo, quant: m.best, catalogId: m.id, vision: (m.tags || []).includes('vision') });
+    } catch (e) { fail(e); }
+    this.asked = '';
+    this.draw();
+  },
+  draw() {
+    if (!this.box || !this.box.isConnected) return;
+    const st = S.state, all = (S.catalog && S.catalog.models) || [];
+    const job = (st.downloads || []).find((d) => d.kind === 'model' && ['running', 'queued', 'paused', 'failed'].includes(d.state));
+    const rec = ((S.catalog && S.catalog.recommended) || []).map((id) => all.find((m) => m.id === id)).filter(Boolean);
+    const sig = JSON.stringify([job, this.asked, rec.map((m) => m.id), lang]);
+    if (sig === this.sig) return;
+    this.sig = sig;
+    const more = h('div', { class: 'starter-more' }, h('button', { class: 'btn ghost', onclick: () => go('discover') }, icon('search'), t('start.all')), h('button', { class: 'btn ghost', onclick: () => goCloud() }, icon('cloud'), t('chat.addCloud')));
+    if (job) {
+      const cat = all.find((m) => (m.repo || '').toLowerCase() === ((job.meta && job.meta.repo) || '').toLowerCase());
+      const pct = job.total ? job.done * 100 / job.total : 0;
+      const act = (action) => () => api('/ivme/download', { id: job.id, action }).catch(fail);
+      const halted = job.state === 'paused' || job.state === 'failed';
+      this.box.replaceChildren(h('div', { class: 'panel start-card' }, logo(cat ? cat.name + ' ' + cat.repo : job.title),
+        h('h1', { text: job.title }),
+        h('div', { class: 'progress' + (job.state === 'paused' ? ' paused' : job.state === 'failed' ? ' failed' : '') }, h('div', { style: { width: pct.toFixed(1) + '%' } })),
+        h('div', { class: 'small muted', text: Library.jobText(job) }),
+        halted ? null : h('p', { text: t('start.wait') }),
+        h('div', { class: 'acts' }, halted ? h('button', { class: 'btn primary', onclick: act('resume') }, job.state === 'failed' ? t('common.retry') : t('lib.resume')) : null,
+          h('button', { class: 'btn ghost', onclick: act('cancel') }, t('common.cancel')))));
+      return;
+    }
+    if (!rec.length) {
+      this.box.replaceChildren(h('div', { class: 'panel start-card' }, h('h1', { text: t('chat.nomodels') }), h('p', { text: t('disc.norec') })), more);
+      return;
+    }
+    const size = (m) => fmtSize((Discover.variant(m) || { size: 0 }).size * 1e9);
+    const [best, ...rest] = rec;
+    this.box.replaceChildren(
+      h('div', { class: 'panel start-card' }, logo(best.name + ' ' + best.repo),
+        h('h1', { text: t('start.title') }), h('p', { text: t('start.sub') }),
+        h('div', { class: 'start-name' }, h('strong', { text: best.name }), badgeFit(best.fit), h('span', { class: 'small muted', text: size(best) })),
+        h('button', { class: 'btn primary big', disabled: !!this.asked, onclick: () => this.install(best) }, this.asked ? h('span', { class: 'spin' }) : icon('download'), t('start.go'))),
+      ...(rest.length ? [h('div', { class: 'small muted start-alt', text: t('start.alt') }), h('div', { class: 'list' }, rest.map((m) => h('div', { class: 'row' }, logo(m.name + ' ' + m.repo),
+        h('div', { class: 'main-col' }, h('div', { class: 'name', text: m.name }), h('div', { class: 'sub', text: (m.desc && (m.desc[lang] || m.desc.en)) || '' })), badgeFit(m.fit), h('span', { class: 'small muted', text: size(m) }),
+        h('button', { class: 'btn sm', disabled: !!this.asked, onclick: () => this.install(m) }, t('start.go')))))] : []),
+      more);
+  },
+};
 
 // Chat models are keys: "L:<id>" for a model on this computer,
 // "C:<provider>|<model>" for a cloud model.
@@ -1384,10 +1510,8 @@ const Chat = {
     }
     root.replaceChildren();
     if (!models.length) {
-      root.append(h('div', { class: 'chat-empty' }, h('div', { class: 'big', text: t('chat.nomodels') }), h('div', { text: t('chat.nomodels.sub2') }),
-        h('div', { style: { marginTop: '16px', display: 'flex', gap: '8px', justifyContent: 'center' } },
-          h('button', { class: 'btn primary', onclick: () => go('discover') }, t('chat.goDiscover')),
-          h('button', { class: 'btn', onclick: () => goCloud() }, icon('cloud'), t('chat.addCloud')))));
+      this.msgs = null;
+      Starter.show(root);
       return;
     }
 
@@ -1449,9 +1573,9 @@ const Chat = {
       this.drawAttach();
       this.input.focus();
     } }, icon('globe'));
-    if (S.chat.fast === undefined) { try { S.chat.fast = localStorage.getItem('ivme.fast') === '1'; } catch (_) { S.chat.fast = false; } }
+    if (S.chat.fast === undefined) { try { const v = localStorage.getItem('ivme.fast'); S.chat.fast = v === null ? null : v === '1'; } catch (_) { S.chat.fast = null; } }
     this.fastBtn = h('button', { class: 'btn ghost icon attach web', onclick: () => {
-      S.chat.fast = !S.chat.fast;
+      S.chat.fast = !this.quick();
       try { localStorage.setItem('ivme.fast', S.chat.fast ? '1' : ''); } catch (_) { /* storage unavailable */ }
       this.drawAttach();
       this.input.focus();
@@ -1513,11 +1637,19 @@ const Chat = {
   drawList() {
     this.list = document.getElementById('chat-list');
     this.list.replaceChildren();
-    const list = S.chat.list || [];
+    const find = document.getElementById('chat-find');
+    find.hidden = (S.chat.list || []).length < 8;
+    if (find.hidden) find.value = '';
+    find.placeholder = t('chat.search');
+    find.setAttribute('aria-label', t('chat.search'));
+    const q = find.value.trim().toLocaleLowerCase(lang);
+    const list = (S.chat.list || []).filter((c) => !q || (c.title || '').toLocaleLowerCase(lang).includes(q));
+    if (!list.length && q) { this.list.append(h('div', { class: 'small faint', style: { padding: '8px 10px' }, text: '—' })); return; }
     if (!list.length) { this.list.append(h('div', { class: 'small faint', style: { padding: '8px 10px' }, text: t('chat.history.empty') })); return; }
     for (const c of list) {
       const del = h('button', { class: 'btn sm ghost icon', title: t('common.delete'), onclick: async (e) => {
         e.stopPropagation();
+        if (!await confirmDialog(t('chat.del.ask'), c.title, t('common.delete'), true)) return;
         try { await api('/ivme/chats/' + c.id, undefined, 'DELETE'); } catch (err) { fail(err); return; }
         if (S.chat.id === c.id) this.newChat(true);
         this.loadList();
@@ -1543,7 +1675,7 @@ const Chat = {
     this.input.focus();
   },
   async open(id) {
-    if (S.chat.busy) return;
+    if (S.chat.busy) { if (id !== S.chat.id) toast(t('chat.wait')); return; }
     try {
       const c = await api('/ivme/chats/' + id);
       stopSpeaking();
@@ -1625,17 +1757,25 @@ const Chat = {
     const fast = !!(m && m.canFast);
     if (this.fastBtn) {
       this.fastBtn.hidden = !fast;
-      this.fastBtn.classList.toggle('on', !!S.chat.fast);
-      this.fastBtn.setAttribute('aria-pressed', String(!!S.chat.fast));
-      this.fastBtn.title = t(S.chat.fast ? 'fast.on' : 'fast.off');
+      this.fastBtn.classList.toggle('on', this.quick());
+      this.fastBtn.setAttribute('aria-pressed', String(this.quick()));
+      this.fastBtn.title = t(this.quick() ? 'fast.on' : 'fast.off');
       this.fastBtn.setAttribute('aria-label', t('fast.off'));
     }
     if (this.hint) {
       this.hint.replaceChildren(t('chat.hint'));
       if (S.chat.web) this.hint.append(' · ', h('span', { class: 'cloud-note' }, icon('globe'), t('web.note')));
-      if (fast && S.chat.fast) this.hint.append(' · ', h('span', { class: 'cloud-note' }, icon('bolt'), t('fast.note')));
+      if (fast && this.quick()) this.hint.append(' · ', h('span', { class: 'cloud-note' }, icon('bolt'), t('fast.note')));
       if (m && !m.local) this.hint.append(' · ', h('span', { class: 'cloud-note' }, icon('cloud'), t('chat.cloud.privacy', { p: m.providerName })));
     }
+  },
+
+  // quick: skip the thinking. Until the user decides, that is on where
+  // thinking takes minutes: without a graphics card of its own.
+  quick() {
+    if (typeof S.chat.fast === 'boolean') return S.chat.fast;
+    const st = S.state, m = this.current(), gpu = (st.profile.gpus || [])[0];
+    return !!(m && m.local && (st.runner.noGpu || st.engine.backend === 'cpu' || !gpu || (gpu.shared && gpu.vendor !== 'apple')));
   },
 
   /* Status */
@@ -1767,11 +1907,6 @@ const Chat = {
       }
       if (m.streaming && m.content) body.classList.add('cursor');
       if (!m.streaming) {
-        for (const pre of body.querySelectorAll('pre')) {
-          const b = h('button', { class: 'btn sm ghost icon code-copy', title: t('chat.copyCode') }, icon('copy'));
-          b.addEventListener('click', () => copyText(pre.querySelector('code').textContent, b));
-          pre.append(b);
-        }
       }
       el.append(body);
     }
@@ -1949,7 +2084,7 @@ const Chat = {
       const res = m.local
         ? await fetch('/v1/chat/completions', {
           method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ model: m.id, messages: history, stream: true }, m.canFast && S.chat.fast ? { chat_template_kwargs: { enable_thinking: false } } : null)),
+          body: JSON.stringify(Object.assign({ model: m.id, messages: history, stream: true }, m.canFast && this.quick() ? { chat_template_kwargs: { enable_thinking: false } } : null)),
         })
         : await fetch('/ivme/cloud/chat', {
           method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json', 'X-Ivme': '1' },
@@ -2121,6 +2256,7 @@ const Chat = {
   },
   update() {
     if (this.modelSig() !== this.sig) { if (!S.chat.busy) this.render(this.root); return; }
+    if (!chatModels().length) { Starter.draw(); return; }
     this.updateStatus();
   },
 };
@@ -2401,8 +2537,8 @@ const Connect = {
           a.needsFile && !a.connected ? h('button', { class: 'btn sm primary', disabled: !this.model || !!a.error, onclick: act(a, true) }, t('ag.connect')) : null,
           a.connected && a.stale ? h('button', { class: 'btn sm primary', title: t('ag.stale'), onclick: act(a, true) }, icon('refresh'), t('ag.refresh')) : null,
           a.connected ? h('button', { class: 'btn sm ghost', onclick: act(a, false) }, t('ag.off')) : null),
-        ready ? copyField(this.command(a.id)) : h('div', { class: 'small muted', text: t('ag.first') }),
-        a.needsFile ? h('div', { class: 'small faint agent-file', text: t(a.error ? 'ag.comments' : 'ag.file', { f: a.file }) }) : null);
+        !a.installed && !a.connected ? null : !this.model ? h('div', { class: 'small muted', text: t('chat.nomodels') }) : ready ? copyField(this.command(a.id)) : h('div', { class: 'small muted', text: t('ag.first') }),
+        a.needsFile && (a.installed || a.connected || a.error) ? h('div', { class: 'small faint agent-file', text: t(a.error ? 'ag.comments' : 'ag.file', { f: a.file }) }) : null);
     }));
   },
   drawHow() {
@@ -2973,10 +3109,8 @@ const Translate = {
     const models = chatModels();
     root.replaceChildren(h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('tr.title') }), h('p', { text: t('tr.sub') }))));
     if (!models.length) {
-      root.append(h('div', { class: 'chat-empty', style: { marginTop: '10vh' } }, h('div', { class: 'big', text: t('chat.nomodels') }), h('div', { text: t('chat.nomodels.sub2') }),
-        h('div', { style: { marginTop: '16px', display: 'flex', gap: '8px', justifyContent: 'center' } },
-          h('button', { class: 'btn primary', onclick: () => go('discover') }, t('chat.goDiscover')),
-          h('button', { class: 'btn', onclick: () => goCloud() }, icon('cloud'), t('chat.addCloud')))));
+      this.sig = '';
+      Starter.show(root);
       return;
     }
     if (!S.tr.dst) S.tr.dst = defaultTarget();
@@ -3071,6 +3205,7 @@ const Translate = {
     if (!this.root || !this.root.isConnected) return;
     const sig = chatModels().map((m) => m.key).join(',');
     if (sig !== this.sig && !S.tr.busy) this.render(this.root);
+    else if (!sig) Starter.draw();
     else this.note();
   },
   remember() {
@@ -3482,8 +3617,8 @@ function pickChat(id) {
 function route() {
   if (!S.state) return;
   const [, name, sub] = location.hash.match(/^#\/(\w+)(?:\/(\w+))?/) || [];
-  // Without models, the first thing to do is to pick one.
-  const pageName = PAGES[name] ? name : (S.state.library || []).length || (S.state.cloud || []).length ? 'chat' : 'discover';
+  // Without models, the chat page offers one.
+  const pageName = PAGES[name] ? name : 'chat';
   S.sub = sub || '';
   S.pageName = pageName;
   S.page = PAGES[pageName];
@@ -3597,6 +3732,7 @@ function connect() {
 
 window.addEventListener('hashchange', route);
 document.getElementById('menu-btn').addEventListener('click', toggleSidebar);
+document.getElementById('chat-find').addEventListener('input', () => Chat.drawList());
 document.getElementById('lang-pick').addEventListener('change', (e) => setLanguage(e.target.value));
 document.getElementById('side-shade').addEventListener('click', toggleSidebar);
 document.getElementById('new-chat').addEventListener('click', () => {

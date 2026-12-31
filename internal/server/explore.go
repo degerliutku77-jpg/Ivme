@@ -88,7 +88,9 @@ func (a *App) worldModel(m hf.Hit, p hw.Profile, installed map[string]string) (W
 			w.Params, total = named, max(named, w.Params)
 		}
 	}
-	if w.Params < 0.02 || w.Params < 0.3 && x == nil && !millionRe.MatchString(m.ID) { // unknown, or a helper file alone
+	// A small count without a size in the name is mostly a helper file next to
+	// a much bigger model: say nothing rather than call it small.
+	if w.Params < 0.02 || w.Params < 3 && x == nil && !millionRe.MatchString(m.ID) {
 		w.Params = 0
 		return w, true
 	}
@@ -163,7 +165,7 @@ func (a *App) handleExplore(w http.ResponseWriter, r *http.Request) {
 					}
 				}
 			}
-			if ok && (!fits || v.Fit != nil && catalog.Rank(v.Fit.Level) <= catalog.Rank(catalog.Good)) {
+			if ok && (!fits || v.Fit != nil && catalog.Rank(v.Fit.Level) <= catalog.Rank(catalog.Slow)) {
 				out = append(out, v)
 			}
 		}

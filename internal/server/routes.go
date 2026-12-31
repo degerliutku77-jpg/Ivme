@@ -205,7 +205,7 @@ func (a *App) State() StateView {
 	}
 	opts := runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory, Machine: a.machine()}
 	for _, m := range a.Lib.List() {
-		m = a.withExperts(m)
+		m = a.weigh(m, false)
 		mv := ModelView{Model: m, Path: m.Main(), Missing: len(m.Missing()) > 0, Owned: m.Owned(), CanSkipThinking: a.canSkipThinking(m), Split: runner.Tiers(m, opts)}
 		if m.Owned() {
 			st.Used += m.Size
@@ -604,6 +604,29 @@ func (a *App) resolve(name string) (library.Model, error) {
 	return library.Model{}, fmt.Errorf("model %q is not installed (see GET /v1/models)", name)
 }
 
+// waitEngine reports whether the engine is there, after its download if one
+// is under way: a model can be ready before the engine is.
+func (a *App) waitEngine(ctx context.Context) bool {
+	for {
+		if _, ok := a.Eng.Current(); ok {
+			return true
+		}
+		busy := false
+		for _, s := range a.DL.List() {
+			busy = busy || s.Kind == "engine" && (s.State == download.Queued || s.State == download.Running)
+		}
+		if !busy {
+			_, ok := a.Eng.Current() // it may have finished in between
+			return ok
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
+}
+
 func (a *App) handleProxy(w http.ResponseWriter, r *http.Request) {
 	a.lastAPI.Store(time.Now().UnixNano())
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 256<<20))
@@ -620,7 +643,7 @@ func (a *App) handleProxy(w http.ResponseWriter, r *http.Request) {
 		apiError(w, 404, err.Error())
 		return
 	}
-	if _, ok := a.Eng.Current(); !ok {
+	if !a.waitEngine(r.Context()) {
 		apiError(w, 503, "the inference engine is not installed yet, open Ivme to finish setup")
 		return
 	}

@@ -71,7 +71,20 @@ func Tiers(m library.Model, o Options) tiers.Split {
 	if o.SaveMemory {
 		kv /= 2
 	}
-	return tiers.Plan(tiers.Model{Size: uint64(m.Size), ExpertShare: m.Info.ExpertShare, ExpertLayers: m.Info.ExpertLayers, KV: kv}, o.Machine)
+	t := tiers.Model{Size: uint64(m.Size), ExpertShare: m.Info.ExpertShare, ExpertLayers: m.Info.ExpertLayers}
+	if w := m.Weights; w.Total > w.Table {
+		t.Table, t.ExpertShare, t.ExpertLayers = w.Table, float64(w.Experts)/float64(w.Total-w.Table), w.ExpertLayers
+		if m.Info.Layers > 0 && w.KVLayers < m.Info.Layers {
+			kv = kv / uint64(m.Info.Layers) * uint64(w.KVLayers)
+		}
+	}
+	t.KV = kv
+	if p := m.MMProjPath(); p != "" {
+		if fi, err := os.Stat(p); err == nil {
+			t.Extra = uint64(fi.Size()) + 300<<20
+		}
+	}
+	return tiers.Plan(t, o.Machine)
 }
 
 // Status is reported to the UI.
@@ -391,6 +404,7 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 	if use > GPUFull {
 		plans = driverPlans(m, opts)
 	}
+	plans = append(plans, textPlan(m, opts)...)
 	for i := 0; len(plans) > 0; i++ {
 		p := plans[0]
 		plans = plans[1:]
@@ -422,7 +436,7 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 		r.logs.add(fmt.Sprintf("[ivme] start %d (%s) failed: %v", i+1, p.Name, err))
 		if p.GPU == GPUBasic || p.GPU == GPUFull && engine.DriverFailed(err.Error()) {
 			if use == GPUFull {
-				plans = driverPlans(m, opts)
+				plans = append(driverPlans(m, opts), textPlan(m, opts)...)
 			}
 			use = p.GPU + 1
 			r.mu.Lock()
@@ -647,6 +661,21 @@ func driverPlans(m library.Model, o Options) []Plan {
 	}
 }
 
+// textPlan starts a model that can see pictures without its picture part and
+// with little memory, for when nothing else worked.
+func textPlan(m library.Model, o Options) []Plan {
+	if m.MMProj == "" {
+		return nil
+	}
+	m.MMProj = ""
+	p := Plans(m, o)
+	last := p[len(p)-1]
+	last.Name, last.Args = "text", append(last.Args, "-c", "2048")
+	return []Plan{last}
+}
+
+var fileExists = func(p string) bool { _, err := os.Stat(p); return err == nil }
+
 // ResetGPU tries the graphics card in full again, after the engine or the
 // settings changed.
 func (r *Runner) ResetGPU() {
@@ -658,7 +687,7 @@ func (r *Runner) ResetGPU() {
 // Plans lists the start attempts for a model, from fastest to safest.
 func Plans(m library.Model, o Options) []Plan {
 	base := []string{"-m", m.Main(), "--alias", m.ID, "--no-webui"}
-	if p := m.MMProjPath(); p != "" {
+	if p := m.MMProjPath(); p != "" && fileExists(p) {
 		base = append(base, "--mmproj", p)
 	}
 	ctxSize := o.ContextSize
@@ -695,7 +724,7 @@ func Plans(m library.Model, o Options) []Plan {
 	// cache and as many experts as fit go on the card, the other experts
 	// stay memory-mapped in RAM and on the SSD. This is the fastest layout
 	// llama.cpp has for these models, so it is tried first.
-	if len(manual) == 0 && m.Info.ExpertLayers > 0 {
+	if len(manual) == 0 {
 		if sp := Tiers(m, o); sp.CPUMoE > 0 {
 			tier := []string{"-ngl", "999", "--n-cpu-moe", strconv.Itoa(sp.CPUMoE), "-fa", "on", "-b", "2048", "-ub", "1024"}
 			var kv []string

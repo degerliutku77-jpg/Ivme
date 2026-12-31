@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -111,6 +112,23 @@ func TestConcurrentEnsureSameModel(t *testing.T) {
 }
 
 func TestPlans(t *testing.T) {
+	old := fileExists
+	defer func() { fileExists = old }()
+	fileExists = func(string) bool { return true }
+	defer func() {
+		// A lost picture file must not stop the model from starting.
+		fileExists = func(string) bool { return false }
+		m := library.Model{ID: "m", Files: []string{"/x.gguf"}, MMProj: "/p.gguf"}
+		for _, p := range append(Plans(m, Options{}), textPlan(m, Options{})...) {
+			if strings.Contains(strings.Join(p.Args, " "), "--mmproj") {
+				t.Errorf("plan %s asks for a missing file", p.Name)
+			}
+		}
+		fileExists = func(string) bool { return true }
+		if p := textPlan(m, Options{}); len(p) != 1 || strings.Contains(strings.Join(p[0].Args, " "), "--mmproj") {
+			t.Errorf("text plan: %+v", p)
+		}
+	}()
 	m := library.Model{ID: "m", Files: []string{"/x.gguf"}, MMProj: "/p.gguf", Settings: library.RunSettings{CPUMoE: 12, Context: 16384}}
 	p := Plans(m, Options{ContextSize: 8192, SaveMemory: true})
 	if len(p) != 4 {
@@ -321,5 +339,26 @@ func TestBrokenDriverFallsBack(t *testing.T) {
 				t.Fatalf("the second start failed %d times", n)
 			}
 		})
+	}
+}
+
+// Numbers of Qwen4 35B-A3B UD-IQ2_XXS on an 11 GB card: its lookup table and
+// its recurrent layers must not push the experts off the card.
+func TestTableStaysOffTheCard(t *testing.T) {
+	m := library.Model{ID: "q", Files: []string{"/1.gguf", "/2.gguf"}, Size: 23916876064,
+		Info: gguf.Info{Layers: 41, HeadCount: 16, HeadCountKV: 2, KeyLength: 256, ValueLength: 256, Experts: 256, ExpertShare: 0.843, ExpertLayers: 41},
+		Args: []string{"--lazy-mode", "on"}}
+	o := Options{Machine: tiers.Machine{VRAM: 9762 << 20, RAM: 11 << 30}}
+	before := Tiers(m, o)
+	m.Weights = gguf.Weights{Total: 23905869343, Experts: 10200547328, Table: 11520258067, ExpertLayers: 41, KVLayers: 11}
+	sp := Tiers(m, o)
+	if before.CPUMoE != 36 || sp.CPUMoE > 18 || sp.CPUMoE < 10 {
+		t.Fatalf("layers with experts off the card: %d, now %d", before.CPUMoE, sp.CPUMoE)
+	}
+	if sp.SSD != m.Weights.Table || sp.GPU > o.Machine.VRAM {
+		t.Fatalf("split: %+v", sp)
+	}
+	if p := Plans(m, o); p[0].Name != "tiered" || !strings.Contains(strings.Join(p[0].Args, " "), "--n-cpu-moe "+strconv.Itoa(sp.CPUMoE)+" ") {
+		t.Fatalf("first plan: %+v", p[0])
 	}
 }
