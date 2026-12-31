@@ -36,26 +36,9 @@ var errNoAssets = errors.New("github: the newest release has no file for this co
 // LatestNamed finds the newest release from the web page redirect and keeps
 // the files of names(tag) that exist.
 func LatestNamed(ctx context.Context, client *http.Client, releases string, names func(tag string) []string) (Release, error) {
-	noFollow := *client
-	noFollow.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
-	req, err := http.NewRequestWithContext(ctx, "HEAD", releases+"/latest", nil)
+	tag, err := LatestTag(ctx, client, releases)
 	if err != nil {
 		return Release{}, err
-	}
-	req.Header.Set("User-Agent", "ivme")
-	resp, err := noFollow.Do(req)
-	if err != nil {
-		return Release{}, err
-	}
-	resp.Body.Close()
-	loc := resp.Header.Get("Location")
-	i := strings.LastIndex(loc, "/tag/")
-	if i < 0 {
-		return Release{}, fmt.Errorf("github: no latest release (%s)", resp.Status)
-	}
-	tag := loc[i+len("/tag/"):]
-	if tag == "" || strings.ContainsAny(tag, "/?#") {
-		return Release{}, fmt.Errorf("github: unexpected release address %q", loc)
 	}
 	rel := Release{Tag: tag, Published: time.Now()}
 	for _, name := range names(tag) {
@@ -70,6 +53,32 @@ func LatestNamed(ctx context.Context, client *http.Client, releases string, name
 		return rel, errNoAssets
 	}
 	return rel, nil
+}
+
+// LatestTag reads the newest release's tag from the web page redirect.
+func LatestTag(ctx context.Context, client *http.Client, releases string) (string, error) {
+	noFollow := *client
+	noFollow.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	req, err := http.NewRequestWithContext(ctx, "HEAD", releases+"/latest", nil)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("User-Agent", "ivme")
+	resp, err := noFollow.Do(req)
+	if err != nil {
+		return "", err
+	}
+	resp.Body.Close()
+	loc := resp.Header.Get("Location")
+	i := strings.LastIndex(loc, "/tag/")
+	if i < 0 {
+		return "", fmt.Errorf("github: no latest release (%s)", resp.Status)
+	}
+	tag := loc[i+len("/tag/"):]
+	if tag == "" || strings.ContainsAny(tag, "/?#") {
+		return "", fmt.Errorf("github: unexpected release address %q", loc)
+	}
+	return tag, nil
 }
 
 // guessAssets lists the files Pick could want, in its order of preference.

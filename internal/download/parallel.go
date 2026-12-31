@@ -249,11 +249,8 @@ func FetchParallel(ctx context.Context, client *http.Client, t Task, progress fu
 	}
 
 	if t.SHA256 != "" {
-		if phase != nil {
-			phase("verify")
-		}
 		h := sha256.New()
-		if _, err := io.Copy(h, io.NewSectionReader(f, 0, t.Size)); err != nil {
+		if err := check(ctx, h, io.NewSectionReader(f, 0, t.Size), t.Size, phase); err != nil {
 			return err
 		}
 		if phase != nil {
@@ -273,6 +270,29 @@ func FetchParallel(ctx context.Context, client *http.Client, t Task, progress fu
 		return err
 	}
 	os.Remove(stateFile(t.Dest))
+	return nil
+}
+
+// check feeds size bytes of r to h and reports how far it is. Reading a big
+// model back from a hard disk takes minutes, so it can be stopped as well.
+func check(ctx context.Context, h io.Writer, r io.Reader, size int64, phase func(string)) error {
+	buf := make([]byte, 1<<20)
+	last := int64(-1)
+	for pos := int64(0); pos < size; {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if p := pos * 100 / size; p != last && phase != nil {
+			phase(fmt.Sprintf("verify:%d", p))
+			last = p
+		}
+		n, err := io.ReadFull(r, buf[:min(int64(len(buf)), size-pos)])
+		h.Write(buf[:n])
+		pos += int64(n)
+		if err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

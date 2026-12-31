@@ -100,6 +100,7 @@ type Status struct {
 	Args     []string  `json:"args,omitempty"`
 	Active   int32     `json:"active"`
 	LastUse  time.Time `json:"lastUse"`
+	Engine   string    `json:"engine,omitempty"` // engine version in use
 	// NoGPU: the graphics driver failed and the model runs on the processor.
 	NoGPU bool `json:"noGpu,omitempty"`
 }
@@ -119,6 +120,7 @@ type Runner struct {
 	since   time.Time
 	attempt int
 	profile string
+	engine  string // version that runs or loads the model
 	args    []string
 	ready   chan struct{} // closed when the current load finishes (ok or not)
 	gen     int
@@ -219,7 +221,7 @@ func (r *Runner) Status() Status {
 	s := Status{State: r.state, Since: r.since, Error: r.err, Attempt: r.attempt, Profile: r.profile,
 		Active: r.active.Load(), LastUse: time.Unix(0, r.lastUse.Load())}
 	if r.state != Stopped {
-		s.ModelID, s.Name, s.Args = r.model.ID, r.model.Name, r.args
+		s.ModelID, s.Name, s.Args, s.Engine = r.model.ID, r.model.Name, r.args, r.engine
 		s.LastLine = r.logs.last()
 		s.NoGPU = r.state == Ready && r.gpu >= GPUNone
 	}
@@ -385,8 +387,8 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 		}
 		r.mu.Unlock()
 	}
-	exe, prefix, dir, ok := r.eng.Command()
-	if !ok {
+	engines := r.eng.For(m.ID)
+	if len(engines) == 0 {
 		finish(Failed, "the inference engine is not installed yet")
 		return
 	}
@@ -395,9 +397,40 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 		return
 	}
 
+	// The newest engine is not always the one that runs a model.
+	var firstErr error
+	for i, in := range engines {
+		if i > 0 {
+			r.logs.add(fmt.Sprintf("[ivme] trying the other engine: %s (%s)", in.Tag, in.Backend))
+		}
+		err := r.try(m, gen, in)
+		if err == nil {
+			r.logs.add(fmt.Sprintf("[ivme] %s is ready", m.ID))
+			r.eng.Remember(m.ID, in)
+			finish(Ready, "")
+			r.touch()
+			return
+		}
+		if errors.Is(err, errStopped) {
+			return
+		}
+		if firstErr == nil {
+			firstErr = err
+		}
+		if !engine.Unfit(err.Error()) {
+			break
+		}
+	}
+	finish(Failed, firstErr.Error())
+}
+
+// try starts m with one engine, plan after plan.
+func (r *Runner) try(m library.Model, gen int, in engine.Installed) error {
+	exe := r.eng.Exe(in)
 	opts := r.opts()
-	var lastErr error
+	lastErr := errors.New("could not start the model")
 	r.mu.Lock()
+	r.engine = in.Tag
 	use := r.gpu // what the driver could do last time
 	r.mu.Unlock()
 	plans := Plans(m, opts)
@@ -412,7 +445,7 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 			continue
 		}
 		if !r.current(gen) {
-			return // stopped or replaced while loading
+			return errStopped // or replaced while loading
 		}
 		r.mu.Lock()
 		r.attempt, r.profile = i+1, p.Name
@@ -422,17 +455,11 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 		if p.GPU == GPUBasic {
 			wait = min(wait, basicTimeout)
 		}
-		err := r.launch(gen, exe, prefix, dir, p, wait)
-		if err == nil {
-			r.logs.add(fmt.Sprintf("[ivme] %s is ready", m.ID))
-			finish(Ready, "")
-			r.touch()
-			return
+		err := r.launch(gen, exe, in.Prefix, filepath.Dir(exe), p, wait)
+		if err == nil || errors.Is(err, errStopped) {
+			return err
 		}
 		lastErr = err
-		if errors.Is(err, errStopped) {
-			return
-		}
 		r.logs.add(fmt.Sprintf("[ivme] start %d (%s) failed: %v", i+1, p.Name, err))
 		if p.GPU == GPUBasic || p.GPU == GPUFull && engine.DriverFailed(err.Error()) {
 			if use == GPUFull {
@@ -444,12 +471,11 @@ func (r *Runner) load(m library.Model, gen int, ready chan struct{}) {
 			r.mu.Unlock()
 			r.logs.add("[ivme] the graphics driver failed, using less of the graphics card")
 		}
+		if strings.Contains(err.Error(), "unknown model architecture") {
+			break // no other setting changes that
+		}
 	}
-	msg := "could not start the model"
-	if lastErr != nil {
-		msg = lastErr.Error()
-	}
-	finish(Failed, msg)
+	return lastErr
 }
 
 // basicTimeout is short: this start is only tried with a driver that already
@@ -879,7 +905,7 @@ func (b *ring) last() string {
 func (b *ring) reason() string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	keys := []string{"out of memory", "unable to allocate", "failed to allocate", "error", "invalid argument", "unknown argument", "not supported", "failed"}
+	keys := []string{"unknown model architecture", "out of memory", "unable to allocate", "failed to allocate", "error loading model:", "error", "invalid argument", "unknown argument", "not supported", "failed"}
 	for _, k := range keys {
 		for i := len(b.lines) - 1; i >= 0 && i >= len(b.lines)-80; i-- {
 			if strings.Contains(strings.ToLower(b.lines[i]), k) {

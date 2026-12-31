@@ -153,6 +153,8 @@ type EngineView struct {
 	Backends  []string `json:"backends"`
 	Dir       string   `json:"dir"`
 	Error     string   `json:"error,omitempty"` // why it could not be installed
+	// Renewing is the model that waits for a newer engine.
+	Renewing string `json:"renewing,omitempty"`
 }
 
 // SettingsView hides the token.
@@ -165,6 +167,7 @@ type SettingsView struct {
 // StateView is everything the UI needs, refreshed once a second.
 type StateView struct {
 	Version   string              `json:"version"`
+	Newer     string              `json:"newer,omitempty"` // newer version of Ivme
 	OS        string              `json:"os"`
 	DataDir   string              `json:"dataDir"`
 	Portable  bool                `json:"portable"`
@@ -197,12 +200,14 @@ func (a *App) State() StateView {
 		Cloud:     a.cloudModels(),
 	}
 	st.Settings.Settings.HFToken = ""
+	st.Newer, _ = a.newer.Load().(string)
 	st.Settings.Settings.Cloud = nil // keys stay on the server
 	in, ok := a.Eng.Current()
 	st.Engine = EngineView{Installed: ok, Tag: in.Tag, Backend: in.Backend, Backends: engine.Backends(runtime.GOOS, runtime.GOARCH), Dir: a.Eng.Dir()}
 	if !ok {
 		st.Engine.Error = a.engineError()
 	}
+	st.Engine.Renewing, _ = a.renewing.Load().(string)
 	opts := runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory, Machine: a.machine()}
 	for _, m := range a.Lib.List() {
 		m = a.weigh(m, false)
@@ -374,7 +379,12 @@ func (a *App) handleStart(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	go func() {
-		if err := a.Run.Switch(a.prepare(m)); err != nil && !errors.Is(err, runner.ErrReplaced) {
+		err := a.withEngine(context.Background(), m.ID, func() bool {
+			// Not when the user turned to another model meanwhile.
+			cur, _ := a.Run.Current()
+			return cur.ID == m.ID
+		}, func() error { return a.Run.Switch(a.prepare(m)) })
+		if err != nil && !errors.Is(err, runner.ErrReplaced) {
 			a.Log.Printf("start %s: %v", m.ID, err)
 		}
 	}()
@@ -389,7 +399,7 @@ func (a *App) handleBench(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Minute)
 	defer cancel()
 	defer a.Run.Hold(m.ID)()
-	if err := a.Run.Ensure(ctx, a.prepare(m)); err != nil {
+	if err := a.ensure(ctx, m); err != nil {
 		fail(w, 500, err)
 		return
 	}
@@ -604,6 +614,11 @@ func (a *App) resolve(name string) (library.Model, error) {
 	return library.Model{}, fmt.Errorf("model %q is not installed (see GET /v1/models)", name)
 }
 
+// ensure loads a model for a request, with a newer engine if it needs one.
+func (a *App) ensure(ctx context.Context, m library.Model) error {
+	return a.withEngine(ctx, m.ID, func() bool { return true }, func() error { return a.Run.Ensure(ctx, a.prepare(m)) })
+}
+
 // waitEngine reports whether the engine is there, after its download if one
 // is under way: a model can be ready before the engine is.
 func (a *App) waitEngine(ctx context.Context) bool {
@@ -650,7 +665,7 @@ func (a *App) handleProxy(w http.ResponseWriter, r *http.Request) {
 	unhold := a.Run.Hold(m.ID)
 	defer unhold()
 	for i := 0; ; i++ {
-		if err := a.Run.Ensure(r.Context(), a.prepare(m)); err != nil {
+		if err := a.ensure(r.Context(), m); err != nil {
 			apiError(w, 503, "could not load "+m.ID+": "+err.Error())
 			return
 		}

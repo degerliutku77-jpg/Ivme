@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -244,5 +246,68 @@ func TestWorkJob(t *testing.T) {
 	s := m.Wait(context.Background(), id)
 	if !ran || s.State != Done || s.Done != 100 || s.Total != 100 {
 		t.Fatalf("snapshot: %+v ran=%v", s, ran)
+	}
+}
+
+// The check of a big file shows how far it is and stops when asked to.
+func TestCheckReportsAndStops(t *testing.T) {
+	data := bytes.Repeat([]byte("ivme"), 1<<20) // 4 MiB, read in four steps
+	var seen []string
+	var out bytes.Buffer
+	if err := check(context.Background(), &out, bytes.NewReader(data), int64(len(data)), func(p string) { seen = append(seen, p) }); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(out.Bytes(), data) || strings.Join(seen, " ") != "verify:0 verify:25 verify:50 verify:75" {
+		t.Fatalf("%d bytes, phases %v", out.Len(), seen)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	err := check(ctx, io.Discard, bytes.NewReader(data), int64(len(data)), func(string) { cancel() })
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("not stopped: %v", err)
+	}
+	j := &Job{}
+	j.phase.Store("verify:42")
+	if s := New().snapshot(j); s.Phase != "verify" || s.Checked != 42 {
+		t.Fatalf("snapshot: %+v", s)
+	}
+}
+
+// A small urgent job does not wait behind a big download, which goes on
+// afterwards.
+func TestUrgentGoesFirst(t *testing.T) {
+	m := New()
+	slow := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/big" {
+			w.Header().Set("Content-Length", "8")
+			w.Write([]byte("1234"))
+			w.(http.Flusher).Flush()
+			select {
+			case <-slow:
+				w.Write([]byte("5678"))
+			case <-r.Context().Done():
+			}
+			return
+		}
+		w.Write([]byte("ok"))
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	big := m.Add(&Job{Tasks: []Task{{URL: srv.URL + "/big", Dest: filepath.Join(dir, "big"), Size: 8}}})
+	for i := 0; i < 200; i++ {
+		if s, _ := m.Get(big); s.Done == 4 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	small := m.Add(&Job{Urgent: true, Tasks: []Task{{URL: srv.URL + "/small", Dest: filepath.Join(dir, "small"), Size: 2}}})
+	if s := m.Wait(ctx, small); s.State != Done {
+		t.Fatalf("urgent: %+v", s)
+	}
+	close(slow)
+	if s := m.Wait(ctx, big); s.State != Done {
+		t.Fatalf("big: %+v", s)
 	}
 }

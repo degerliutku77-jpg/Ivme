@@ -76,6 +76,9 @@ func fakeUpstream(t *testing.T) *httptest.Server {
 	mux.HandleFunc("/gh/limited", func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"message":"API rate limit exceeded"}`, http.StatusForbidden)
 	})
+	mux.HandleFunc("/newer/latest", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/newer/tag/v0.6.0", http.StatusFound)
+	})
 	mux.HandleFunc("/web/latest", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/web/tag/b7", http.StatusFound)
 	})
