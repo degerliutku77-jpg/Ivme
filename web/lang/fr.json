@@ -393,6 +393,7 @@
 "chat.stop": "Arrêter",
 "chat.hint": "Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne",
 "chat.thought": "Réflexion",
+"load.tune": "Recherche des réglages les plus rapides pour ton ordinateur, cette fois seulement…",
 "chat.loadingModel": "Chargement du modèle, la première fois peut être longue…",
 "chat.stats": "{tps} tokens/s · {n} tokens",
 "chat.system": "Consigne système",

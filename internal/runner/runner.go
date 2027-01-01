@@ -46,6 +46,8 @@ type Options struct {
 	// Machine is the memory the model can use, for splitting it between
 	// the graphics card, RAM and the SSD.
 	Machine tiers.Machine
+	Cores   int    // logical processors
+	DataDir string // where the measured thread count is kept
 }
 
 // Context is the context size a model starts with: its own setting, the
@@ -56,13 +58,13 @@ func Context(m library.Model, o Options) int {
 		return m.Settings.Context
 	}
 	if o.ContextSize > 0 {
-		return o.ContextSize
+		return fitContext(m, o, o.ContextSize)
 	}
 	n := 32768
 	if c := m.Info.ContextLength; c > 0 && c < n {
 		n = c
 	}
-	return n
+	return fitContext(m, o, n)
 }
 
 // Tiers says where the model's weights go on this machine.
@@ -103,6 +105,8 @@ type Status struct {
 	Engine   string    `json:"engine,omitempty"` // engine version in use
 	// NoGPU: the graphics driver failed and the model runs on the processor.
 	NoGPU bool `json:"noGpu,omitempty"`
+	// Tuning: the thread count is being measured, once per computer.
+	Tuning bool `json:"tuning,omitempty"`
 }
 
 // Runner owns the server process.
@@ -120,6 +124,7 @@ type Runner struct {
 	since   time.Time
 	attempt int
 	profile string
+	tuning  bool
 	engine  string // version that runs or loads the model
 	args    []string
 	ready   chan struct{} // closed when the current load finishes (ok or not)
@@ -223,6 +228,7 @@ func (r *Runner) Status() Status {
 	if r.state != Stopped {
 		s.ModelID, s.Name, s.Args, s.Engine = r.model.ID, r.model.Name, r.args, r.engine
 		s.LastLine = r.logs.last()
+		s.Tuning = r.state == Loading && r.tuning
 		s.NoGPU = r.state == Ready && r.gpu >= GPUNone
 	}
 	return s
@@ -455,7 +461,15 @@ func (r *Runner) try(m library.Model, gen int, in engine.Installed) error {
 		if p.GPU == GPUBasic {
 			wait = min(wait, basicTimeout)
 		}
-		err := r.launch(gen, exe, in.Prefix, filepath.Dir(exe), p, wait)
+		began := time.Now()
+		run := p
+		if t, ok := r.loadTuned(opts.Cores); ok && t.Threads > 0 && m.Settings.Threads == 0 && onProcessor(m, opts) {
+			run.Args = append(append([]string{}, p.Args...), "-t", strconv.Itoa(t.Threads))
+		}
+		err := r.launch(gen, exe, in.Prefix, filepath.Dir(exe), run, wait)
+		if err == nil {
+			err = r.tune(m, gen, exe, in.Prefix, p, time.Since(began), opts)
+		}
 		if err == nil || errors.Is(err, errStopped) {
 			return err
 		}
@@ -717,9 +731,10 @@ func Plans(m library.Model, o Options) []Plan {
 		base = append(base, "--mmproj", p)
 	}
 	ctxSize := o.ContextSize
-	if m.Settings.Context > 0 {
-		ctxSize = m.Settings.Context
+	if ctxSize > 0 || m.Settings.Context > 0 || tight(m, o) {
+		ctxSize = Context(m, o)
 	}
+	lean := leanArgs(m, o)
 	if m.Settings.Threads > 0 {
 		base = append(base, "-t", strconv.Itoa(m.Settings.Threads))
 	}
@@ -754,15 +769,19 @@ func Plans(m library.Model, o Options) []Plan {
 		if sp := Tiers(m, o); sp.CPUMoE > 0 {
 			tier := []string{"-ngl", "999", "--n-cpu-moe", strconv.Itoa(sp.CPUMoE), "-fa", "on", "-b", "2048", "-ub", "1024"}
 			var kv []string
-			if o.SaveMemory {
+			if lean != nil {
+				kv = lean
+			} else if o.SaveMemory {
 				kv = []string{"-ctk", "q8_0", "-ctv", "q8_0"}
 			}
 			plans = append(plans, Plan{Name: "tiered", Args: withCtx(join(base, tier, kv, rec, m.Spec, extra), Context(m, o))})
 		}
 	}
-	if o.SaveMemory || len(m.Spec) > 0 {
+	if o.SaveMemory || len(m.Spec) > 0 || lean != nil {
 		var kv []string
-		if o.SaveMemory {
+		if lean != nil {
+			kv = lean
+		} else if o.SaveMemory {
 			kv = []string{"-ctk", "q8_0", "-ctv", "q8_0"}
 		}
 		plans = append(plans, Plan{Name: "fast", Args: withCtx(join(base, manual, kv, rec, m.Spec, extra), ctxSize)})
@@ -795,20 +814,27 @@ type BenchResult struct {
 
 // Bench asks the running server for a short answer and reads its timings.
 func (r *Runner) Bench(ctx context.Context) (BenchResult, error) {
-	target, ok := r.Target()
-	if !ok {
+	if _, ok := r.Target(); !ok {
 		return BenchResult{}, errors.New("no model is running")
 	}
 	r.Acquire()
 	defer r.Release()
+	return r.ask(ctx, 192)
+}
+
+// ask has the running engine write a short answer and reads its timings.
+func (r *Runner) ask(ctx context.Context, tokens int) (BenchResult, error) {
+	r.mu.Lock()
+	target := "http://127.0.0.1:" + strconv.Itoa(r.port)
+	r.mu.Unlock()
 	body, _ := json.Marshal(map[string]any{
 		"messages":     []map[string]string{{"role": "user", "content": "Write a short paragraph about the history of the bicycle."}},
-		"max_tokens":   192,
+		"max_tokens":   tokens,
 		"temperature":  0,
 		"stream":       false,
 		"cache_prompt": false,
 	})
-	req, _ := http.NewRequestWithContext(ctx, "POST", target.String()+"/v1/chat/completions", bytes.NewReader(body))
+	req, _ := http.NewRequestWithContext(ctx, "POST", target+"/v1/chat/completions", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	start := time.Now()
 	resp, err := http.DefaultClient.Do(req)

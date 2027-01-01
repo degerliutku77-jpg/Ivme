@@ -393,6 +393,7 @@
 "chat.stop": "Stopp",
 "chat.hint": "Eingabe zum Senden, Umschalt+Eingabe für eine neue Zeile",
 "chat.thought": "Gedankengang",
+"load.tune": "Die schnellsten Einstellungen für deinen Computer werden gesucht, nur dieses eine Mal…",
 "chat.loadingModel": "Modell wird geladen, beim ersten Mal kann das dauern…",
 "chat.stats": "{tps} Token/s · {n} Token",
 "chat.system": "Systemanweisung",
