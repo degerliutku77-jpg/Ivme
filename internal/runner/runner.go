@@ -908,6 +908,9 @@ func (b *ring) reason() string {
 	keys := []string{"unknown model architecture", "out of memory", "unable to allocate", "failed to allocate", "error loading model:", "error", "invalid argument", "unknown argument", "not supported", "failed"}
 	for _, k := range keys {
 		for i := len(b.lines) - 1; i >= 0 && i >= len(b.lines)-80; i-- {
+			if strings.HasPrefix(b.lines[i], "[ivme]") {
+				break // what follows are older attempts
+			}
 			if strings.Contains(strings.ToLower(b.lines[i]), k) {
 				return strings.TrimSpace(b.lines[i])
 			}

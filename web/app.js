@@ -44,6 +44,7 @@ const I18N = {
     'img.install': 'Install', 'img.remove': 'Remove', 'img.remove.sub': 'The model files are deleted from this computer. Your pictures stay.', 'img.installed': 'Installed', 'img.engine.wait': 'Drawing engine: {s}', 'img.engine.missing': 'The drawing engine is missing.', 'img.ready': '{name} is ready',
     'img.or': 'Or use a cloud model', 'img.phase.load': 'Loading the model…', 'img.phase.draw': 'Drawing, step {a} of {b}', 'img.phase.finish': 'Finishing touches…', 'img.cloud.failed': 'Cloud models could not be listed: {p}',
     'nav.translate': 'Translate',
+    'nav.compare': 'Compare', 'cmp.sub': 'Ask several models the same question and see the answers side by side.', 'cmp.ph': 'Write a question for all models', 'cmp.go': 'Ask all', 'cmp.add': 'Add model', 'cmp.remove': 'Remove model', 'cmp.blind': 'Hide names', 'cmp.blind.help': 'Names appear when you pick the best answer', 'cmp.x': 'Model {x}', 'cmp.wait': 'Waiting for its turn', 'cmp.best': 'Best answer', 'cmp.fast': 'Fastest', 'cmp.more': 'Continue in chat', 'cmp.took': '{s} s', 'cmp.tps': '{v} tokens/s', 'cmp.wins': 'Chosen {n} times', 'cmp.turn': 'Models on this computer answer one after another: each needs the memory for itself.', 'cmp.need': 'You need at least two models to compare. Download another one from Discover.', 'find.title': 'Search everything', 'find.ph': 'Search chats, models and settings', 'find.none': 'Nothing found', 'find.go': 'Go to', 'find.models': 'Chat with a model', 'find.theme': 'Switch light and dark',
     'tr.title': 'Translate', 'tr.sub': 'Translate text with the AI models in Ivme. With a model on this computer it works without internet.',
     'tr.detect': 'Detect language', 'tr.from': 'From', 'tr.to': 'To', 'tr.swap': 'Swap languages', 'tr.model': 'Model',
     'tr.placeholder': 'Type or paste the text to translate', 'tr.go': 'Translate', 'tr.go.hint': 'Ctrl+Enter',
@@ -246,6 +247,7 @@ const I18N = {
     'img.install': 'Kur', 'img.remove': 'Kaldır', 'img.remove.sub': 'Model dosyaları bu bilgisayardan silinir. Görsellerin kalır.', 'img.installed': 'Kurulu', 'img.engine.wait': 'Çizim motoru: {s}', 'img.engine.missing': 'Çizim motoru eksik.', 'img.ready': '{name} hazır',
     'img.or': 'Ya da bulut modeli kullan', 'img.phase.load': 'Model yükleniyor…', 'img.phase.draw': 'Çiziyor, adım {a}/{b}', 'img.phase.finish': 'Son dokunuşlar…', 'img.cloud.failed': 'Bulut modelleri listelenemedi: {p}',
     'nav.translate': 'Çeviri',
+    'nav.compare': 'Karşılaştır', 'cmp.sub': 'Aynı soruyu birkaç modele sor, cevapları yan yana gör.', 'cmp.ph': 'Bütün modellere bir soru yaz', 'cmp.go': 'Hepsine sor', 'cmp.add': 'Model ekle', 'cmp.remove': 'Modeli çıkar', 'cmp.blind': 'İsimleri gizle', 'cmp.blind.help': 'En iyi cevabı seçince isimler açılır', 'cmp.x': 'Model {x}', 'cmp.wait': 'Sırasını bekliyor', 'cmp.best': 'En iyi cevap', 'cmp.fast': 'En hızlı', 'cmp.more': 'Sohbette devam et', 'cmp.took': '{s} sn', 'cmp.tps': 'saniyede {v} token', 'cmp.wins': '{n} kez seçildi', 'cmp.turn': 'Bu bilgisayardaki modeller sırayla cevap verir, çünkü her biri belleği tek başına kullanır.', 'cmp.need': 'Karşılaştırmak için en az iki model gerekiyor. Keşfet\'ten bir tane daha indir.', 'find.title': 'Her şeyde ara', 'find.ph': 'Sohbet, model veya ayar ara', 'find.none': 'Bir şey bulunamadı', 'find.go': 'Git', 'find.models': 'Modelle sohbet et', 'find.theme': 'Açık ve koyu görünümü değiştir',
     'tr.title': 'Çeviri', 'tr.sub': 'Metinleri Ivme\'deki yapay zeka modelleriyle çevir. Bu bilgisayardaki bir modelle internetsiz çalışır.',
     'tr.detect': 'Dili algıla', 'tr.from': 'Kaynak dil', 'tr.to': 'Hedef dil', 'tr.swap': 'Dilleri değiştir', 'tr.model': 'Model',
     'tr.placeholder': 'Çevrilecek metni yaz ya da yapıştır', 'tr.go': 'Çevir', 'tr.go.hint': 'Ctrl+Enter',
@@ -470,6 +472,8 @@ const ICONS = {
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
   chev: 'M9 6l6 6-6 6',
+  columns: 'M4 5h7v14H4zM13 5h7v14h-7z',
+  star: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z',
   swap: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
   translate: 'M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6',
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z',
@@ -483,8 +487,8 @@ function icon(name) {
   return svg;
 }
 
-async function api(path, body, method) {
-  const opts = { headers: {} };
+async function api(path, body, method, signal) {
+  const opts = { headers: {}, signal };
   if (body !== undefined) {
     opts.method = method || 'POST';
     opts.headers['Content-Type'] = 'application/json';
@@ -676,6 +680,7 @@ const S = {
   benching: {},
   chat: { id: '', model: '', messages: [], system: '', ctrl: null, busy: false, attach: [], list: [] },
   tr: Object.assign({ src: 'auto', dst: '', model: '', text: '', out: '', error: '', busy: false, ctrl: null }, (() => { try { return JSON.parse(localStorage.getItem('ivme.tr')) || {}; } catch (_) { return {}; } })()),
+  cmp: { keys: [], text: '', asked: '', blind: false, best: -1, answers: [], busy: false, ctrl: null },
   img: { prompt: '', style: '', aspect: '1:1', model: '', source: null, models: [], cloud: [], failed: [], list: [], local: null, busy: null, ctrl: null, error: '' },
 };
 
@@ -1789,9 +1794,9 @@ const Chat = {
 
   // quick: skip the thinking. Until the user decides, that is on where
   // thinking takes minutes: without a graphics card of its own.
-  quick() {
+  quick(m = this.current()) {
     if (typeof S.chat.fast === 'boolean') return S.chat.fast;
-    const st = S.state, m = this.current(), gpu = (st.profile.gpus || [])[0];
+    const st = S.state, gpu = (st.profile.gpus || [])[0];
     return !!(m && m.local && (st.runner.noGpu || st.engine.backend === 'cpu' || !gpu || (gpu.shared && gpu.vendor !== 'apple')));
   },
 
@@ -3075,10 +3080,16 @@ function trPrompt(src, dst) {
 // trRequest streams one chunk's translation and calls onText with each piece.
 async function trRequest(m, text, src, dst, signal, onText) {
   const messages = [{ role: 'system', content: trPrompt(src, dst) }, { role: 'user', content: text }];
+  await askModel(m, messages, { temperature: 0.2, chat_template_kwargs: { enable_thinking: false } }, signal, (d) => { if (d.content) onText(d.content); });
+}
+
+// askModel streams one answer. extra goes to models on this computer only;
+// on gets each piece and returns when the answer ends, with the timings.
+async function askModel(m, messages, extra, signal, on) {
   const res = m.local
     ? await fetch('/v1/chat/completions', {
       method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: m.id, messages, stream: true, temperature: 0.2, chat_template_kwargs: { enable_thinking: false } }),
+      body: JSON.stringify(Object.assign({ model: m.id, messages, stream: true }, extra)),
     })
     : await fetch('/ivme/cloud/chat', {
       method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'X-Ivme': '1' },
@@ -3093,7 +3104,7 @@ async function trRequest(m, text, src, dst, signal, onText) {
   }
   const reader = res.body.getReader();
   const dec = new TextDecoder();
-  let buf = '';
+  let buf = '', timings = null;
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
@@ -3112,10 +3123,12 @@ async function trRequest(m, text, src, dst, signal, onText) {
         er.status = j.error.status;
         throw er;
       }
+      if (j.timings) timings = j.timings;
       const d = j.choices && j.choices[0] && j.choices[0].delta;
-      if (d && d.content) onText(d.content);
+      if (d) on(d);
     }
   }
+  return timings;
 }
 
 // trClean drops what small models add around a translation anyway.
@@ -3336,6 +3349,240 @@ const Translate = {
     go('chat');
   },
 };
+
+/* ---------- Compare ---------- */
+
+// Wins are kept in this browser: how often an answer of a model was picked.
+function cmpWins() { try { return JSON.parse(localStorage.getItem('ivme.wins')) || {}; } catch (_) { return {}; } }
+
+const Compare = {
+  render(root) {
+    this.root = root;
+    const C = S.cmp, models = chatModels();
+    this.sig = models.map((m) => m.key).join(',');
+    root.replaceChildren(h('div', { class: 'page-head' }, h('div', null, h('h1', { text: t('nav.compare') }), h('p', { text: t('cmp.sub') }))));
+    if (!models.length) { Starter.show(root); return; }
+    if (models.length < 2) {
+      root.append(h('div', { class: 'list' }, h('div', { class: 'empty' }, h('p', { text: t('cmp.need') }), h('button', { class: 'btn primary', onclick: () => go('discover') }, t('nav.discover')))));
+      return;
+    }
+    if (!C.busy) {
+      if (!C.keys.length) { try { C.keys = JSON.parse(localStorage.getItem('ivme.cmp')) || []; } catch (_) { C.keys = []; } }
+      C.keys = C.keys.filter((k, i) => models.some((m) => m.key === k) && C.keys.indexOf(k) === i);
+      for (const m of models) if (C.keys.length < 2 && !C.keys.includes(m.key)) C.keys.push(m.key);
+    }
+    this.picks = h('div', { class: 'cmp-picks' });
+    this.input = h('textarea', { class: 'input', rows: '2', placeholder: t('cmp.ph') });
+    this.input.value = C.text;
+    this.input.addEventListener('input', () => { C.text = this.input.value; });
+    this.input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!C.busy) this.run(); } });
+    this.btn = h('button', { class: 'btn primary', onclick: () => (C.busy ? C.ctrl.abort() : this.run()) });
+    const blind = h('label', { class: 'check', title: t('cmp.blind.help') }, h('input', { type: 'checkbox', checked: C.blind, onchange: (e) => { C.blind = e.target.checked; } }), t('cmp.blind'));
+    this.note = h('div', { class: 'small faint cmp-note' });
+    this.grid = h('div', { class: 'cmp-grid' });
+    root.append(this.picks, h('div', { class: 'cmp-ask' }, this.input, h('div', { class: 'cmp-side' }, this.btn, blind)), this.note, this.grid);
+    this.drawPicks();
+    this.draw(true);
+    this.input.focus();
+  },
+  drawPicks() {
+    const C = S.cmp, models = chatModels();
+    const keep = () => { try { localStorage.setItem('ivme.cmp', JSON.stringify(C.keys)); } catch (_) { /* storage unavailable */ } this.drawPicks(); };
+    this.picks.replaceChildren(...C.keys.map((k, i) => {
+      const sel = select(models.filter((m) => m.key === k || !C.keys.includes(m.key)).map((m) => [m.key, m.name]), k, (v) => { C.keys[i] = v; keep(); });
+      sel.disabled = C.busy;
+      sel.setAttribute('aria-label', t('cmp.x', { x: i + 1 }));
+      return h('div', { class: 'cmp-pick' }, sel, C.keys.length > 2 ? h('button', { class: 'btn ghost sm icon', disabled: C.busy, title: t('cmp.remove'), 'aria-label': t('cmp.remove'), onclick: () => { C.keys.splice(i, 1); keep(); } }, icon('x')) : null);
+    }), C.keys.length < 4 && models.length > C.keys.length
+      ? h('button', { class: 'btn sm', disabled: C.busy, onclick: () => { C.keys.push(models.find((m) => !C.keys.includes(m.key)).key); keep(); } }, icon('plus'), t('cmp.add')) : '');
+    this.note.textContent = models.filter((m) => m.local && C.keys.includes(m.key)).length > 1 ? t('cmp.turn') : '';
+  },
+  // draw shows the answers; all builds the columns anew.
+  draw(all) {
+    const C = S.cmp;
+    if (!this.grid || !this.grid.isConnected) return;
+    this.btn.replaceChildren(icon(C.busy ? 'stop' : 'columns'), C.busy ? t('chat.stop') : t('cmp.go'));
+    if (!all) { C.answers.forEach((a) => this.fill(a)); return; }
+    this.grid.style.setProperty('--n', Math.max(1, C.answers.length));
+    this.grid.replaceChildren(...C.answers.map((a, i) => {
+      const hidden = C.hide && C.best < 0;
+      const wins = cmpWins()[a.m.key];
+      a.body = h('div', { class: 'msg assistant cmp-body' });
+      a.foot = h('div', { class: 'small muted cmp-stats' });
+      a.shown = null;
+      const ok = a.state === 'done' && a.content;
+      const col = h('section', { class: 'cmp-col' + (C.best === i ? ' best' : '') },
+        h('div', { class: 'cmp-head' }, hidden ? h('span', { class: 'avatar', text: 'ABCD'[i] }) : logo(a.m.name), h('div', { class: 'grow' },
+          h('strong', { text: hidden ? t('cmp.x', { x: 'ABCD'[i] }) : a.m.name }), !hidden && wins ? h('div', { class: 'small faint', text: '🏆 ' + t('cmp.wins', { n: wins }) }) : null),
+        C.best === i ? h('span', { class: 'badge fast', text: t('cmp.best') }) : null),
+        a.body, a.foot,
+        h('div', { class: 'cmp-acts' }, C.busy || C.best >= 0 ? null : h('button', { class: 'btn sm', disabled: !ok, onclick: () => this.pick(i) }, icon('star'), t('cmp.best')),
+          C.busy || hidden ? null : h('button', { class: 'btn sm ghost', disabled: !ok, onclick: () => this.toChat(a) }, icon('chat'), t('cmp.more')),
+          h('span', { class: 'spacer' }), (() => { const b = h('button', { class: 'btn sm ghost icon', title: t('common.copy'), 'aria-label': t('common.copy'), onclick: () => a.content && copyText(a.content, b) }, icon('copy')); return b; })()));
+      this.fill(a);
+      return col;
+    }));
+  },
+  fill(a) {
+    if (!a.body) return;
+    const C = S.cmp, r = S.state.runner;
+    const secs = a.state === 'run' && a.from ? Math.floor((performance.now() - a.from) / 1000) : 0;
+    const sig = a.state + secs + '|' + a.content.length + (a.error || '') + r.state + r.modelId + S.state.engine.renewing;
+    if (sig === a.shown) return;
+    a.shown = sig;
+    a.body.classList.toggle('err', !!a.error);
+    if (a.error) a.body.textContent = a.error;
+    else if (a.content) a.body.innerHTML = markdown(a.content);
+    else {
+      const loading = a.m.local && (r.modelId !== a.m.id || r.state !== 'ready');
+      const s = a.state === 'wait' ? t('cmp.wait') : a.state === 'done' ? '—' : S.state.engine.renewing === a.m.id ? renewText() : loading ? t('chat.loadingModel') : t('think.s1') + (secs > 2 ? ' · ' + t('think.secs', { n: secs }) : '');
+      a.body.replaceChildren(h('span', { class: 'typing muted' }, a.state === 'run' ? h('span', { class: 'spin' }) : null, ' ', s));
+    }
+    const out = a.state === 'run' && a.content ? [t('cmp.took', { s: secs })] : [];
+    if (a.state === 'done' && !a.error && a.content) {
+      // Names stay hidden, and so does what would give them away.
+      const done = C.answers.filter((x) => x.state === 'done' && x.ms && !x.error);
+      if (!C.busy && done.length > 1 && done.every((x) => x.ms >= a.ms)) out.push('⚡ ' + t('cmp.fast'));
+      out.push(t('cmp.took', { s: fmtNum(a.ms / 1000, 1) }));
+      if (a.tps) out.push(t('cmp.tps', { v: fmtNum(a.tps, 1) }));
+    }
+    a.foot.textContent = out.join(' · ');
+  },
+  async run() {
+    const C = S.cmp, text = C.text.trim();
+    if (!text || C.busy) { this.input.focus(); return; }
+    if (S.chat.busy) { toast(t('chat.wait')); return; }
+    const models = C.keys.map((k) => chatModels().find((m) => m.key === k)).filter(Boolean);
+    C.hide = C.blind;
+    if (C.hide) for (let i = models.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [models[i], models[j]] = [models[j], models[i]]; }
+    Object.assign(C, { asked: text, best: -1, busy: true, ctrl: new AbortController(), answers: models.map((m) => ({ m, content: '', state: 'wait', ms: 0, tps: 0 })) });
+    this.drawPicks();
+    this.draw(true);
+    // One after another on this computer, all at once in the cloud. The
+    // model that is already loaded goes first.
+    const r = S.state.runner;
+    const tick = setInterval(() => C.answers.forEach((a) => this.fill(a)), 500);
+    const local = C.answers.filter((a) => a.m.local).sort((a, b) => (b.m.id === r.modelId) - (a.m.id === r.modelId));
+    await Promise.all([(async () => { for (const a of local) await this.ask(a); })(), ...C.answers.filter((a) => !a.m.local).map((a) => this.ask(a))]);
+    clearInterval(tick);
+    C.busy = false;
+    C.ctrl = null;
+    if (this.grid && this.grid.isConnected) { this.drawPicks(); this.draw(true); }
+  },
+  async ask(a) {
+    const C = S.cmp, signal = C.ctrl.signal;
+    if (signal.aborted) { a.state = 'done'; return; }
+    a.state = 'run';
+    this.draw();
+    let from = performance.now(), last = 0;
+    a.from = a.m.local ? 0 : from;
+    try {
+      if (a.m.local) {
+        // Loading is not part of the answer's time.
+        await api('/ivme/model/load', { id: a.m.id }, 'POST', signal);
+        if (signal.aborted) { a.state = 'done'; return; }
+        from = performance.now();
+        a.from = from;
+        a.m = chatModels().find((m) => m.key === a.m.key) || a.m; // what it can do may be known only now
+      }
+      const messages = [{ role: 'user', content: C.asked }];
+      if (S.chat.system) messages.unshift({ role: 'system', content: S.chat.system });
+      const tm = await askModel(a.m, messages, a.m.canFast && Chat.quick(a.m) ? { chat_template_kwargs: { enable_thinking: false } } : null, signal, (d) => {
+        if (d.content) a.content += d.content;
+        const now = performance.now();
+        if (now - last > 80) { last = now; this.fill(a); }
+      });
+      if (tm) a.tps = tm.predicted_per_second || 0;
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        const kind = a.m.local ? '' : cloudErrorKind(e.status, e.message);
+        a.error = (kind ? t('why.cloud.' + kind, { p: a.m.providerName }) : explain(e.message)) || e.message;
+      }
+    }
+    a.ms = performance.now() - from;
+    a.state = 'done';
+    this.draw();
+  },
+  pick(i) {
+    const C = S.cmp, wins = cmpWins(), k = C.answers[i].m.key;
+    C.best = i;
+    wins[k] = (wins[k] || 0) + 1;
+    try { localStorage.setItem('ivme.wins', JSON.stringify(wins)); } catch (_) { /* storage unavailable */ }
+    this.draw(true);
+  },
+  // toChat goes on with one answer in a new chat.
+  async toChat(a) {
+    if (S.chat.busy) { toast(t('chat.wait')); return; }
+    Chat.newChat(true);
+    S.chat.model = a.m.key;
+    S.chat.messages = [{ role: 'user', content: S.cmp.asked }, { role: 'assistant', content: a.content, model: a.m.short }];
+    await Chat.save();
+    go('chat');
+  },
+  update() {
+    if (!this.root || !this.root.isConnected) return;
+    if (!S.cmp.busy && chatModels().map((m) => m.key).join(',') !== this.sig) this.render(this.root);
+    else if (!this.sig) Starter.draw();
+    else this.draw();
+  },
+};
+
+/* ---------- Search everything ---------- */
+
+const norm = (s) => (s || '').replace(/[Iİı]/g, 'i').toLowerCase();
+
+function openFind() {
+  const places = Object.keys(PAGES).filter((k) => k !== 'settings').map((k) => [k === 'library' ? t('mod.mine') : t('nav.' + k), () => go(k)]);
+  places.unshift([t('chat.new'), () => document.getElementById('new-chat').click()]);
+  for (const k of ['general', 'engine', 'cloud', 'translate', 'storage', 'network', 'usage', 'about']) places.push([t('nav.settings') + ' › ' + t('st.tab.' + k), () => go('settings/' + k)]);
+  places.push([t('find.theme'), () => saveSettings({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }, true)], [t('app.refresh'), refresh]);
+  openDialog((d) => {
+    let at = 0, rows = [], timer = 0, inside = { q: '', hits: [] };
+    const input = h('input', { class: 'input find-input', type: 'text', placeholder: t('find.ph'), 'aria-label': t('find.title'), spellcheck: 'false', autocomplete: 'off' });
+    const list = h('div', { class: 'find-list', role: 'listbox' });
+    const mark = (i) => { at = i; rows.forEach((r, n) => { r.el.classList.toggle('on', n === i); r.el.setAttribute('aria-selected', String(n === i)); }); if (rows[i]) rows[i].el.scrollIntoView({ block: 'nearest' }); };
+    const pick = (r) => { closeDialog(); r.run(); };
+    const draw = () => {
+      const q = norm(input.value.trim()), words = q.split(/\s+/);
+      const match = (s) => { const n = norm(s); return words.every((w) => n.includes(w)); };
+      rows = [];
+      list.replaceChildren();
+      const group = (title, items) => {
+        if (!items.length) return;
+        list.append(h('div', { class: 'find-group', text: title }));
+        for (const [ic, text, run, sub] of items) {
+          const r = { run }, n = rows.length;
+          r.el = h('div', { class: 'find-row', role: 'option', onclick: () => pick(r), onmousemove: () => { if (at !== n) mark(n); } }, icon(ic), h('div', { class: 'grow' }, h('div', { class: 'title', text }), sub ? h('div', { class: 'small faint', text: sub }) : null));
+          rows.push(r);
+          list.append(r.el);
+        }
+      };
+      const titled = (S.chat.list || []).filter((c) => match(c.title));
+      const hits = (q && inside.q === q ? inside.hits : []).filter((c) => !titled.slice(0, 8).some((x) => x.id === c.id));
+      group(t('chat.history'), titled.slice(0, q ? 8 : 4).map((c) => ['chat', c.title || t('chat.untitled'), () => pickChat(c.id), fmtWhen(c.updated)]).concat(hits.slice(0, 8).map((c) => ['chat', c.title || t('chat.untitled'), () => pickChat(c.id), c.snippet])));
+      group(t('find.models'), chatModels().filter((m) => match(m.name)).slice(0, q ? 8 : 4).map((m) => [m.local ? 'cube' : 'cloud', m.name, () => { if (m.local) chatWith(m.id); else { S.chat.model = m.key; go('chat'); } if (S.pageName === 'chat') route(); }]));
+      group(t('find.go'), places.filter((p) => match(p[0])).slice(0, q ? 20 : 8).map((p) => ['chev', p[0], p[1]]));
+      if (!rows.length) list.append(h('div', { class: 'empty small', text: t('find.none') }));
+      mark(0);
+    };
+    input.addEventListener('input', () => {
+      draw();
+      clearTimeout(timer);
+      const q = norm(input.value.trim());
+      if (q.length < 2) return;
+      timer = setTimeout(async () => {
+        try { const res = await api('/ivme/find?q=' + encodeURIComponent(q)); if (norm(input.value.trim()) === q) { inside = { q, hits: res.chats || [] }; const keep = at; draw(); mark(Math.min(keep, rows.length - 1)); } } catch (_) { /* titles still work */ }
+      }, 180);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (rows.length) mark((at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length); }
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (rows[at]) pick(rows[at]); }
+    });
+    d.append(h('div', { class: 'find' }, input, list));
+    draw();
+    setTimeout(() => input.focus(), 20);
+  });
+}
 
 /* ---------- Images ---------- */
 
@@ -3616,7 +3863,7 @@ const Images = {
 
 /* ---------- Shell ---------- */
 
-const PAGES = { discover: Discover, library: Library, chat: Chat, translate: Translate, images: Images, connect: Connect, settings: Settings };
+const PAGES = { discover: Discover, library: Library, chat: Chat, translate: Translate, compare: Compare, images: Images, connect: Connect, settings: Settings };
 
 function go(name) { location.hash = '#/' + name; }
 
@@ -3687,6 +3934,9 @@ function applyLanguage(setting) {
   menu.title = t('side.toggle');
   menu.setAttribute('aria-label', t('side.toggle'));
   document.querySelectorAll('.refresh').forEach((b) => { b.title = t('app.refresh'); b.setAttribute('aria-label', t('app.refresh')); });
+  const fb = document.getElementById('find-btn');
+  fb.title = t('find.title') + ' (Ctrl+K)';
+  fb.setAttribute('aria-label', t('find.title'));
 }
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -3774,6 +4024,10 @@ function connect() {
 window.addEventListener('hashchange', route);
 document.getElementById('menu-btn').addEventListener('click', toggleSidebar);
 document.querySelectorAll('.refresh').forEach((b) => b.addEventListener('click', refresh));
+document.getElementById('find-btn').addEventListener('click', openFind);
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && S.state) { e.preventDefault(); if (!dialog.open) openFind(); }
+});
 document.getElementById('chat-find').addEventListener('input', () => Chat.drawList());
 document.getElementById('lang-pick').addEventListener('change', (e) => setLanguage(e.target.value));
 document.getElementById('side-shade').addEventListener('click', toggleSidebar);
