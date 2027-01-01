@@ -16,6 +16,14 @@ func ExeName(name string) string {
 	return name
 }
 
+// Launch starts a program that goes on when this one ends.
+func Launch(exe string, args ...string) error {
+	cmd := exec.Command(exe, args...)
+	cmd.Dir = filepath.Dir(exe)
+	detach(cmd)
+	return cmd.Start()
+}
+
 // OpenApp shows url in a chromeless browser window when possible and
 // falls back to the default browser.
 func OpenApp(url string) error {

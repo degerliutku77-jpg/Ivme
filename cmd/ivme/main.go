@@ -59,6 +59,7 @@ func main() {
 	dataFlag := fs.String("data", "", "")
 	portFlag := fs.Int("port", 0, "")
 	noWindow := fs.Bool("no-window", false, "")
+	after := fs.Bool("after", false, "") // started by an Ivme that is about to end
 	if err := fs.Parse(args); err != nil {
 		os.Exit(2)
 	}
@@ -77,6 +78,10 @@ func main() {
 		os.Exit(2)
 	}
 
+	if *after {
+		time.Sleep(time.Second)
+		server.RemoveOld()
+	}
 	dataDir, portable, err := config.DataDir(*dataFlag)
 	if err != nil {
 		fatal(err)
@@ -110,7 +115,28 @@ func main() {
 		pull(app, fs.Arg(0))
 		return
 	}
-	run(app, cmd == "serve", *noWindow || cmd == "serve")
+	if *after { // the window of the old one connects again by itself
+		for i := 0; i < 60 && running(fmt.Sprintf("http://127.0.0.1:%d/", cfg.Get().Port)); i++ {
+			time.Sleep(250 * time.Millisecond)
+		}
+		server.RemoveOld()
+	}
+	run(app, cmd == "serve", *noWindow || cmd == "serve" || *after)
+	if next := app.Next(); next != "" {
+		rest := []string{"--after"}
+		if cmd == "serve" {
+			rest = []string{"serve", "--after"}
+		}
+		if *portFlag > 0 {
+			rest = append(rest, "--port", strconv.Itoa(*portFlag))
+		}
+		if *dataFlag != "" && !app.Moved() {
+			rest = append(rest, "--data", *dataFlag)
+		}
+		if err := platform.Launch(next, rest...); err != nil {
+			fatal(err)
+		}
+	}
 }
 
 func hasHelp(args []string) bool {
@@ -127,6 +153,7 @@ func run(app *server.App, headless, noWindow bool) {
 	if u := os.Getenv("IVME_GITHUB_API"); u != "" {
 		app.GitHubAPI = u // a mirror of the llama.cpp releases API
 	}
+	app.Home = os.Getenv("IVME_RELEASES") // a mirror of the releases of Ivme
 	port := app.Cfg.Get().Port
 	local := "http://127.0.0.1:" + strconv.Itoa(port) + "/"
 

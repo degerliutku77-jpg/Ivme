@@ -77,6 +77,12 @@ type App struct {
 	hfCache  map[string]hfEntry
 	clients  atomic.Int32
 	lastSeen atomic.Int64
+	next     atomic.Value // program to start after this one
+	updating atomic.Bool
+	moved    atomic.Bool
+	lowMem   atomic.Bool
+	autoOnce sync.Once
+	auto     atomic.Bool
 	lastAPI  atomic.Int64
 	quit     chan struct{}
 	quitOnce sync.Once
@@ -203,6 +209,11 @@ func (a *App) machine() tiers.Machine {
 	return mc
 }
 
+// quitSoon quits after the answer to the current request is out.
+func (a *App) quitSoon() {
+	go func() { time.Sleep(300 * time.Millisecond); a.Quit() }()
+}
+
 // Quit asks the app to shut down.
 func (a *App) Quit() { a.quitOnce.Do(func() { close(a.quit) }) }
 
@@ -219,6 +230,7 @@ func (a *App) Background(ctx context.Context) {
 	})
 	go a.updateCatalog(ctx)
 	go a.watchVersion(ctx)
+	go a.watchMemory(ctx)
 	go a.exitWatcher(ctx)
 	go func() { a.Profile(false) }() // warm the cache
 	// Models but no engine: an earlier install failed (offline, GitHub
@@ -279,18 +291,44 @@ func (a *App) updateCatalog(ctx context.Context) {
 // DefaultHome is the web page with the releases of Ivme.
 const DefaultHome = "https://github.com/degerliutku77-jpg/Ivme/releases"
 
+func (a *App) home() string {
+	if a.Home != "" {
+		return a.Home
+	}
+	return DefaultHome
+}
+
+// watchMemory tells when the computer runs out of memory with a model
+// loaded: it gets very slow then, and people do not know why.
+func (a *App) watchMemory(ctx context.Context) {
+	low := 0
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(8 * time.Second):
+		}
+		total, free := hw.Memory()
+		if a.Run.Status().State == runner.Ready && free > 0 && free < max(300*hw.MiB, total/25) {
+			low++
+		} else {
+			low = 0
+		}
+		a.lowMem.Store(low >= 2)
+	}
+}
+
 // watchVersion looks for a newer Ivme once a day. It only tells; installing
 // stays with the user.
 func (a *App) watchVersion(ctx context.Context) {
-	home := a.Home
-	if home == "" {
-		home = DefaultHome
-	}
+	home := a.home()
 	for {
 		c, cancel := context.WithTimeout(ctx, 20*time.Second)
 		tag, err := engine.LatestTag(c, a.DL.Client(), home)
 		cancel()
+		wait := 24 * time.Hour
 		if err != nil {
+			wait = 10 * time.Minute // offline right now, perhaps
 			a.Log.Printf("version check: %v", err)
 		} else if newerVersion(tag, a.Version) {
 			a.newer.Store(strings.TrimPrefix(tag, "v"))
@@ -298,7 +336,7 @@ func (a *App) watchVersion(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(24 * time.Hour):
+		case <-time.After(wait):
 		}
 	}
 }
