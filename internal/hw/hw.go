@@ -155,6 +155,9 @@ func (p Profile) onlyGPU(vendor string) (GPU, bool) {
 	return found[0], true
 }
 
+// Memory returns the total and the free system memory right now.
+func Memory() (total, avail uint64) { return memory() }
+
 // FreeRAM is what a model may take of the memory that is free now. Something
 // stays for other programs: less on small machines, which have little.
 func (p Profile) FreeRAM() uint64 {

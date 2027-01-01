@@ -74,6 +74,11 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /ivme/settings", a.handleSettings)
 	mux.HandleFunc("GET /ivme/drives", a.handleDrives)
 	mux.HandleFunc("POST /ivme/storage", a.handleStorage)
+	mux.HandleFunc("POST /ivme/home", a.handleHome)
+	mux.HandleFunc("POST /ivme/update", a.handleUpdate)
+	mux.HandleFunc("GET /ivme/memory", a.handleMemory)
+	mux.HandleFunc("PUT /ivme/memory", a.handleMemorySave)
+	mux.HandleFunc("POST /ivme/autostart", a.handleAutostart)
 	mux.HandleFunc("POST /ivme/models/move", a.handleMoveModels)
 	mux.HandleFunc("GET /ivme/cloud", a.handleCloud)
 	mux.HandleFunc("POST /ivme/cloud", a.handleCloudSave)
@@ -170,6 +175,9 @@ type SettingsView struct {
 type StateView struct {
 	Version   string              `json:"version"`
 	Newer     string              `json:"newer,omitempty"` // newer version of Ivme
+	CanUpdate bool                `json:"canUpdate"`
+	LowMemory bool                `json:"lowMemory"`
+	Autostart bool                `json:"autostart"`
 	OS        string              `json:"os"`
 	DataDir   string              `json:"dataDir"`
 	Portable  bool                `json:"portable"`
@@ -203,6 +211,8 @@ func (a *App) State() StateView {
 	}
 	st.Settings.Settings.HFToken = ""
 	st.Newer, _ = a.newer.Load().(string)
+	st.CanUpdate = assetName(runtime.GOOS, runtime.GOARCH) != ""
+	st.LowMemory, st.Autostart = a.lowMem.Load(), a.autostart()
 	st.Settings.Settings.Cloud = nil // keys stay on the server
 	in, ok := a.Eng.Current()
 	st.Engine = EngineView{Installed: ok, Tag: in.Tag, Backend: in.Backend, Backends: engine.Backends(runtime.GOOS, runtime.GOARCH), Dir: a.Eng.Dir()}
@@ -566,6 +576,33 @@ func (a *App) handleSettings(w http.ResponseWriter, r *http.Request) {
 	s.HFToken = ""
 	s.Cloud = nil
 	writeJSON(w, 200, s)
+}
+
+// autostart says whether Ivme opens with the computer; asked once.
+func (a *App) autostart() bool {
+	a.autoOnce.Do(func() { a.auto.Store(platform.Autostart()) })
+	return a.auto.Load()
+}
+
+func (a *App) handleAutostart(w http.ResponseWriter, r *http.Request) {
+	var req struct{ On bool }
+	if err := decode(r, &req); err != nil {
+		fail(w, 400, err)
+		return
+	}
+	a.autostart()
+	if err := platform.SetAutostart(req.On); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	a.auto.Store(req.On)
+	if req.On { // it waits without a window then
+		if _, err := a.Cfg.Update(func(s *config.Settings) { s.KeepRunning = true }); err != nil {
+			fail(w, 500, err)
+			return
+		}
+	}
+	w.WriteHeader(204)
 }
 
 func (a *App) handleOpen(w http.ResponseWriter, r *http.Request) {

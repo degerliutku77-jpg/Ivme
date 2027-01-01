@@ -16,6 +16,7 @@ const I18N = {
     'fo.found': '{n} models from other programs found', 'fo.sub': 'Use them in Ivme without downloading again.', 'fo.add': 'Add them all', 'fo.done': '{n} models added', 'fo.none': 'No other models were found on this computer.', 'fo.find': 'Find models on this computer',
     'us.tab': 'Usage', 'us.sub': 'Counted on this computer, for local models only. No text is kept, just numbers.', 'us.all': 'All models', 'us.today': 'Today', 'us.week': '7 days', 'us.year': 'Past year', 'us.activity': 'Activity', 'us.tokens': '{n} tokens', 'us.day': '{d}: {n} tokens', 'us.streak': '{n}-day streak', 'us.less': 'Less', 'us.more': 'More',
     'us.in': 'Tokens read', 'us.cached': 'Read from cache', 'us.out': 'Tokens written', 'us.req': 'Answers', 'us.speed': 'Writing speed', 'us.first': 'Wait for the first word', 'us.tps': '{v} tokens/s', 'us.sec': '{v} s', 'us.none': 'Nothing yet. Ask a local model something and the numbers appear here.', 'us.clear': 'Reset', 'us.clear.sub': 'All usage numbers are deleted.',
+    'st.tab.memory': 'Memory', 'mem.on': 'Remember me', 'mem.on.help': 'When you tell something about yourself, Ivme keeps the sentence and knows it in new chats. It stays in Ivme\'s own folder, on your disk.', 'mem.cloud': 'Tell cloud models too', 'mem.cloud.help': 'Off: only models on this computer know these sentences.', 'mem.add': 'Write something Ivme should know', 'mem.add.btn': 'Add', 'mem.none': 'Nothing yet. Say “My name is …” in a chat.', 'mem.clear': 'Forget everything', 'mem.kept': 'Remembered: {x}', 'role.title': 'Characters', 'role.sub': 'Pick who answers, or write your own instructions.', 'role.none': 'Normal', 'role.coder': 'Code master', 'role.english': 'English teacher', 'role.study': 'Study buddy', 'role.writer': 'Writer', 'role.cook': 'Cook', 'role.ideas': 'Idea machine', 'role.name': 'Name, to keep it as a character', 'pdf.reading': 'Reading {name}…', 'pdf.empty': '{name} has no text in it, only pictures of pages. Models on this computer cannot read it.', 'pdf.part': 'Long file: for each question the model gets the parts that fit it best.', 'up.btn': 'Update', 'up.ask': 'Update Ivme to {v}?', 'up.ask.sub': 'Ivme downloads the new version and opens again by itself. Chats and models stay.', 'up.busy': 'Updating…', 'up.done': 'Ivme is now {v}', 'home.title': 'Take Ivme with you', 'home.help': 'Puts Ivme and everything in it on a USB stick or another disk: chats, memory, pictures and settings. It then opens from there on other computers too.', 'home.btn': 'Choose a disk', 'home.pick': 'Ivme makes its own folder on the disk. Models stay where they are; you can move them afterwards on this page. What is here is not deleted, and the copy also holds your API keys.', 'home.go': 'Put everything there', 'home.busy': 'Copying, do not unplug the disk…', 'home.done': 'Ivme now lives in {p}', 'auto.title': 'Open with the computer', 'auto.help': 'Ivme waits in the background without a window.', 'keep.title': 'Keep running after the window closes', 'keep.help': 'Opening Ivme again is instant then. To end it: Settings → About → Quit.', 'low.text': 'Memory is almost full. Close other programs, or unload the model.', 'low.btn': 'Unload',
     'st.tab.general': 'General', 'st.tab.engine': 'Running models', 'st.tab.cloud': 'Cloud models', 'st.tab.translate': 'Translate', 'st.tab.storage': 'Storage', 'st.tab.network': 'Network', 'st.tab.about': 'About',
     'ag.title': 'Coding agents', 'ag.sub': 'Use your own models in the agent you like. Connect, copy the command and run it in your project folder.', 'ag.model': 'Model for the agents', 'ag.installed': 'Installed', 'ag.missing': 'Not found', 'ag.get': 'How to install', 'ag.connect': 'Connect', 'ag.connected': 'Connected', 'ag.refresh': 'Refresh', 'ag.stale': 'Your models changed', 'ag.off': 'Disconnect', 'ag.done': '{n} connected', 'ag.undone': '{n} disconnected', 'ag.first': 'Connect first, then the command works.', 'ag.file': 'Adds Ivme to {f}. The rest stays, and a copy of the first version is kept.', 'ag.comments': 'This settings file has comments, so Ivme does not touch it: {f}',
     'ag.ctx': 'Agents read a lot of text. The context length is {n} tokens, 32K or more is better.', 'ag.ctx.btn': 'Make it 32K', 'ag.other': 'Other apps',
@@ -219,6 +220,7 @@ const I18N = {
     'fo.found': 'Diğer programlardan {n} model bulundu', 'fo.sub': 'Yeniden indirmeden Ivme\'de kullanabilirsin.', 'fo.add': 'Hepsini ekle', 'fo.done': '{n} model eklendi', 'fo.none': 'Bu bilgisayarda başka model bulunamadı.', 'fo.find': 'Bilgisayardaki modelleri bul',
     'us.tab': 'Kullanım', 'us.sub': 'Bu bilgisayarda, sadece yerel modeller için sayılır. Yazıların saklanmaz, sadece sayılar tutulur.', 'us.all': 'Tüm modeller', 'us.today': 'Bugün', 'us.week': '7 gün', 'us.year': 'Son bir yıl', 'us.activity': 'Etkinlik', 'us.tokens': '{n} token', 'us.day': '{d}: {n} token', 'us.streak': '{n} gün üst üste', 'us.less': 'Az', 'us.more': 'Çok',
     'us.in': 'Okunan token', 'us.cached': 'Önbellekten okunan', 'us.out': 'Yazılan token', 'us.req': 'Cevap', 'us.speed': 'Yazma hızı', 'us.first': 'İlk kelimeyi bekleme', 'us.tps': 'saniyede {v} token', 'us.sec': '{v} sn', 'us.none': 'Henüz bir şey yok. Yerel bir modele soru sorunca sayılar burada görünür.', 'us.clear': 'Sıfırla', 'us.clear.sub': 'Bütün kullanım sayıları silinir.',
+    'st.tab.memory': 'Hafıza', 'mem.on': 'Beni hatırla', 'mem.on.help': 'Kendinle ilgili bir şey söyleyince Ivme o cümleyi saklar, yeni sohbetlerde de bilir. Hepsi diskinde, Ivme\'nin kendi klasöründe durur.', 'mem.cloud': 'Bulut modellerine de söyle', 'mem.cloud.help': 'Kapalıyken bu cümleleri sadece bilgisayarındaki modeller bilir.', 'mem.add': 'Ivme\'nin bilmesini istediğin bir şey yaz', 'mem.add.btn': 'Ekle', 'mem.none': 'Henüz bir şey yok. Sohbette "Adım …" demen yeter.', 'mem.clear': 'Hepsini unut', 'mem.kept': 'Hatırlayacağım: {x}', 'role.title': 'Karakterler', 'role.sub': 'Kimin cevap vereceğini seç ya da kendi talimatını yaz.', 'role.none': 'Normal', 'role.coder': 'Kod ustası', 'role.english': 'İngilizce hocası', 'role.study': 'Ders arkadaşı', 'role.writer': 'Yazar', 'role.cook': 'Aşçı', 'role.ideas': 'Fikir makinesi', 'role.name': 'Karakter olarak saklamak için ad', 'pdf.reading': '{name} okunuyor…', 'pdf.empty': '{name} içinde yazı yok, sadece sayfa resimleri var. Bilgisayarındaki modeller bunu okuyamaz.', 'pdf.part': 'Dosya uzun: her soruda model, soruya en uygun bölümleri okur.', 'up.btn': 'Güncelle', 'up.ask': 'Ivme {v} sürümüne güncellensin mi?', 'up.ask.sub': 'Ivme yeni sürümü indirir ve kendisi yeniden açılır. Sohbetlerin ve modellerin yerinde kalır.', 'up.busy': 'Güncelleniyor…', 'up.done': 'Ivme artık {v}', 'home.title': 'Ivme\'yi yanında taşı', 'home.help': 'Ivme\'yi ve içindeki her şeyi bir flash belleğe ya da başka bir diske koyar: sohbetler, hafıza, resimler ve ayarlar. Başka bilgisayarlarda da oradan açılır.', 'home.btn': 'Disk seç', 'home.pick': 'Ivme diskte kendi klasörünü açar. Modeller yerinde kalır, sonra yine bu sayfadan taşıyabilirsin. Buradakiler silinmez. Kopyada API anahtarların da olur.', 'home.go': 'Hepsini oraya koy', 'home.busy': 'Kopyalanıyor, diski çıkarma…', 'home.done': 'Ivme artık burada: {p}', 'auto.title': 'Bilgisayarla birlikte aç', 'auto.help': 'Ivme arka planda, pencere açmadan bekler.', 'keep.title': 'Pencere kapanınca çalışmaya devam et', 'keep.help': 'Ivme\'yi tekrar açman anında olur. Kapatmak için: Ayarlar → Hakkında → Kapat.', 'low.text': 'Bellek dolmak üzere. Başka programları kapat ya da modeli bellekten çıkar.', 'low.btn': 'Çıkar',
     'st.tab.general': 'Genel', 'st.tab.engine': 'Çalıştırma', 'st.tab.cloud': 'Bulut modelleri', 'st.tab.translate': 'Çeviri', 'st.tab.storage': 'Depolama', 'st.tab.network': 'Ağ', 'st.tab.about': 'Hakkında',
     'ag.title': 'Kodlama ajanları', 'ag.sub': 'Kendi modellerini sevdiğin ajanda kullan. Bağla, komutu kopyala, proje klasöründe çalıştır.', 'ag.model': 'Ajanların modeli', 'ag.installed': 'Kurulu', 'ag.missing': 'Bulunamadı', 'ag.get': 'Nasıl kurulur', 'ag.connect': 'Bağla', 'ag.connected': 'Bağlı', 'ag.refresh': 'Yenile', 'ag.stale': 'Modellerin değişti', 'ag.off': 'Bağlantıyı kes', 'ag.done': '{n} bağlandı', 'ag.undone': '{n} bağlantısı kesildi', 'ag.first': 'Önce bağla, komut sonra çalışır.', 'ag.file': 'Ivme\'yi {f} dosyasına ekler. Gerisi aynen kalır, ilk hâlinin kopyası saklanır.', 'ag.comments': 'Bu ayar dosyasında yorum satırları var, o yüzden Ivme dokunmuyor: {f}',
     'ag.ctx': 'Ajanlar çok metin okur. Bağlam uzunluğu şu an {n} token, 32K ve üstü daha iyi olur.', 'ag.ctx.btn': '32K yap', 'ag.other': 'Diğer uygulamalar',
@@ -1492,6 +1494,14 @@ function chatModels() {
   return out;
 }
 
+// contextOf is how many tokens a model on this computer has room for.
+function contextOf(m) {
+  const r = S.state.runner, i = (r.args || []).lastIndexOf('-c');
+  if (r.modelId === m.id && i >= 0) return +r.args[i + 1] || 8192;
+  const own = (S.state.library || []).find((x) => x.id === m.id);
+  return (own && own.settings && own.settings.context) || S.state.settings.contextSize || 8192;
+}
+
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|html?|css|scss|js|mjs|cjs|ts|tsx|jsx|py|go|rs|java|kt|kts|swift|c|cc|cpp|h|hpp|cs|rb|php|pl|lua|r|m|sql|sh|bash|zsh|ps1|bat|cmd|yaml|yml|toml|ini|cfg|conf|env|log|tex|srt|vtt|gradle|dockerfile|makefile)$/i;
 
 function readFile(f, how) {
@@ -1556,7 +1566,10 @@ const Chat = {
       if (m && m.local && S.state.engine.installed) startModel(m.id);
     });
     this.status = h('span', { class: 'badge' });
-    const sys = h('button', { class: 'btn ghost sm', onclick: () => this.editSystem() }, t('chat.system'));
+    const sys = h('button', { class: 'btn ghost sm', onclick: () => this.editSystem() });
+    this.roleBtn = sys;
+    this.drawRole();
+    Memory.load().then(() => this.drawRole());
     const toggleSide = h('button', { class: 'btn ghost sm icon', title: t('side.toggle'), 'aria-label': t('side.toggle'), onclick: toggleSidebar }, icon('list'));
     const newBtn = h('button', { class: 'btn ghost sm icon top-new', title: t('chat.new'), onclick: () => this.newChat() }, icon('plus'));
     this.exportBtn = h('button', { class: 'btn ghost sm icon', title: t('chat.export'), onclick: () => this.exportChat() }, icon('download'));
@@ -1637,18 +1650,33 @@ const Chat = {
   modelSig() { return JSON.stringify(chatModels().map((m) => [m.key, m.canFast])); },
   current() { return chatModels().find((m) => m.key === S.chat.model); },
   grow() { this.input.style.height = 'auto'; this.input.style.height = Math.min(220, this.input.scrollHeight + 2) + 'px'; },
-  editSystem() {
+  async editSystem() {
+    await Memory.load();
     openDialog((d) => {
-      const ta = h('textarea', { class: 'input', rows: '6', style: { width: '100%' }, placeholder: t('chat.system.placeholder') });
+      const ta = h('textarea', { class: 'input', rows: '5', style: { width: '100%' }, placeholder: t('chat.system.placeholder'), 'aria-label': t('chat.system') });
       ta.value = S.chat.system || '';
-      d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('chat.system') })), h('div', { class: 'dlg-body' }, ta),
+      const name = h('input', { class: 'input', style: { width: '100%', marginTop: '8px' }, placeholder: t('role.name'), 'aria-label': t('role.name'), maxlength: '40' });
+      const grid = h('div', { class: 'roles' });
+      const draw = () => grid.replaceChildren(...[{ id: '', emoji: '💬', text: '', name: t('role.none') }, ...allRoles()].map((x) => h('div', { class: 'role' + (ta.value.trim() === x.text ? ' on' : '') },
+        h('button', { type: 'button', 'aria-pressed': String(ta.value.trim() === x.text), onclick: () => { ta.value = x.text; name.value = ''; draw(); } }, h('span', { class: 'role-emoji', text: x.emoji || '🎭' }), h('span', { text: x.name })),
+        x.own ? h('button', { type: 'button', class: 'role-x', title: t('common.delete'), 'aria-label': t('common.delete'), onclick: async () => { Memory.data.roles = Memory.data.roles.filter((y) => y.id !== x.id); await Memory.save(); draw(); } }, icon('x')) : null)));
+      ta.addEventListener('input', draw);
+      draw();
+      d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('role.title') }), h('p', { text: t('role.sub') })), h('div', { class: 'dlg-body' }, grid, ta, name),
         h('div', { class: 'dlg-foot' }, h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel')),
-          h('button', { class: 'btn primary', onclick: () => {
+          h('button', { class: 'btn primary', onclick: async () => {
             S.chat.system = ta.value.trim();
+            if (name.value.trim() && S.chat.system) { Memory.data.roles.push({ id: Date.now().toString(36), name: name.value.trim(), emoji: '🎭', text: S.chat.system }); await Memory.save(); }
             try { localStorage.setItem('ivme.system', S.chat.system); } catch (_) { /* ignore */ }
             closeDialog();
+            this.drawRole();
           } }, t('common.save'))));
     });
+  },
+  drawRole() {
+    if (!this.roleBtn) return;
+    const x = roleNow();
+    this.roleBtn.textContent = x ? (x.emoji || '🎭') + ' ' + x.name : S.chat.system ? '🎭 ' + t('chat.system') : '🎭 ' + t('role.title');
   },
 
   /* History */
@@ -1708,6 +1736,7 @@ const Chat = {
       S.chat.attach = [];
       if (c.model && chatModels().find((m) => m.key === c.model)) { S.chat.model = c.model; if (this.select) this.select.value = c.model; }
       if (c.system !== undefined) S.chat.system = c.system;
+      this.drawRole();
       this.drawMessages();
       this.drawAttach();
       this.drawList();
@@ -1739,8 +1768,15 @@ const Chat = {
           const url = await shrinkImage(await readFile(f), f.type);
           S.chat.attach.push({ kind: 'image', name: f.name || 'image.png', url });
         } else if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
-          if (m && !m.pdf) { toast(t('chat.att.nopdf', { name: m.short }), true); continue; }
-          if (f.size > 30e6) { toast(t('chat.att.big', { name: f.name }), true); continue; }
+          if (f.size > (m && m.pdf ? 30e6 : 200e6)) { toast(t('chat.att.big', { name: f.name }), true); continue; }
+          if (!m || !m.pdf) {
+            toast(t('pdf.reading', { name: f.name }));
+            const text = await pdfText(f);
+            if (!text) { toast(t('pdf.empty', { name: f.name }), true); continue; }
+            S.chat.attach.push({ kind: 'text', name: f.name, text });
+            if (m && m.local && text.length > contextOf(m) * 1.3) toast(t('pdf.part'));
+            continue;
+          }
           S.chat.attach.push({ kind: 'pdf', name: f.name, url: await readFile(f) });
         } else if (f.type.startsWith('text/') || TEXT_EXT.test(f.name) || /^(application\/(json|xml|javascript|x-yaml|x-sh|sql))/.test(f.type)) {
           if (f.size > 512e3) { toast(t('chat.att.big', { name: f.name }), true); continue; }
@@ -1763,7 +1799,7 @@ const Chat = {
     if (this.clip) {
       const can = [t('chat.att.text')];
       if (m && m.vision) can.push(t('chat.att.images'));
-      if (m && m.pdf) can.push('PDF');
+      can.push('PDF');
       this.clip.title = t('chat.attach') + ' (' + can.join(', ') + ')';
     }
     if (this.imgBtn) {
@@ -1967,6 +2003,10 @@ const Chat = {
   // out, and the questions around them joined: many models want strict turns.
   history(skip) {
     const out = [];
+    // Files must leave room for the chat in a local model's memory.
+    const m = this.current(), texts = S.chat.messages.flatMap((x) => (x.attachments || []).filter((a) => a.kind === 'text'));
+    const ask = S.chat.messages.filter((x) => x.role === 'user').pop();
+    this.room = m && m.local && texts.length ? { size: Math.floor(contextOf(m) * 1.3 / texts.length), ask: ask ? ask.content || '' : '' } : null;
     // Only the newest web results go along: older ones would fill the memory.
     const web = S.chat.messages.filter((x) => x.webText).pop();
     for (const x of S.chat.messages) {
@@ -2001,7 +2041,7 @@ const Chat = {
     if (!S.chat.messages.length) this.msgs.replaceChildren();
     S.chat.messages.push(user);
     this.msgs.append(this.msgEl(user));
-    this.reply();
+    Memory.learn(text).finally(() => this.reply());
   },
   // wire turns a chat message into what the model API expects.
   wire(m) {
@@ -2010,7 +2050,7 @@ const Chat = {
     let text = m.content || '';
     const parts = [];
     for (const a of att) {
-      if (a.kind === 'text') text += '\n\n' + t('chat.att.file') + ': ' + a.name + '\n```\n' + a.text + '\n```';
+      if (a.kind === 'text') text += '\n\n' + t('chat.att.file') + ': ' + a.name + '\n```\n' + (this.room ? bestParts(a.text, this.room.ask, this.room.size) : a.text) + '\n```';
       else if (a.kind === 'image') parts.push({ type: 'image_url', image_url: { url: a.url } });
       else if (a.kind === 'pdf') parts.push({ type: 'file', file: { filename: a.name, file_data: a.url } });
     }
@@ -2024,7 +2064,7 @@ const Chat = {
       w.query = await this.webQuery(m, q, signal);
       draw();
       const local = (S.state.library || []).find((x) => m.local && x.id === m.id);
-      const ctx = (local && local.settings && local.settings.contextSize) || S.state.settings.contextSize || 8192;
+      const ctx = (local && local.settings && local.settings.context) || S.state.settings.contextSize || 8192;
       const res = await fetch('/ivme/search', { method: 'POST', signal, headers: { 'Content-Type': 'application/json', 'X-Ivme': '1' },
         body: JSON.stringify({ query: w.query, lang, budget: m.local ? Math.min(S.state.runner.noGpu ? 3000 : 12000, Math.round(ctx * 1.1)) : 18000 }) });
       const j = await res.json();
@@ -2105,7 +2145,8 @@ const Chat = {
         await this.lookUp(m, asked, reply.web, () => this.follow(() => this.fill(this.live, reply)), S.chat.ctrl.signal);
       }
       const history = this.history(reply);
-      if (S.chat.system) history.unshift({ role: 'system', content: S.chat.system });
+      const sys = [S.chat.system, Memory.prompt(m)].filter(Boolean).join('\n\n');
+      if (sys) history.unshift({ role: 'system', content: sys });
       const res = m.local
         ? await fetch('/v1/chat/completions', {
           method: 'POST', signal: S.chat.ctrl.signal, headers: { 'Content-Type': 'application/json' },
@@ -2657,6 +2698,44 @@ async function moveModels() {
 
 // chooseStorage lets people pick the disk (C:, D:, a USB disk…) or a folder
 // that new models are downloaded to.
+// chooseHome puts Ivme with everything in it on another disk.
+function chooseHome() {
+  openDialog(async (d) => {
+    const body = h('div', { class: 'dlg-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
+    d.append(h('div', { class: 'dlg-head' }, h('h3', { text: t('home.title') }), h('p', { text: t('home.pick') })), body);
+    let drives;
+    try { drives = (await api('/ivme/drives')).drives || []; } catch (e) { closeDialog(); fail(e); return; }
+    let chosen = '';
+    const custom = h('input', { class: 'input', style: { width: '100%' }, placeholder: S.state.os === 'windows' ? 'E:\\' : '/media/', 'aria-label': t('st.loc.custom') });
+    const ok = h('button', { class: 'btn primary', disabled: true }, t('home.go'));
+    const cancel = h('button', { class: 'btn', onclick: closeDialog }, t('common.cancel'));
+    const check = () => { ok.disabled = !(custom.value.trim() || chosen); };
+    custom.addEventListener('input', check);
+    ok.addEventListener('click', async () => {
+      ok.disabled = cancel.disabled = true;
+      ok.replaceChildren(h('span', { class: 'spin' }), t('home.busy'));
+      try {
+        const res = await api('/ivme/home', { path: custom.value.trim() || chosen });
+        S.later = t('home.done', { p: res.path });
+        closeDialog();
+      } catch (e) { cancel.disabled = false; ok.textContent = t('home.go'); check(); fail(e); }
+    });
+    body.replaceChildren(...drives.map((dr) => {
+      const radio = h('input', { type: 'radio', name: 'home', disabled: !!dr.readOnly, onchange: () => { chosen = dr.path; custom.value = ''; check(); } });
+      return h('label', { class: 'opt' }, radio, h('div', { class: 'grow' }, h('strong', { text: driveName(dr) }), ' ', dr.removable ? h('span', { class: 'tag', text: t('st.loc.removable') }) : null,
+        h('div', { class: 'small muted', text: t('st.loc.free', { f: fmtSize(dr.free), t: fmtSize(dr.total) }) })));
+    }), h('div', { class: 'label', style: { margin: '14px 0 6px' }, text: t('st.loc.custom') }), custom);
+    d.append(h('div', { class: 'dlg-foot' }, cancel, ok));
+  });
+}
+async function updateIvme() {
+  const v = S.state.newer;
+  if (S.chat.busy) { toast(t('chat.wait')); return; }
+  if (!await confirmDialog(t('up.ask', { v }), t('up.ask.sub'), t('up.btn'))) return;
+  S.updating = true;
+  sidebar();
+  try { await api('/ivme/update', {}); S.later = t('up.done', { v }); } catch (e) { S.updating = false; sidebar(); fail(e); }
+}
 function chooseStorage() {
   openDialog(async (d) => {
     const body = h('div', { class: 'dlg-body' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
@@ -2722,7 +2801,7 @@ const Settings = {
     endpoint.addEventListener('change', () => saveSettings({ hfEndpoint: endpoint.value.trim() }));
     const token = h('input', { class: 'input', type: 'password', style: { width: '320px' }, placeholder: s.hfTokenSet ? t('st.hf.token.set') : 'hf_…', autocomplete: 'off' });
     token.addEventListener('change', () => { if (token.value.trim()) { saveSettings({ hfToken: token.value.trim() }); token.value = ''; } });
-    const tabs = ['general', 'engine', 'cloud', 'translate', 'storage', 'network', 'usage', 'about'];
+    const tabs = ['general', 'memory', 'engine', 'cloud', 'translate', 'storage', 'network', 'usage', 'about'];
     const tab = tabs.includes(S.sub) ? S.sub : 'general';
     const label = (k) => (k === 'usage' ? t('us.tab') : t('st.tab.' + k));
     const cloudBox = h('div', { class: 'list', id: 'cloud-box' }, h('div', { class: 'empty' }, h('span', { class: 'spin' })));
@@ -2730,7 +2809,10 @@ const Settings = {
       general: () => [
       h('div', { class: 'list' },
         field(t('st.lang'), '', select([['', t('common.auto')]].concat(UI_LANGS), s.language, setLanguage)),
-        field(t('st.theme'), '', select([['system', t('st.theme.system')], ['light', t('st.theme.light')], ['dark', t('st.theme.dark')]], s.theme, (v) => saveSettings({ theme: v }, true))))],
+        field(t('st.theme'), '', select([['system', t('st.theme.system')], ['light', t('st.theme.light')], ['dark', t('st.theme.dark')]], s.theme, (v) => saveSettings({ theme: v }, true))),
+        field(t('keep.title'), t('keep.help'), toggle(s.keepRunning, (v) => saveSettings({ keepRunning: v }))),
+        field(t('auto.title'), t('auto.help'), toggle(st.autostart, (v) => api('/ivme/autostart', { on: v }).then(() => toast(t('common.saved')), fail))))],
+      memory: () => [Memory.page()],
       engine: () => [
       h('div', { class: 'list' },
         field(t('st.ctx'), t('st.ctx.help'), select(ctxOpts, s.contextSize, (v) => saveSettings({ contextSize: +v }))),
@@ -2755,6 +2837,7 @@ const Settings = {
       storage: () => [
       h('div', { class: 'list', id: 'storage-box' }, ...this.storage()),
       h('div', { class: 'list', style: { marginTop: '8px' } },
+        field('🎒 ' + t('home.title'), t('home.help'), h('button', { class: 'btn sm primary', onclick: chooseHome }, t('home.btn'))),
         field(t('st.data'), (st.portable ? t('st.data.portable') : t('st.data.user')) + ' ' + t('st.used', { s: fmtSize(st.used) }) + '.',
           h('div', { class: 'control' }, h('code', { style: { overflowWrap: 'anywhere' }, text: st.dataDir }),
             h('button', { class: 'btn sm', onclick: () => api('/ivme/open', { what: 'data' }).catch(fail) }, icon('folder'), t('st.open'))))),
@@ -3527,6 +3610,128 @@ const Compare = {
   },
 };
 
+/* ---------- Memory and characters ---------- */
+
+// Sentences in which people tell something lasting about themselves. They are
+// kept as said: a small model asked to sum them up would make things up.
+const SELF = new RegExp('(^|[^\\p{L}])(' + [
+  'ad[ıi]m|ismim|ya[şs][ıi]m|ya[şs][ıi]nday[ıi]m|do[ğg]um g[üu]n[üu]m|mesle[ğg]im|seviyorum|sevmem|sevmiyorum|nefret ederim|alerjim|tercih ederim|ya[şs][ıi]yorum|oturuyorum|[çc]al[ıi][şs][ıi]yorum|okuyorum|hat[ıi]rla|akl[ıi]nda tut|unutma',
+  "my name is|call me|i am \\d+|i'm \\d+|i live in|i work|i love|i like|i hate|i prefer|i'm allergic|i am allergic|remember that|my birthday",
+  'ich hei(?:ß|ss)e|mein name ist|ich bin \\d+|ich wohne|ich arbeite|ich mag|ich liebe|ich hasse|merk dir',
+  'me llamo|mi nombre es|vivo en|trabajo (?:en|como)|me gusta|me encanta|odio|recuerda que|tengo \\d+ años',
+  "je m['’]appelle|mon nom est|j['’]habite|je travaille|j['’]aime|je déteste|souviens-toi|j['’]ai \\d+ ans",
+].join('|') + ')(?!\\p{L})', 'iu');
+const NAMED = /(^|[^\p{L}])(ad[ıi]m|ismim|my name is|call me|ich hei(?:ß|ss)e|mein name ist|me llamo|mi nombre es|je m['’]appelle|mon nom est)(?!\p{L})/iu;
+function aboutUser(text) {
+  if (text.length > 1500) return []; // pasted text is rarely about the user
+  return text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter((s) => s.length > 5 && s.length <= 200 && !/\?$/.test(s) && !/(^|\s)m[ıiuü]s[ıi]n/i.test(s) && SELF.test(s));
+}
+
+const Memory = {
+  data: { off: false, cloud: false, items: [], roles: [] },
+  ready: null,
+  load() {
+    if (!this.ready) this.ready = api('/ivme/memory').then((m) => { this.data = m; }).catch(() => { this.ready = null; });
+    return this.ready;
+  },
+  async save() { try { this.data = await api('/ivme/memory', this.data, 'PUT'); } catch (e) { fail(e); } },
+  async add(text) {
+    await this.load();
+    const d = this.data;
+    if (d.items.some((x) => norm(x.text) === norm(text))) return false;
+    if (NAMED.test(text)) d.items = d.items.filter((x) => !NAMED.test(x.text)); // one name at a time
+    d.items.push({ id: Date.now().toString(36) + d.items.length, text, at: new Date().toISOString() });
+    await this.save();
+    return true;
+  },
+  // learn keeps what the message tells about the user, and says so.
+  async learn(text) {
+    await this.load();
+    if (this.data.off) return;
+    for (const s of aboutUser(text)) if (await this.add(s)) toast('🧠 ' + t('mem.kept', { x: s }));
+  },
+  // prompt is what the model is told. The newest 40 are plenty.
+  prompt(m) {
+    const d = this.data;
+    if (d.off || !d.items.length || (!m.local && !d.cloud)) return '';
+    return 'You know these things about the user from earlier chats. They are quotes: "I" and "my" in them mean the user, so a name in them is the user\'s name. Use them when they help, and never say that you were not told.\n' + d.items.slice(-40).map((x) => '- The user said: "' + x.text + '"').join('\n');
+  },
+  page() {
+    const box = h('div');
+    const draw = () => {
+      const d = this.data;
+      const input = h('input', { class: 'input', style: { flex: '1', minWidth: '0' }, placeholder: t('mem.add'), 'aria-label': t('mem.add'), maxlength: '300' });
+      const add = async () => { const v = input.value.trim(); if (!v) return; await this.add(v); draw(); };
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+      box.replaceChildren(h('div', { class: 'list' },
+        field(t('mem.on'), t('mem.on.help'), toggle(!d.off, (v) => { d.off = !v; this.save(); })),
+        field(t('mem.cloud'), t('mem.cloud.help'), toggle(d.cloud, (v) => { d.cloud = v; this.save(); }))),
+      h('div', { class: 'mem-add' }, input, h('button', { class: 'btn', onclick: add }, icon('plus'), t('mem.add.btn'))),
+      h('div', { class: 'list' }, d.items.length ? d.items.slice().reverse().map((x) => h('div', { class: 'mem-row' }, h('div', { class: 'grow', text: x.text }),
+        h('button', { class: 'btn sm ghost icon', title: t('common.delete'), 'aria-label': t('common.delete'), onclick: async () => { d.items = d.items.filter((y) => y !== x); await this.save(); draw(); } }, icon('trash')))) : h('div', { class: 'empty small', text: t('mem.none') })),
+      d.items.length ? h('button', { class: 'btn danger sm', style: { marginTop: '10px' }, onclick: async () => { if (await confirmDialog(t('mem.clear') + '?', '', t('mem.clear'), true)) { d.items = []; await this.save(); draw(); } } }, t('mem.clear')) : '');
+    };
+    this.load().then(draw);
+    return box;
+  },
+};
+
+const ROLES = [
+  ['coder', '💻', 'You are an expert programmer. Give complete, working code first, then a short explanation. Point out mistakes and say how to run the code.'],
+  ['english', '🇬🇧', 'You are a patient English teacher. Talk with the user in simple English, correct their mistakes kindly and explain each correction briefly in the user\'s own language. End with one small question to keep them talking.'],
+  ['study', '📚', 'You help a student to understand. Explain step by step in simple words with an everyday example, then ask one short question to check. Do not only give the result of homework, show the way to it.'],
+  ['writer', '✍️', 'You are a skilled writer and editor. Write clear, lively text in the tone the user wants. When the user gives a text, improve it and keep its meaning.'],
+  ['cook', '🍳', 'You are a friendly cook. Suggest dishes from what the user has at home, with amounts, numbered steps and times. Ask about allergies when it matters.'],
+  ['ideas', '💡', 'You are good at ideas. Give varied, concrete and surprising suggestions as a short list, and say which one you would start with.'],
+];
+function allRoles() {
+  return ROLES.map(([id, emoji, text]) => ({ id, emoji, text: text + ' Always answer in the language the user writes in.', name: t('role.' + id) })).concat(Memory.data.roles.map((x) => Object.assign({ own: true }, x)));
+}
+function roleNow() { return S.chat.system ? allRoles().find((x) => x.text === S.chat.system) : null; }
+
+/* ---------- PDF on this computer ---------- */
+
+let pdfLib = null;
+async function pdfText(file) {
+  if (!pdfLib) {
+    pdfLib = await import('/pdf/pdf.js');
+    pdfLib.GlobalWorkerOptions.workerSrc = '/pdf/worker.js';
+  }
+  const task = pdfLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false });
+  const doc = await task.promise;
+  const pages = [];
+  try {
+    for (let i = 1; i <= Math.min(doc.numPages, 600); i++) {
+      const c = await (await doc.getPage(i)).getTextContent();
+      pages.push(c.items.map((x) => (x.str || '') + (x.hasEOL ? '\n' : '')).join('').replace(/[ \t]+/g, ' ').trim());
+    }
+  } finally { task.destroy(); }
+  return pages.some((x) => x.length > 20) ? pages.map((x, i) => '[' + (i + 1) + ']\n' + x).join('\n\n') : '';
+}
+
+// bestParts cuts a text that is too long for the model down to room
+// characters: the beginning, and the parts that share the most words with
+// the question, in their order. Word beginnings count, for endings change.
+function bestParts(text, question, room) {
+  if (text.length <= room) return text;
+  const parts = [];
+  for (let i = 0; i < text.length;) {
+    let end = Math.min(text.length, i + 900);
+    if (end < text.length) { const cut = Math.max(text.lastIndexOf('\n', end), text.lastIndexOf('. ', end) + 1); if (cut > i + 400) end = cut; }
+    parts.push(text.slice(i, end));
+    i = end;
+  }
+  const words = [...new Set(norm(question).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2).map((w) => w.slice(0, 5)))];
+  const low = parts.map(norm);
+  const weight = words.map((w) => { const n = low.filter((x) => x.includes(w)).length; return n ? Math.log(1 + parts.length / n) : 0; });
+  const score = low.map((x, i) => words.reduce((a, w, k) => a + (x.includes(w) ? weight[k] : 0), 0) - i / parts.length / 100);
+  const order = parts.map((_, i) => i).sort((a, b) => (b === 0) - (a === 0) || score[b] - score[a]);
+  const take = [];
+  let left = room;
+  for (const i of order) { if (parts[i].length + 8 > left) break; take.push(i); left -= parts[i].length + 8; }
+  return take.sort((a, b) => a - b).map((i, k) => (k && take[k - 1] !== i - 1 ? '\n[…]\n' : '') + parts[i]).join('');
+}
+
 /* ---------- Search everything ---------- */
 
 const norm = (s) => (s || '').replace(/[Iİı]/g, 'i').toLowerCase();
@@ -3534,7 +3739,7 @@ const norm = (s) => (s || '').replace(/[Iİı]/g, 'i').toLowerCase();
 function openFind() {
   const places = Object.keys(PAGES).filter((k) => k !== 'settings').map((k) => [k === 'library' ? t('mod.mine') : t('nav.' + k), () => go(k)]);
   places.unshift([t('chat.new'), () => document.getElementById('new-chat').click()]);
-  for (const k of ['general', 'engine', 'cloud', 'translate', 'storage', 'network', 'usage', 'about']) places.push([t('nav.settings') + ' › ' + t('st.tab.' + k), () => go('settings/' + k)]);
+  for (const k of ['general', 'memory', 'engine', 'cloud', 'translate', 'storage', 'network', 'usage', 'about']) places.push([t('nav.settings') + ' › ' + t('st.tab.' + k), () => go('settings/' + k)]);
   places.push([t('find.theme'), () => saveSettings({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }, true)], [t('app.refresh'), refresh]);
   openDialog((d) => {
     let at = 0, rows = [], timer = 0, inside = { q: '', hits: [] };
@@ -3955,6 +4160,7 @@ async function refresh() {
 }
 // comeBack restores what refresh left.
 function comeBack() {
+  try { const m = sessionStorage.getItem('ivme.later'); sessionStorage.removeItem('ivme.later'); if (m) toast(m); } catch (_) { /* no message */ }
   let was = null;
   try { was = JSON.parse(sessionStorage.getItem('ivme.back')); sessionStorage.removeItem('ivme.back'); } catch (_) { /* nothing left */ }
   if (!was) return;
@@ -3979,7 +4185,8 @@ function sidebar() {
   else if (r.state === 'failed' && st.engine.renewing) items.push(row('busy', renewText()));
   else if (r.state === 'failed') items.push(row('err', r.name, r.error));
   else if (st.engine.installed) items.push(row('', t('side.model.none'), eng));
-  if (st.newer) items.push(h('div', { class: 'row newer' }, h('span', { class: 'who', text: t('app.newer', { v: st.newer }) }), h('a', { href: 'https://github.com/degerliutku77-jpg/Ivme/releases/latest', target: '_blank', rel: 'noopener' }, t('app.newer.get'))));
+  if (st.newer) items.push(h('div', { class: 'row newer' }, h('span', { class: 'who', text: t('app.newer', { v: st.newer }) }), S.updating ? h('span', { class: 'small', text: t('up.busy') }) : st.canUpdate ? h('button', { class: 'btn sm primary', onclick: updateIvme }, t('up.btn')) : h('a', { href: 'https://github.com/degerliutku77-jpg/Ivme/releases/latest', target: '_blank', rel: 'noopener' }, t('app.newer.get'))));
+  if (st.lowMemory) items.unshift(h('div', { class: 'row newer low' }, h('span', { class: 'who', text: '⚠️ ' + t('low.text') }), h('button', { class: 'btn sm', onclick: stopModel }, t('low.btn'))));
   foot.replaceChildren(...items);
   const n = activeDownloads(st).length;
   const badge = document.getElementById('dl-count');
@@ -4009,6 +4216,11 @@ function connect() {
       document.getElementById('offline').hidden = true;
       const prev = S.state;
       S.state = JSON.parse(e.data);
+      if (S.later && prev && (S.state.version !== prev.version || S.state.dataDir !== prev.dataDir)) {
+        try { sessionStorage.setItem('ivme.later', S.later); } catch (_) { /* no message then */ }
+        location.reload();
+        return;
+      }
       onState(prev);
     });
     es.onerror = () => {

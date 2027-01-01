@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 )
 
@@ -30,6 +31,10 @@ type Settings struct {
 	PastModelsDirs []string `json:"pastModelsDirs"` // earlier choices, still listed in the library
 	TranslateTo    string   `json:"translateTo"`    // default target language of the translator, "" = English, or Spanish when Ivme is in English
 	TranslateModel string   `json:"translateModel"` // model key the translator uses, "" = the chat's model
+
+	// Home is the data folder when the settings were saved. On another
+	// computer a drive has another letter: paths then move along.
+	Home string `json:"home,omitempty"`
 
 	// Cloud providers the user connected, by provider id. The keys stay
 	// on this computer and are never sent to the UI.
@@ -85,6 +90,9 @@ func Open(dir string) (*Store, error) {
 		return nil, err
 	}
 	st.normalize()
+	if abs, err := filepath.Abs(dir); err == nil {
+		rebase(&st.s, abs)
+	}
 	return st, st.save()
 }
 
@@ -160,6 +168,57 @@ func (st *Store) save() error {
 	return os.Rename(tmp, st.path)
 }
 
+// rebase finds the models folders again when the drive that holds them and
+// the data folder now has another letter or mount point.
+func rebase(s *Settings, dir string) {
+	was := s.Home
+	s.Home = dir
+	if was == "" || was == dir {
+		return
+	}
+	fix := func(p string) string {
+		if p == "" {
+			return p
+		}
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+		rel, err := filepath.Rel(was, p)
+		if err != nil {
+			return p // on another drive
+		}
+		if q := filepath.Join(dir, rel); exists(q) {
+			return q
+		}
+		return p
+	}
+	s.ModelsDir = fix(s.ModelsDir)
+	for i, p := range s.PastModelsDirs {
+		s.PastModelsDirs[i] = fix(p)
+	}
+}
+
+func exists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+// MovedFile in a data folder names the folder everything was moved to.
+const MovedFile = "moved.txt"
+
+// follow returns the folder dir was moved to, when it is there.
+func follow(dir string) string {
+	for range 5 {
+		b, err := os.ReadFile(filepath.Join(dir, MovedFile))
+		if err != nil {
+			break
+		}
+		to := strings.TrimSpace(string(b))
+		if !filepath.IsAbs(to) || !exists(filepath.Join(to, "config.json")) {
+			break
+		}
+		dir = to
+	}
+	return dir
+}
+
 // DataDir picks where models, the engine and settings live.
 //
 // Order: explicit flag, IVME_DATA, a writable "ivme-data" folder next to the
@@ -178,11 +237,12 @@ func DataDir(flag string) (string, bool, error) {
 		dir := filepath.Join(filepath.Dir(exe), "ivme-data")
 		if !isSystemDir(filepath.Dir(exe)) {
 			if p, _, err := ensure(dir, true); err == nil && writable(p) {
-				return p, true, nil
+				return follow(p), true, nil
 			}
 		}
 	}
-	return ensure(userDataDir(), false)
+	dir, _, err := ensure(userDataDir(), false)
+	return follow(dir), false, err
 }
 
 func ensure(dir string, portable bool) (string, bool, error) {
