@@ -131,7 +131,7 @@ const I18N = {
     "why.engine": "The engine that runs models is not installed yet. Check your internet connection and press Try again at the top.",
     'chat.nomodels': 'Download a model first', 'chat.goDiscover': 'Go to Discover',
     'chat.placeholder': 'Message {name}', 'chat.send': 'Send', 'chat.stop': 'Stop', 'chat.hint': 'Enter to send, Shift+Enter for a new line',
-    'chat.thought': 'Reasoning', 'chat.loadingModel': 'Loading the model, this can take a while the first time…',
+    'chat.thought': 'Reasoning', 'load.tune': 'Finding the fastest settings for your computer, only this once…', 'chat.loadingModel': 'Loading the model, this can take a while the first time…',
     'chat.stats': '{tps} tokens/s · {n} tokens', 'chat.system': 'System prompt', 'chat.system.placeholder': 'Optional instructions for every answer',
     'chat.st.ready': 'Ready', 'chat.st.nogpu': 'Ready, on the processor', 'chat.nogpu.why': 'The graphics driver could not run the model, so it runs on the processor and is slower. Updating the driver may fix this.', 'chat.st.loading': 'Loading', 'chat.st.stopped': 'Not loaded', 'chat.st.failed': 'Failed',
     'conn.title': 'Connections', 'conn.sub': 'Use your local models from other apps and coding agents.',
@@ -334,7 +334,7 @@ const I18N = {
     "why.engine": "Modelleri çalıştıran motor henüz kurulmadı. İnternet bağlantını kontrol et, sonra yukarıdaki Tekrar dene'ye bas.",
     'chat.nomodels': 'Önce bir model indir', 'chat.goDiscover': 'Keşfet\'e git',
     'chat.placeholder': '{name} modeline yaz', 'chat.send': 'Gönder', 'chat.stop': 'Durdur', 'chat.hint': 'Göndermek için Enter, yeni satır için Shift+Enter',
-    'chat.thought': 'Düşünce', 'chat.loadingModel': 'Model yükleniyor, ilk seferde biraz sürebilir…',
+    'chat.thought': 'Düşünce', 'load.tune': 'Bilgisayarın için en hızlı ayar bulunuyor, sadece bu seferlik…', 'chat.loadingModel': 'Model yükleniyor, ilk seferde biraz sürebilir…',
     'chat.stats': 'saniyede {tps} token · {n} token', 'chat.system': 'Sistem talimatı', 'chat.system.placeholder': 'Her cevap için isteğe bağlı talimat',
     'chat.st.ready': 'Hazır', 'chat.st.nogpu': 'Hazır, işlemcide', 'chat.nogpu.why': 'Ekran kartı sürücüsü modeli çalıştıramadı, model işlemcide daha yavaş çalışıyor. Sürücüyü güncellemek çözebilir.', 'chat.st.loading': 'Yükleniyor', 'chat.st.stopped': 'Yüklü değil', 'chat.st.failed': 'Başlatılamadı',
     'conn.title': 'Bağlantılar', 'conn.sub': 'Yerel modellerini başka uygulamalardan ve kodlama ajanlarından kullan.',
@@ -2912,7 +2912,7 @@ function thinkLine(m) {
     if (live) {
       const r = S.state.runner;
       if (m.loading && r.modelId === m.loading && r.state === 'ready') delete m.loading;
-      now = m.loading ? t('think.load', { name: m.model }) : t('think.s' + (s < 5 ? 1 : s < 12 ? 2 : s < 22 ? 3 : 4));
+      now = m.loading ? r.tuning ? t('load.tune') : t('think.load', { name: m.model }) : t('think.s' + (s < 5 ? 1 : s < 12 ? 2 : s < 22 ? 3 : 4));
       if (label.textContent && label.textContent !== now) { label.classList.remove('swap'); void label.offsetWidth; label.classList.add('swap'); }
     }
     box.classList.toggle('loading', live && !!m.loading);
@@ -3427,7 +3427,7 @@ const Compare = {
     if (!a.body) return;
     const C = S.cmp, r = S.state.runner;
     const secs = a.state === 'run' && a.from ? Math.floor((performance.now() - a.from) / 1000) : 0;
-    const sig = a.state + secs + '|' + a.content.length + (a.error || '') + r.state + r.modelId + S.state.engine.renewing;
+    const sig = a.state + secs + '|' + a.content.length + (a.error || '') + r.state + r.modelId + r.tuning + S.state.engine.renewing;
     if (sig === a.shown) return;
     a.shown = sig;
     a.body.classList.toggle('err', !!a.error);
@@ -3435,7 +3435,7 @@ const Compare = {
     else if (a.content) a.body.innerHTML = markdown(a.content);
     else {
       const loading = a.m.local && (r.modelId !== a.m.id || r.state !== 'ready');
-      const s = a.state === 'wait' ? t('cmp.wait') : a.state === 'done' ? '—' : S.state.engine.renewing === a.m.id ? renewText() : loading ? t('chat.loadingModel') : t('think.s1') + (secs > 2 ? ' · ' + t('think.secs', { n: secs }) : '');
+      const s = a.state === 'wait' ? t('cmp.wait') : a.state === 'done' ? '—' : S.state.engine.renewing === a.m.id ? renewText() : loading ? t(r.tuning ? 'load.tune' : 'chat.loadingModel') : t('think.s1') + (secs > 2 ? ' · ' + t('think.secs', { n: secs }) : '');
       a.body.replaceChildren(h('span', { class: 'typing muted' }, a.state === 'run' ? h('span', { class: 'spin' }) : null, ' ', s));
     }
     const out = a.state === 'run' && a.content ? [t('cmp.took', { s: secs })] : [];

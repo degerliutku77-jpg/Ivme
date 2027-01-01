@@ -142,7 +142,22 @@ type Options struct {
 
 // Estimate grades a model of the given size on profile p.
 // paramsB and activeB are in billions; diskOnly is the part that can stay memory-mapped.
+//
+// Where the usual context does not fit, the smaller one counts that the model
+// then starts with.
 func Estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB float64, opt Options) Fit {
+	f := estimate(p, size, diskOnly, moe, paramsB, activeB, opt)
+	if f.Level != Slow && f.Level != TooBig || opt.ContextSize > 0 && opt.ContextSize <= 4096 {
+		return f
+	}
+	small := estimate(p, size, diskOnly, moe, paramsB, activeB, Options{ContextSize: 4096, SaveMemory: true})
+	if small.Level == Good || small.Level == Fast || f.Level == TooBig || f.Tight && !small.Tight {
+		return small
+	}
+	return f
+}
+
+func estimate(p hw.Profile, size, diskOnly uint64, moe bool, paramsB, activeB float64, opt Options) Fit {
 	ctx := opt.ContextSize
 	if ctx <= 0 {
 		ctx = 8192

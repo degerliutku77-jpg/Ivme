@@ -118,7 +118,7 @@ func New(version, dataDir string, portable bool, cfg *config.Store, ui fs.FS, lo
 	a.DL.DiskFree = hw.DiskFree
 	a.Run = runner.New(a.Eng, func() runner.Options {
 		s := a.Cfg.Get()
-		return runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory, Machine: a.machine()}
+		return runner.Options{ContextSize: s.ContextSize, SaveMemory: s.SaveMemory, Machine: a.machine(), Cores: a.Profile(false).Cores, DataDir: dataDir}
 	})
 	a.catalog.Store(catalog.Builtin())
 	now := time.Now().UnixNano()
