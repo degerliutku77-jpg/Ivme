@@ -362,3 +362,12 @@ func TestTableStaysOffTheCard(t *testing.T) {
 		t.Fatalf("first plan: %+v", p[0])
 	}
 }
+
+// The reason of a failed start must not quote Ivme's notes on earlier ones.
+func TestReasonIsFromTheLastAttempt(t *testing.T) {
+	var b ring
+	b.lines = []string{"error: out of memory", "[ivme] start 1 (fast) failed: error: out of memory", "[ivme] attempt 2 (safe): -m x", "loading", "threadpool init"}
+	if got := b.reason(); got != "threadpool init" {
+		t.Fatalf("reason: %q", got)
+	}
+}

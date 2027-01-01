@@ -51,6 +51,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /ivme/pull", a.handlePull)
 	mux.HandleFunc("POST /ivme/download", a.handleDownload)
 	mux.HandleFunc("POST /ivme/model/start", a.handleStart)
+	mux.HandleFunc("POST /ivme/model/load", a.handleLoad)
 	mux.HandleFunc("POST /ivme/model/stop", func(w http.ResponseWriter, r *http.Request) {
 		a.Run.Halt()
 		writeJSON(w, 200, map[string]bool{"ok": true})
@@ -91,6 +92,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /ivme/images/{id}", a.handleImageFile)
 	mux.HandleFunc("DELETE /ivme/images/{id}", a.handleImageDelete)
 	mux.HandleFunc("GET /ivme/chats", a.handleChats)
+	mux.HandleFunc("GET /ivme/find", a.handleChatFind)
 	mux.HandleFunc("GET /ivme/chats/{id}", a.handleChatGet)
 	mux.HandleFunc("PUT /ivme/chats/{id}", a.handleChatPut)
 	mux.HandleFunc("DELETE /ivme/chats/{id}", a.handleChatDelete)
@@ -389,6 +391,24 @@ func (a *App) handleStart(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	writeJSON(w, 202, map[string]string{"modelId": m.ID})
+}
+
+// handleLoad loads a model and answers when it is ready.
+func (a *App) handleLoad(w http.ResponseWriter, r *http.Request) {
+	m, ok := a.model(w, r)
+	if !ok {
+		return
+	}
+	if !a.waitEngine(r.Context()) {
+		fail(w, 503, errors.New("the inference engine is not installed yet"))
+		return
+	}
+	defer a.Run.Hold(m.ID)()
+	if err := a.ensure(r.Context(), m); err != nil {
+		fail(w, 500, err)
+		return
+	}
+	writeJSON(w, 200, map[string]string{"modelId": m.ID})
 }
 
 func (a *App) handleBench(w http.ResponseWriter, r *http.Request) {

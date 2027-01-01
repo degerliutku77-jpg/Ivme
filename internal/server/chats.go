@@ -8,7 +8,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 	"time"
+	"unicode"
 )
 
 // Chats are kept in <data>/chats, one file each, so they survive a restart
@@ -53,6 +55,89 @@ func (a *App) handleChats(w http.ResponseWriter, r *http.Request) {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Updated.After(out[j].Updated) })
 	writeJSON(w, 200, map[string]any{"chats": out})
+}
+
+// ChatHit is a chat that contains the searched words.
+type ChatHit struct {
+	ChatSummary
+	Snippet string `json:"snippet,omitempty"` // text around the first match
+}
+
+// handleChatFind looks for words in titles and messages, newest chats first.
+func (a *App) handleChatFind(w http.ResponseWriter, r *http.Request) {
+	q := fold(strings.TrimSpace(r.URL.Query().Get("q")))
+	out := []ChatHit{}
+	if len(q) >= 2 {
+		entries, _ := os.ReadDir(a.chatsDir())
+		for _, e := range entries {
+			if e.IsDir() || filepath.Ext(e.Name()) != ".json" {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(a.chatsDir(), e.Name()))
+			if err != nil {
+				continue
+			}
+			var c struct {
+				ChatSummary
+				Messages []struct {
+					Content string `json:"content"`
+				} `json:"messages"`
+			}
+			if json.Unmarshal(b, &c) != nil || !chatID.MatchString(c.ID) {
+				continue
+			}
+			hit := ChatHit{ChatSummary: c.ChatSummary}
+			found := false
+			for _, m := range c.Messages {
+				if hit.Snippet, found = around(m.Content, q); found {
+					break
+				}
+			}
+			if _, title := around(c.Title, q); found || title {
+				out = append(out, hit)
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Updated.After(out[j].Updated) })
+	if len(out) > 30 {
+		out = out[:30]
+	}
+	writeJSON(w, 200, map[string]any{"chats": out})
+}
+
+// fold makes letters comparable: lower case, with the Turkish dotted and
+// dotless i as one letter. It keeps the number of letters.
+func fold(s string) []rune {
+	out := []rune(s)
+	for i, r := range out {
+		switch r {
+		case 'I', 'İ', 'ı':
+			out[i] = 'i'
+		default:
+			out[i] = unicode.ToLower(r)
+		}
+	}
+	return out
+}
+
+// around returns the text near the first q in s, on one line.
+func around(s string, q []rune) (string, bool) {
+	folded := fold(s)
+	i := strings.Index(string(folded), string(q))
+	if i < 0 {
+		return "", false
+	}
+	at := len([]rune(string(folded)[:i]))
+	text := []rune(s)
+	from, to := max(0, at-30), min(len(text), at+len(q)+70)
+	out := strings.Join(strings.Fields(string(text[from:to])), " ")
+	if from > 0 {
+		out = "…" + out
+	}
+	if to < len(text) {
+		out += "…"
+	}
+	return out, true
 }
 
 func (a *App) handleChatGet(w http.ResponseWriter, r *http.Request) {
